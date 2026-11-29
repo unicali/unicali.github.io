@@ -43,7 +43,11 @@ export function documentalPlanMeta(university: University, plan: DocumentalPlan)
 }
 
 function sourceLink(raw: string | null | undefined, label: string, allowRelative = false) {
-  if (!raw || raw !== raw.trim() || /[\\\u0000-\u001f\u007f]/.test(raw)) return '';
+  if (!raw || raw !== raw.trim() || raw.includes('\\')) return '';
+  for (const char of raw) {
+    const code = char.charCodeAt(0);
+    if (code < 32 || code === 127) return '';
+  }
   try {
     const local = allowRelative && raw.startsWith('/') && !raw.startsWith('//');
     const url = local ? new URL(raw, 'https://unicali.invalid') : new URL(raw);
