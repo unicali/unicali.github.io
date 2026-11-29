@@ -37,6 +37,22 @@
       "destination": "/api/wall"
     },
     {
+      "source": "/malla",
+      "destination": "/api/malla"
+    },
+    {
+      "source": "/malla/:uni",
+      "destination": "/api/malla"
+    },
+    {
+      "source": "/malla/:uni/:program",
+      "destination": "/api/malla"
+    },
+    {
+      "source": "/malla/:uni/:program/:plan",
+      "destination": "/api/malla"
+    },
+    {
       "source": "/biblioteca",
       "destination": "/api/library"
     },
