@@ -129,7 +129,7 @@ function cleanText(text: string): string {
   return t;
 }
 
-export async function createPost(text: string, nickname: string, anonymous: boolean): Promise<void> {
+export async function createPost(text: string, nickname: string, anonymous: boolean, mediaIntentIds: string[] = []): Promise<void> {
   const content = cleanText(text);
   const db = await webAuthClient();
   const { data: { session } } = await db.auth.getSession();
@@ -139,6 +139,9 @@ export async function createPost(text: string, nickname: string, anonymous: bool
     content,
     author_nickname: nickname, // el servidor lo reemplaza por el del perfil (o lo oculta si es anónimo)
     is_anonymous: anonymous,
+    // Instrucción para el trigger attach_post_media: si algún intent no está
+    // verificado o no es de quien publica, el INSERT entero se aborta.
+    ...(mediaIntentIds.length ? { media_intent_ids: mediaIntentIds } : {}),
   });
   if (error) throw new WallWriteError(toWriteProblem(error));
 }
