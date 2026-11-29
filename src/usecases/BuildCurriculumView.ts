@@ -76,7 +76,10 @@ export interface MallaPlanView {
   versions: { year: number; isCurrent: boolean; path: string }[];
   currentPath: string;
   faq: MallaFaq[];
-  libraryPath: string;
+  /** Solo si la carrera tiene materiales: enlazar a un hub vacío es enlazar a un 404. */
+  libraryPath: string | null;
+  /** Otras carreras de la misma universidad (misma facultad primero): enlazado lateral. */
+  related: { path: string; label: string }[];
   jsonLd: unknown;
 }
 
@@ -129,7 +132,7 @@ function hoursLabel(c: PublicCurriculumCourse): string | null {
 }
 
 /* ── Malla de un plan ────────────────────────────────────────────────────── */
-export function buildPlanView(data: PublicCurriculumPlan): MallaPlanView {
+export function buildPlanView(data: PublicCurriculumPlan, siblings: PublicCurriculumProgramRow[] = []): MallaPlanView {
   const { university: u, program: p, plan } = data;
   const programName = displayCourseName(p.name);
   const uni = u.short_name;
@@ -260,7 +263,12 @@ export function buildPlanView(data: PublicCurriculumPlan): MallaPlanView {
     })),
     currentPath,
     faq,
-    libraryPath: `/biblioteca/${u.slug}/${p.slug}`,
+    libraryPath: data.courses.some((c) => Number(c.material_count) > 0) ? `/biblioteca/${u.slug}/${p.slug}` : null,
+    related: siblings
+      .filter((s) => s.program_slug !== p.slug)
+      .sort((a, b) => Number(b.faculty_name === p.faculty) - Number(a.faculty_name === p.faculty))
+      .slice(0, 12)
+      .map((s) => ({ path: mallaPath(s.university_slug, s.program_slug), label: displayCourseName(s.program_name) })),
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [

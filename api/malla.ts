@@ -74,7 +74,12 @@ function planBody(v: MallaPlanView) {
     : '';
 
   const faq = `<section class="malla-faq"><h2>Preguntas frecuentes</h2>${v.faq
-    .map((f) => `<details><summary>${e(f.q)}</summary><p>${e(f.a)}</p></details>`).join('')}</section>`;
+    .map((f) => `<details><summary><h3>${e(f.q)}</h3></summary><p>${e(f.a)}</p></details>`).join('')}</section>`;
+
+  const related = v.related.length
+    ? `<section class="malla-related"><h2>Otras carreras de la ${e(v.university.shortName)}</h2><ul>${v.related
+        .map((r) => `<li><a class="chip" href="${e(r.path)}">${e(r.label)}</a></li>`).join('')}</ul></section>`
+    : '';
 
   return (
     `<article class="section-hero malla"><div class="container">` +
@@ -86,9 +91,10 @@ function planBody(v: MallaPlanView) {
     `<dl class="malla-stats">${stats}</dl>` +
     `<div class="malla-grid">${terms}</div>` +
     faq +
+    related +
     `<p class="malla-source">Fuente: <a href="${e(v.plan.sourceUrl)}" rel="nofollow noopener">plan de estudios oficial</a>. ` +
-    `UniCali es un proyecto independiente, sin afiliación con la ${e(v.university.shortName)}.</p>` +
-    `<p><a href="${e(v.libraryPath)}">Exámenes y apuntes de ${e(v.program.name)}</a> · ` +
+    `UniCali es un proyecto independiente y no está afiliado a la ${e(v.university.shortName)}.</p>` +
+    `<p>${v.libraryPath ? `<a href="${e(v.libraryPath)}">Exámenes y apuntes de ${e(v.program.name)}</a> · ` : ''}` +
     `<a href="${PLAY_STORE_URL}" rel="noopener">Lleva tu avance en la app UniCali</a></p>` +
     `</div></article>`
   );
@@ -150,9 +156,14 @@ export default async function handler(request: VercelRequest, response: VercelRe
       const view = buildUniversityView(rows ?? []);
       return view ? send(response, view, 200, 'page') : send(response, buildNotFoundView(), 404, 'error');
     }
-    const data = await rpc<PublicCurriculumPlan | null>(db, 'get_public_curriculum_plan', {
-      p_university_slug: uni, p_program_slug: program, p_plan_year: planYear,
-    });
+    const [data, siblings] = await Promise.all([
+      rpc<PublicCurriculumPlan | null>(db, 'get_public_curriculum_plan', {
+        p_university_slug: uni, p_program_slug: program, p_plan_year: planYear,
+      }),
+      // Enlazado lateral: un extra, nunca motivo de 503.
+      rpc<PublicCurriculumProgramRow[]>(db, 'get_public_curriculum_university', { p_university_slug: uni })
+        .catch(() => [] as PublicCurriculumProgramRow[]),
+    ]);
     if (!data || data.v !== 1) return send(response, buildNotFoundView(), 404, 'error');
 
     // /plan-<año> del vigente duplica la URL estable: 308 a la canonical.
@@ -160,7 +171,7 @@ export default async function handler(request: VercelRequest, response: VercelRe
       response.setHeader('cache-control', 'public, s-maxage=86400');
       return response.redirect(308, mallaPath(uni, program));
     }
-    return send(response, buildPlanView(data), 200, 'page');
+    return send(response, buildPlanView(data, siblings ?? []), 200, 'page');
   } catch (err) {
     if (err instanceof RpcFailure) {
       response.setHeader('retry-after', '120');

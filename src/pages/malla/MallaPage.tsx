@@ -235,16 +235,25 @@ function PlanView({ v }: { v: MallaPlanView }) {
       <section className="malla-faq">
         <h2>Preguntas frecuentes</h2>
         {v.faq.map((f) => (
-          <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>
+          <details key={f.q}><summary><h3>{f.q}</h3></summary><p>{f.a}</p></details>
         ))}
       </section>
 
+      {v.related.length > 0 && (
+        <section className="malla-related">
+          <h2>Otras carreras de la {v.university.shortName}</h2>
+          <ul>
+            {v.related.map((r) => <li key={r.path}><a className="chip" href={r.path}>{r.label}</a></li>)}
+          </ul>
+        </section>
+      )}
+
       <p className="malla-source">
         Fuente: <a href={v.plan.sourceUrl} rel="nofollow noopener">plan de estudios oficial</a>.{' '}
-        UniCali es un proyecto independiente, sin afiliación con la {v.university.shortName}.
+        UniCali es un proyecto independiente y no está afiliado a la {v.university.shortName}.
       </p>
       <p>
-        <a href={v.libraryPath}>Exámenes y apuntes de {v.program.name}</a> ·{' '}
+        {v.libraryPath && <><a href={v.libraryPath}>Exámenes y apuntes de {v.program.name}</a> ·{' '}</>}
         <a href={PLAY_STORE_URL} rel="noopener">Lleva tu avance en la app UniCali</a>
       </p>
     </>

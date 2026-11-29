@@ -792,3 +792,8 @@ input[type="range"]::-webkit-slider-thumb:hover {
   padding: 0.7rem 0.75rem; font-size: 0.82rem; font-weight: 600; }
 .home-malla__course.is-req { border-color: var(--primary); box-shadow: inset 3px 0 0 var(--primary); }
 @media (max-width: 900px) { .home-malla { grid-template-columns: 1fr; } }
+
+.malla-faq summary h3 { display: inline; font-family: var(--font-sans); font-size: 1rem; font-weight: 600; }
+.malla-related { margin-top: 2.5rem; }
+.malla-related h2 { font-size: 1.5rem; margin-bottom: 0.9rem; }
+.malla-related ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }

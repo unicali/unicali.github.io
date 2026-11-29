@@ -37,7 +37,8 @@ async function inspect(page) {
       // Las filas de la malla y de la calculadora son la sustancia de la página.
       courseItems: document.querySelectorAll('main li, main tbody tr').length,
       faqHeadings: headings.filter((h) => h.trim().startsWith('¿')).length,
-      internalLinks: document.querySelectorAll('a[href^="/calculadora/"]').length,
+      // Enlaces a contenido programático propio (calculadora, malla, biblioteca).
+      internalLinks: document.querySelectorAll('a[href^="/calculadora/"], a[href^="/malla/"], a[href^="/biblioteca/"]').length,
       breadcrumb: !!document.querySelector('nav[aria-label="Migas de pan"]'),
       disclaimer: /no está afiliado/i.test(text),
       jsonLd: document.querySelectorAll('script[type="application/ld+json"]').length,
