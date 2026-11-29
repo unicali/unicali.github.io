@@ -7,6 +7,7 @@ import { createClient } from '@supabase/supabase-js';
  * /sitemap.xml es un índice; cada trozo lo sirve esta función (`?chunk=`):
  *   - sitemap-core.xml            fichero estático del build (rutas fijas)
  *   - sitemap-calculadora[-N].xml  seo_pages publicadas (Supabase de ESTA web)
+ *   - sitemap-malla.xml            mallas indexables (CAMBIO-0060, Supabase de la APP)
  *   - sitemap-biblioteca.xml       hubs indexables de la Biblioteca (Supabase de la APP)
  *   - sitemap-materiales[-N].xml   fichas /d/<id> de materiales activos (Supabase de la APP)
  *   - sitemap-muro.xml             hubs indexables del Muro (Supabase de la APP)
@@ -35,7 +36,7 @@ const APP_SUPABASE_URL =
 const APP_SUPABASE_KEY =
   process.env.APP_SUPABASE_PUBLISHABLE_KEY ?? 'sb_publishable_gSkc2xjc3eddGvY23OvBrg_glbRRDAW';
 
-const CHUNK = /^(core|calculadora|biblioteca|materiales)(?:-([1-9][0-9]{0,3}))?$/;
+const CHUNK = /^(core|calculadora|biblioteca|malla|materiales)(?:-([1-9][0-9]{0,3}))?$/;
 const POSTS_CHUNK = /^posts-(20[0-9]{2}-(?:0[1-9]|1[0-2]))(?:-([1-9][0-9]{0,2}))?$/;
 
 const xmlHeaders = {
@@ -123,6 +124,34 @@ async function libraryHubs() {
       lastmod: maxDate(rows.filter((r) => r.university_slug === uni).map((r) => r.lastmod)) ?? '',
     });
   }
+  return urls;
+}
+
+interface MallaRow {
+  university_slug: string;
+  program_slug: string;
+  plan_year: number;
+  is_current: boolean;
+  lastmod: string;
+}
+
+// Solo lo que la base marca indexable: vigentes + versiones que difieren del
+// vigente. Las casi iguales no se listan (llevan canonical al vigente).
+async function mallaPages() {
+  const { data, error } = await appDb().rpc('list_public_curriculum_sitemap');
+  if (error) throw new SitemapFailure('malla');
+  const rows = (data as MallaRow[] | null) ?? [];
+  const urls = rows.map((r) => ({
+    path: `/malla/${r.university_slug}/${r.program_slug}${r.is_current ? '' : `/plan-${r.plan_year}`}`,
+    lastmod: String(r.lastmod).slice(0, 10),
+  }));
+  for (const uni of new Set(rows.map((r) => r.university_slug))) {
+    urls.unshift({
+      path: `/malla/${uni}`,
+      lastmod: maxDate(rows.filter((r) => r.university_slug === uni).map((r) => String(r.lastmod).slice(0, 10))) ?? '',
+    });
+  }
+  if (urls.length) urls.unshift({ path: '/malla', lastmod: maxDate(urls.map((u) => u.lastmod)) ?? '' });
   return urls;
 }
 
@@ -230,6 +259,11 @@ export default async function handler(request: VercelRequest, response: VercelRe
         const slice = (await calculatorPages()).slice((index - 1) * CHUNK_SIZE, index * CHUNK_SIZE);
         return slice.length ? send(urlsetXml(slice)) : response.status(404).send('Not found');
       }
+      if (name === 'malla') {
+        if (index > 1) return response.status(404).send('Not found');
+        const urls = await mallaPages();
+        return urls.length ? send(urlsetXml(urls)) : response.status(404).send('Not found');
+      }
       if (name === 'biblioteca') {
         if (index > 1) return response.status(404).send('Not found');
         return send(urlsetXml(await libraryHubs()));
@@ -238,12 +272,14 @@ export default async function handler(request: VercelRequest, response: VercelRe
       return urls.length ? send(urlsetXml(urls)) : response.status(404).send('Not found');
     }
 
-    const [calculator, hubs, materials, wall, months] = await Promise.all([
+    const [calculator, hubs, materials, wall, months, malla] = await Promise.all([
       calculatorPages(),
       libraryHubs(),
       materialCount(),
       wallHubs(),
       postMonths(),
+      // Las mallas son un trozo más: si fallan, el índice sigue sirviendo el resto.
+      mallaPages().catch(() => [] as Array<{ path: string; lastmod: string }>),
     ]);
     const calcChunks = Math.max(1, Math.ceil(calculator.length / CHUNK_SIZE));
     const materialChunks = Math.ceil(materials / CHUNK_SIZE);
@@ -254,6 +290,7 @@ export default async function handler(request: VercelRequest, response: VercelRe
       indexXml([
         { loc: `${SITE_URL}/sitemap-core.xml` },
         ...Array.from({ length: calcChunks }, (_, i) => ({ loc: chunkLoc('calculadora', i + 1), lastmod: calcLatest })),
+        ...(malla.length ? [{ loc: chunkLoc('malla', 1), lastmod: maxDate(malla.map((m) => m.lastmod)) }] : []),
         ...(hubs.length ? [{ loc: chunkLoc('biblioteca', 1), lastmod: hubsLatest }] : []),
         // Sin lastmod por trozo de materiales: saberlo exigiría leer el trozo entero.
         ...Array.from({ length: materialChunks }, (_, i) => ({ loc: chunkLoc('materiales', i + 1) })),
