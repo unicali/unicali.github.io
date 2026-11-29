@@ -61,11 +61,16 @@ export async function signInWithEmail(email: string, password: string): Promise<
   if (error) throw new EmailAuthError(toProblem(error));
 }
 
-/** Sesión de invitado para registrarse (como la app). Reutiliza la que haya. */
+/**
+ * Sesión de INVITADO para registrarse (como la app). Solo se reutiliza si ya es
+ * de invitado: sobre una cuenta real, updateUser cambiaría SU correo. Si hay una
+ * cuenta abierta en este navegador, se cierra (solo aquí) antes de empezar.
+ */
 async function ensureGuestSession() {
   const db = await webAuthClient();
   const { data: { session } } = await db.auth.getSession();
-  if (session) return db;
+  if (session?.user.is_anonymous) return db;
+  if (session) await db.auth.signOut({ scope: 'local' });
   const { error } = await db.auth.signInAnonymously();
   if (error) throw new EmailAuthError(toProblem(error));
   return db;
@@ -93,6 +98,9 @@ export async function startEmailRegistration(email: string, password: string): P
   const verdict = await checkEmail(email);
   if (!verdict.allowed) throw new EmailAuthError(verdict.reason ?? 'personal_email');
   const db = await webAuthClient();
+  // Doble seguro: nunca vincular sobre una cuenta que no sea de invitado.
+  const { data: { session } } = await db.auth.getSession();
+  if (!session?.user.is_anonymous) throw new EmailAuthError('network');
   const { error } = await db.auth.updateUser(
     { email: norm(email), password },
     { emailRedirectTo: `${window.location.origin}/auth/callback` },
