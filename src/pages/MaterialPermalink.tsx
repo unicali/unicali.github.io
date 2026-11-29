@@ -4,6 +4,7 @@ import { useLocation } from 'react-router-dom';
 import { readEmbeddedMaterial, type MaterialPageData } from '../lib/materialData';
 import { hasStoredSession } from '../data/webAuth';
 import MemberMaterialActions from './library/MemberMaterialActions';
+import GuestMaterialActions from './library/GuestMaterialActions';
 
 const dim = { color: 'var(--text-dim)' };
 
@@ -142,12 +143,8 @@ export default function MaterialPermalink() {
               <MemberMaterialActions publicId={publicId} title={material.title} fallback={appButtons} />
             ) : (
               <>
+                {publicId ? <GuestMaterialActions /> : null}
                 {appButtons}
-                <p style={{ ...dim, marginTop: '1rem', fontSize: '0.9rem' }}>
-                  El archivo se abre en la app.{' '}
-                  {publicId ? <a href={`/ingresar?next=${encodeURIComponent(pathname)}`}>Entra con tu cuenta</a> : null}
-                  {publicId ? ' para descargarlo también aquí.' : null}
-                </p>
               </>
             )}
             {page.related?.length ? (

@@ -46,7 +46,7 @@ export default function LoginPage() {
         </div>
 
         <div className="account__card card card--glass">
-          <p className="kicker">Ingresar</p>
+          <p className="kicker">Entra o crea tu cuenta</p>
           <h2 className="account__card-title">Continúa con tu correo institucional</h2>
           <button type="button" className="btn btn--google" onClick={start} disabled={busy} aria-busy={busy}>
             <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
@@ -60,7 +60,7 @@ export default function LoginPage() {
           {error ? <p className="account__error" role="alert">{error}</p> : null}
           <ul className="account__notes">
             <li>Usa la cuenta institucional de tu universidad.</li>
-            <li>¿Aún no tienes cuenta? Créala en la app y luego entra aquí.</li>
+            <li>¿Primera vez? Te pediremos tu apodo y tu carrera, y listo.</li>
             <li>Nunca vemos tu contraseña: la verifica Google.</li>
           </ul>
           <p className="account__legal">

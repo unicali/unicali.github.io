@@ -4,6 +4,7 @@ import { useServerRendered } from '../lib/useServerRendered';
 import { excerpt, formatDateEs } from '../lib/wallView';
 import { hasStoredSession } from '../data/webAuth';
 import MemberTimeline from './wall/MemberTimeline';
+import GuestWallBanner from './wall/GuestWallBanner';
 
 const dim = { color: 'var(--text-dim)' };
 
@@ -97,7 +98,9 @@ export default function WallHub() {
 
         {/* Con cuenta en /muro/<uni>: el muro completo de miembros (SPEC-0008 fase 4a).
             Google y los visitantes ven el muro público que pintó el servidor. */}
-        {memberUni ? <MemberTimeline universitySlug={memberUni} fallback={publicTimeline} /> : publicTimeline}
+        {memberUni ? <MemberTimeline universitySlug={memberUni} fallback={publicTimeline} /> : (
+          <>{page.kind === 'university' ? <GuestWallBanner /> : null}{publicTimeline}</>
+        )}
 
         <footer className="wall-x__foot">
           {page.nextPath ? (

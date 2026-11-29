@@ -23,11 +23,12 @@ export default function AuthCallback() {
     window.history.replaceState(null, '', '/auth/callback');
     completeSignIn(search).then((o) => {
       if (o.kind === 'signed_in') navigate(o.next, { replace: true });
+      else if (o.kind === 'needs_registration') navigate(`/registro?next=${encodeURIComponent(o.next)}`, { replace: true });
       else setOutcome(o);
     });
   }, [navigate]);
 
-  const msg = outcome && outcome.kind !== 'signed_in' ? outcomeMessage(outcome) : null;
+  const msg = outcome && outcome.kind !== 'signed_in' && outcome.kind !== 'needs_registration' ? outcomeMessage(outcome) : null;
 
   return (
     <article className="section-hero account">
@@ -48,9 +49,7 @@ export default function AuthCallback() {
             <p className="page-lead">{msg.body}</p>
             <div className="cta-row">
               <a className="btn btn--primary" href="/ingresar">Intentar de nuevo</a>
-              {outcome?.kind === 'needs_app_registration' ? (
-                <a className="btn btn--ghost" href="/descargar">Descargar la app</a>
-              ) : null}
+
             </div>
           </div>
         )}

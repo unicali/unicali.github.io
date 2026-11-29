@@ -87,14 +87,14 @@ export async function completeSignIn(search: string): Promise<SignInOutcome> {
       await db.auth.signOut({ scope: 'local' });
       return { kind: 'network' };
     }
-    if (!Array.isArray(rows) || rows.length === 0) {
-      // Fase 1: la web no crea perfiles (SPEC-0008). El alta sigue en la app.
-      await db.auth.signOut({ scope: 'local' });
-      return { kind: 'needs_app_registration', university: (verdict as { university?: string | null })?.university ?? null };
-    }
-
     let next = '/perfil';
     try { next = safeNextPath(sessionStorage.getItem(NEXT_KEY)); sessionStorage.removeItem(NEXT_KEY); } catch { /* defecto */ }
+
+    if (!Array.isArray(rows) || rows.length === 0) {
+      // Cuenta válida (el servidor ya dijo «ok») sin perfil: se completa el registro
+      // en la web, con la misma vía que la app (src/data/registration.ts).
+      return { kind: 'needs_registration', next };
+    }
     return { kind: 'signed_in', next };
   } catch {
     return { kind: 'network' };

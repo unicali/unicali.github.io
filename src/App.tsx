@@ -25,6 +25,7 @@ const LibraryHub = React.lazy(() => import('./pages/LibraryHub'));
 const MallaPage = React.lazy(() => import('./pages/malla/MallaPage'));
 const AppHome = React.lazy(() => import('./pages/app/AppHome'));
 const LoginPage = React.lazy(() => import('./pages/account/LoginPage'));
+const RegisterPage = React.lazy(() => import('./pages/account/RegisterPage'));
 const AuthCallback = React.lazy(() => import('./pages/account/AuthCallback'));
 const ProfilePage = React.lazy(() => import('./pages/account/ProfilePage'));
 const WallPost = React.lazy(() => import('./pages/WallPost'));
@@ -238,6 +239,7 @@ const App: React.FC = () => {
             {/* Sesión web (SPEC-0008): no se prerenderizan ni se indexan. */}
             <Route path="/inicio" element={<AppHome />} />
             <Route path="/ingresar" element={<LoginPage />} />
+            <Route path="/registro" element={<RegisterPage />} />
             <Route path="/auth/callback" element={<AuthCallback />} />
             <Route path="/perfil" element={<ProfilePage />} />
             <Route path="/malla" element={<MallaPage />} />

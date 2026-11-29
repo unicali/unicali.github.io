@@ -25,15 +25,10 @@ export function rejectionMessage(reason: Exclude<IdentityReason, 'ok'>): { title
   }
 }
 
-export function outcomeMessage(o: Exclude<SignInOutcome, { kind: 'signed_in' }>): { title: string; body: string } {
+export function outcomeMessage(o: Exclude<SignInOutcome, { kind: 'signed_in' } | { kind: 'needs_registration' }>): { title: string; body: string } {
   switch (o.kind) {
     case 'rejected':
       return rejectionMessage(o.reason);
-    case 'needs_app_registration':
-      return {
-        title: 'Completa tu registro en la app',
-        body: `Tu cuenta${o.university ? ` de la ${o.university}` : ''} es válida, pero aún no tienes perfil. Créalo una vez en la app UniCali y luego entra aquí con la misma cuenta.`,
-      };
     case 'provider_error':
       return { title: 'Google no completó el inicio de sesión', body: o.message };
     case 'missing_code':

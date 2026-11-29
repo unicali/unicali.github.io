@@ -22,7 +22,8 @@ export const toIdentityReason = (raw: unknown): IdentityReason =>
 /** Resultado de completar el inicio de sesión tras volver del proveedor. */
 export type SignInOutcome =
   | { kind: 'signed_in'; next: string }
-  | { kind: 'needs_app_registration'; university: string | null }
+  /** Cuenta válida sin perfil: la sesión SE MANTIENE y se completa el registro en /registro. */
+  | { kind: 'needs_registration'; next: string }
   | { kind: 'rejected'; reason: Exclude<IdentityReason, 'ok'> }
   | { kind: 'provider_error'; message: string }
   | { kind: 'missing_code' }

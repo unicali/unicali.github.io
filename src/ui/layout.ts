@@ -13,7 +13,7 @@
 export type Surface = 'marketing' | 'app' | 'auth';
 
 const APP_PREFIXES = ['/inicio', '/malla', '/biblioteca', '/d/', '/muro', '/p/', '/calculadora', '/herramientas', '/perfil'];
-const AUTH_PREFIXES = ['/ingresar', '/auth/'];
+const AUTH_PREFIXES = ['/ingresar', '/registro', '/auth/'];
 
 export function surfaceFor(pathname: string): Surface {
   const p = pathname.toLowerCase();

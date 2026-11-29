@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { loadMyPlanProgress, loadMyProfile, signOut } from '../../data/webAuth';
+import { hasStoredSession, loadMyPlanProgress, loadMyProfile, signOut } from '../../data/webAuth';
 import type { MyProfile } from '../../domain/Session';
 
 /** /perfil — perfil propio en SOLO lectura (SPEC-0008 fase 1). Editar sigue en la app. */
@@ -21,7 +21,8 @@ export default function ProfilePage() {
   }, []);
 
   useEffect(() => {
-    if (state.kind === 'out') window.location.replace('/ingresar?next=/perfil');
+    // Con sesión pero sin perfil (registro a medias) → terminar el registro; sin sesión → entrar.
+    if (state.kind === 'out') window.location.replace(hasStoredSession() ? '/registro?next=/perfil' : '/ingresar?next=/perfil');
   }, [state.kind]);
 
   const leave = async () => {

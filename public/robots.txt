@@ -8,6 +8,7 @@ Disallow: /dev
 Disallow: /perfil
 Disallow: /inicio
 Disallow: /ingresar
+Disallow: /registro
 Disallow: /auth/
 
 Sitemap: https://www.unicali.app/sitemap.xml
