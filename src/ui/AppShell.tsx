@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { hasStoredSession, WEB_LOGIN_ENABLED } from '../data/webAuth';
-import SearchPalette, { SearchButton } from './SearchPalette';
+import { SearchButton } from './SearchPalette';
 
 /**
  * Carcasa de app (hoja de ruta, capa 1): la navegación siempre a la vista, como
@@ -30,7 +30,7 @@ const Icon = ({ name }: { name: IconName }) => (
 
 interface NavItem { href: string; label: string; short: string; icon: IconName; match: (p: string) => boolean }
 const MAIN: NavItem[] = [
-  { href: '/', label: 'Inicio', short: 'Inicio', icon: 'home', match: (p) => p === '/' },
+  { href: '/inicio', label: 'Inicio', short: 'Inicio', icon: 'home', match: (p) => p === '/inicio' },
   { href: '/malla', label: 'Mallas', short: 'Mallas', icon: 'grid', match: (p) => p.startsWith('/malla') },
   { href: '/biblioteca', label: 'Biblioteca', short: 'Biblioteca', icon: 'book', match: (p) => p.startsWith('/biblioteca') || p.startsWith('/d/') },
   { href: '/muro', label: 'Muro', short: 'Muro', icon: 'chat', match: (p) => p.startsWith('/muro') || p.startsWith('/p/') },
@@ -61,11 +61,9 @@ export default function AppShell({ themeToggle, children }: { themeToggle: React
 
   return (
     <div className="shell">
-      <SearchPalette />
-
       {/* Escritorio: barra lateral */}
       <aside className="sidebar" aria-label="Navegación principal">
-        <a href="/" className="sidebar__brand">
+        <a href="/inicio" className="sidebar__brand">
           <img src="/screenshots/logo-unicali.png" alt="" width="28" height="28" />
           <span>UniCali</span>
         </a>
@@ -89,12 +87,19 @@ export default function AppShell({ themeToggle, children }: { themeToggle: React
             </a>
           ) : null}
           <div className="sidebar__theme">{themeToggle}</div>
+          {/* Lo legal en letra pequeña, como en Spotify: la app no lleva pie de página. */}
+          <nav className="sidebar__legal" aria-label="Información">
+            <a href="/">Acerca de UniCali</a>
+            <a href="/privacidad">Privacidad</a>
+            <a href="/terminos">Términos</a>
+            <a href="/status">Estado</a>
+          </nav>
         </div>
       </aside>
 
       {/* Móvil: cabecera compacta */}
       <header className="topbar">
-        <a href="/" className="sidebar__brand">
+        <a href="/inicio" className="sidebar__brand">
           <img src="/screenshots/logo-unicali.png" alt="" width="26" height="26" />
           <span>UniCali</span>
         </a>

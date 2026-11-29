@@ -73,6 +73,10 @@ export default function ProfilePage() {
                 <button type="button" className="btn btn--ghost" onClick={leave}>Cerrar sesión</button>
               </div>
             </section>
+            <nav className="sidebar__legal profile__legal" aria-label="Información">
+              <a href="/">Acerca de UniCali</a><a href="/privacidad">Privacidad</a><a href="/terminos">Términos</a>
+              <a href="/eliminar-cuenta">Eliminar cuenta</a><a href="/status">Estado</a>
+            </nav>
             <p className="account__legal">Para cambiar tu perfil usa la app. En «Mi malla» ves tus cursos aprobados con tu nota. Muy pronto, también tu biblioteca.</p>
           </>
         )}

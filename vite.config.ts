@@ -21,7 +21,7 @@ export default defineConfig({
         name: 'Calculadora de Notas UNSA',
         short_name: 'Calc. UNSA',
         description: 'Calcula tu promedio ponderado UNSA (evaluación continua + parcial) al instante, incluso sin conexión.',
-        start_url: '/herramientas/calculadora-unsa?source=pwa',
+        start_url: '/inicio',
         scope: '/herramientas/',
         display: 'standalone',
         orientation: 'portrait-primary',

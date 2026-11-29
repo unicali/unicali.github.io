@@ -6,6 +6,7 @@ Disallow: /elements/
 Disallow: /api/
 Disallow: /dev
 Disallow: /perfil
+Disallow: /inicio
 Disallow: /ingresar
 Disallow: /auth/
 

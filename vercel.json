@@ -21,6 +21,10 @@
   ],
   "rewrites": [
     {
+      "source": "/inicio",
+      "destination": "/"
+    },
+    {
       "source": "/auth/callback",
       "destination": "/"
     },
@@ -157,7 +161,7 @@
       ]
     },
     {
-      "source": "/(ingresar|perfil|auth/callback)",
+      "source": "/(inicio|ingresar|perfil|auth/callback)",
       "headers": [
         {
           "key": "Cache-Control",

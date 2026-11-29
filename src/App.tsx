@@ -1,5 +1,5 @@
 import React, { useEffect, useState, Suspense } from 'react';
-import { Routes, Route, Link, useLocation } from 'react-router-dom';
+import { Routes, Route, Link, Navigate, useLocation } from 'react-router-dom';
 import { Analytics } from "@vercel/analytics/react";
 
 // Route-level code splitting — each page lands in its own chunk
@@ -23,6 +23,7 @@ const CalculatorHub   = React.lazy(() => import('./pages/tools/CalculatorHub'));
 const MaterialPermalink = React.lazy(() => import('./pages/MaterialPermalink'));
 const LibraryHub = React.lazy(() => import('./pages/LibraryHub'));
 const MallaPage = React.lazy(() => import('./pages/malla/MallaPage'));
+const AppHome = React.lazy(() => import('./pages/app/AppHome'));
 const LoginPage = React.lazy(() => import('./pages/account/LoginPage'));
 const AuthCallback = React.lazy(() => import('./pages/account/AuthCallback'));
 const ProfilePage = React.lazy(() => import('./pages/account/ProfilePage'));
@@ -31,6 +32,10 @@ const WallHub = React.lazy(() => import('./pages/WallHub'));
 
 import BlurBackdrop from './ui/BlurBackdrop';
 import AppShell from './ui/AppShell';
+import MarketingHeader, { AuthHeader } from './ui/MarketingHeader';
+import SearchPalette from './ui/SearchPalette';
+import { surfaceFor, type Surface as SurfaceKind } from './ui/layout';
+import { hasStoredSession } from './data/webAuth';
 
 const App: React.FC = () => {
   const { pathname } = useLocation();
@@ -101,71 +106,14 @@ const App: React.FC = () => {
     setTheme(prev => prev === 'light' ? 'dark' : 'light');
   };
 
-  return (
-    <div className="app" style={{ position: 'relative' }}>
-      <Analytics />
-      <div id="scroll-progress" />
-      
-      <BlurBackdrop />
-
-      <AppShell themeToggle={
-        <button onClick={toggleTheme} className="theme-toggle" aria-label={theme === 'dark' ? 'Activar tema claro' : 'Activar tema oscuro'}>
-          <ThemeIcon isDark={theme === 'dark'} />
-        </button>
-      }>
-
-      {/* 
-          LAYOUT-LAYERS:
-          Contenido envuelto en zIndex 1 para flotar sobre el fondo 3D.
-      */}
-      <main style={{ position: 'relative', zIndex: 1 }}>
-        <Suspense fallback={null}>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/privacidad" element={<Privacy />} />
-            <Route path="/terminos" element={<Terms />} />
-            <Route path="/eliminar-cuenta" element={<DeleteAccount />} />
-            <Route path="/descargar" element={<Download />} />
-            <Route path="/guias/que-es-un-tif-unsa" element={<GuideTIF />} />
-            <Route path="/guias/que-es-rsu-unsa" element={<GuideRSU />} />
-            <Route path="/herramientas/calculadora-unsa" element={<GradeCalculator />} />
-            <Route path="/nosotros" element={<AboutUs />} />
-            <Route path="/equipo" element={<Developers />} />
-            <Route path="/reseñas" element={<Reviews />} />
-            <Route path="/resenas" element={<Reviews />} />
-            <Route path="/versiones" element={<Versions />} />
-            <Route path="/dev" element={<DevRoom />} />
-            <Route path="/status" element={<Status />} />
-            {/* /404 se prerenderiza a dist/404.html, el fichero que Vercel sirve con
-                status 404 real. El comodín cubre la navegación cliente dentro del SPA. */}
-            {/* Rutas programaticas: el HTML lo sirve api/seo.ts desde Supabase;
-                esta ruta cubre la navegacion cliente dentro del SPA. */}
-            <Route path="/calculadora" element={<CalculatorHub />} />
-            <Route path="/calculadora/:escuela" element={<ProgramCalculator />} />
-            <Route path="/p/:pid" element={<WallPost />} />
-            <Route path="/muro" element={<WallHub />} />
-            <Route path="/muro/:uni" element={<WallHub />} />
-            <Route path="/muro/:uni/:community" element={<WallHub />} />
-            {/* Sesión web (SPEC-0008): no se prerenderizan ni se indexan. */}
-            <Route path="/ingresar" element={<LoginPage />} />
-            <Route path="/auth/callback" element={<AuthCallback />} />
-            <Route path="/perfil" element={<ProfilePage />} />
-            <Route path="/malla" element={<MallaPage />} />
-            <Route path="/malla/:uni" element={<MallaPage />} />
-            <Route path="/malla/:uni/:program" element={<MallaPage />} />
-            <Route path="/malla/:uni/:program/:plan" element={<MallaPage />} />
-            <Route path="/biblioteca" element={<LibraryHub />} />
-            <Route path="/biblioteca/:uni" element={<LibraryHub />} />
-            <Route path="/biblioteca/:uni/:program" element={<LibraryHub />} />
-            <Route path="/biblioteca/:uni/:program/:course" element={<LibraryHub />} />
-            <Route path="/d/:pid" element={<MaterialPermalink />} />
-            <Route path="/d/:pid/:slug" element={<MaterialPermalink />} />
-            <Route path="/404" element={<NotFound />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </Suspense>
-      </main>
-
+  // Superficie de la ruta: presentación, app o acceso (ver src/ui/layout.ts).
+  const surface = surfaceFor(pathname);
+  const themeToggle = (
+    <button onClick={toggleTheme} className="theme-toggle" aria-label={theme === 'dark' ? 'Activar tema claro' : 'Activar tema oscuro'}>
+      <ThemeIcon isDark={theme === 'dark'} />
+    </button>
+  );
+  const marketingFooter = (
       <footer style={{ padding: '5rem 0 4rem', borderTop: '1px solid var(--border)', background: 'var(--bg-subtle)', position: 'relative', zIndex: 1 }}>
         <div className="container">
           <div className="luxury-grid">
@@ -240,7 +188,76 @@ const App: React.FC = () => {
           </div>
         </div>
       </footer>
-      </AppShell>
+  );
+
+  // Con cuenta, la portada lleva a la app (como Notion o Linear). Google y los
+  // visitantes sin cuenta siguen viendo la presentación.
+  if (pathname === '/' && hasStoredSession()) return <Navigate to="/inicio" replace />;
+
+  return (
+    <div className="app" style={{ position: 'relative' }}>
+      <Analytics />
+      <div id="scroll-progress" />
+      
+      <BlurBackdrop />
+
+      <Surface surface={surface} themeToggle={themeToggle}>
+
+      {/* 
+          LAYOUT-LAYERS:
+          Contenido envuelto en zIndex 1 para flotar sobre el fondo 3D.
+      */}
+      <main style={{ position: 'relative', zIndex: 1 }}>
+        <Suspense fallback={null}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/privacidad" element={<Privacy />} />
+            <Route path="/terminos" element={<Terms />} />
+            <Route path="/eliminar-cuenta" element={<DeleteAccount />} />
+            <Route path="/descargar" element={<Download />} />
+            <Route path="/guias/que-es-un-tif-unsa" element={<GuideTIF />} />
+            <Route path="/guias/que-es-rsu-unsa" element={<GuideRSU />} />
+            <Route path="/herramientas/calculadora-unsa" element={<GradeCalculator />} />
+            <Route path="/nosotros" element={<AboutUs />} />
+            <Route path="/equipo" element={<Developers />} />
+            <Route path="/reseñas" element={<Reviews />} />
+            <Route path="/resenas" element={<Reviews />} />
+            <Route path="/versiones" element={<Versions />} />
+            <Route path="/dev" element={<DevRoom />} />
+            <Route path="/status" element={<Status />} />
+            {/* /404 se prerenderiza a dist/404.html, el fichero que Vercel sirve con
+                status 404 real. El comodín cubre la navegación cliente dentro del SPA. */}
+            {/* Rutas programaticas: el HTML lo sirve api/seo.ts desde Supabase;
+                esta ruta cubre la navegacion cliente dentro del SPA. */}
+            <Route path="/calculadora" element={<CalculatorHub />} />
+            <Route path="/calculadora/:escuela" element={<ProgramCalculator />} />
+            <Route path="/p/:pid" element={<WallPost />} />
+            <Route path="/muro" element={<WallHub />} />
+            <Route path="/muro/:uni" element={<WallHub />} />
+            <Route path="/muro/:uni/:community" element={<WallHub />} />
+            {/* Sesión web (SPEC-0008): no se prerenderizan ni se indexan. */}
+            <Route path="/inicio" element={<AppHome />} />
+            <Route path="/ingresar" element={<LoginPage />} />
+            <Route path="/auth/callback" element={<AuthCallback />} />
+            <Route path="/perfil" element={<ProfilePage />} />
+            <Route path="/malla" element={<MallaPage />} />
+            <Route path="/malla/:uni" element={<MallaPage />} />
+            <Route path="/malla/:uni/:program" element={<MallaPage />} />
+            <Route path="/malla/:uni/:program/:plan" element={<MallaPage />} />
+            <Route path="/biblioteca" element={<LibraryHub />} />
+            <Route path="/biblioteca/:uni" element={<LibraryHub />} />
+            <Route path="/biblioteca/:uni/:program" element={<LibraryHub />} />
+            <Route path="/biblioteca/:uni/:program/:course" element={<LibraryHub />} />
+            <Route path="/d/:pid" element={<MaterialPermalink />} />
+            <Route path="/d/:pid/:slug" element={<MaterialPermalink />} />
+            <Route path="/404" element={<NotFound />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
+      </main>
+
+      {surface === 'marketing' ? marketingFooter : null}
+      </Surface>
     </div>
   );
 };
@@ -288,6 +305,21 @@ const EmailIcon = () => (
     <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
     <polyline points="22,6 12,13 2,6"></polyline>
   </svg>
+);
+
+/** Elige la carcasa: app (barra lateral/pestañas), presentación (cabecera + pie) o acceso. */
+const Surface: React.FC<{ surface: SurfaceKind; themeToggle: React.ReactNode; children: React.ReactNode }> = ({ surface, themeToggle, children }) => (
+  <>
+    <SearchPalette />
+    {surface === 'app' ? (
+      <AppShell themeToggle={themeToggle}>{children}</AppShell>
+    ) : (
+      <>
+        {surface === 'marketing' ? <MarketingHeader themeToggle={themeToggle} /> : <AuthHeader themeToggle={themeToggle} />}
+        {children}
+      </>
+    )}
+  </>
 );
 
 export default App;
