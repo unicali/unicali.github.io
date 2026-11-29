@@ -40,16 +40,28 @@ const BADGE_FROM = 2;
 
 export const postPath = (publicId: string) => `/p/${publicId}`;
 
+/** CDN de medios del muro (R2 detrás de Cloudflare). Única fuente de fotos y videos. */
+export const MEDIA_BASE = 'https://media.unicali.app/';
+// Clave de objeto como las escribe el servidor: p/<uuid>/t.webp, p/<uuid>/v.mp4…
+const MEDIA_KEY = /^[a-z]\/[0-9a-f-]{36}\/[a-z0-9_-]{1,24}\.(webp|jpe?g|png|mp4)$/;
+
+/** Clave relativa (post_media_json) o URL ya completa → URL de NUESTRO CDN, o null. */
+function mediaUrl(key: unknown, full: unknown): string | null {
+  if (typeof key === 'string' && MEDIA_KEY.test(key)) return MEDIA_BASE + key;
+  if (typeof full === 'string' && full.startsWith(MEDIA_BASE) && MEDIA_KEY.test(full.slice(MEDIA_BASE.length))) return full;
+  return null;
+}
+
 export function toWallMedia(raw: unknown): WallMedia[] {
   if (!Array.isArray(raw)) return [];
   return raw.flatMap((m) => {
     if (!m || typeof m !== 'object') return [];
     const r = m as Record<string, unknown>;
     const kind = r.kind === 'video' ? 'video' : r.kind === 'image' ? 'image' : null;
-    // Solo URLs de nuestro CDN de medios: nada que el contenido pueda inyectar.
-    const thumb = typeof r.thumb === 'string' && r.thumb.startsWith('https://') ? r.thumb : null;
+    // Solo nuestro CDN de medios y claves con la forma del servidor: nada que el contenido pueda inyectar.
+    const thumb = mediaUrl(r.thumb_key, r.thumb);
     if (!kind || !thumb) return [];
-    const url = typeof r.url === 'string' && r.url.startsWith('https://') ? r.url : null;
+    const url = r.unavailable === true ? null : mediaUrl(r.full_key, r.url);
     return [{
       kind,
       thumb,
@@ -130,4 +142,22 @@ export function postingJsonLd(card: WallPostCard, canonical: string, hubUrl: str
     ],
     isPartOf: hubUrl ? { '@type': 'CollectionPage', url: hubUrl } : undefined,
   };
+}
+
+const attr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/** Mismo marcado que src/ui/PostMedia.tsx, para el HTML del servidor. */
+export function postMediaHtml(items: WallMedia[], compact = false): string {
+  if (!items.length) return '';
+  const cells = items.map((m) => {
+    if (m.kind === 'video') {
+      return m.url
+        ? `<video class="post-media__item" controls playsinline preload="none" poster="${attr(m.thumb)}" src="${attr(m.url)}"></video>`
+        : `<div class="post-media__item post-media__gone">Este video ya no está disponible</div>`;
+    }
+    const src = compact ? m.thumb : (m.url ?? m.thumb);
+    return `<img class="post-media__item" src="${attr(src)}" alt="${attr(m.alt ?? '')}" loading="lazy"` +
+      (m.width ? ` width="${m.width}"` : '') + (m.height ? ` height="${m.height}"` : '') + '>';
+  }).join('');
+  return `<div class="post-media post-media--n${Math.min(items.length, 4)}${compact ? ' post-media--compact' : ''}">${cells}</div>`;
 }

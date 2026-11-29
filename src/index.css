@@ -1265,3 +1265,13 @@ body::after { opacity: 0.02; }
 .thread__delete:hover { color: var(--error); }
 .thread__input { font-size: 0.95rem; min-height: 2.2rem; }
 .tweet__avatar--s { width: 28px; height: 28px; font-size: 0.8rem; }
+
+/* ── Fotos y videos de publicaciones ──────────────────────────────────── */
+.post-media { display: grid; gap: 3px; margin-top: 0.45rem; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); }
+.post-media--n2, .post-media--n4 { grid-template-columns: 1fr 1fr; }
+.post-media--n3 { grid-template-columns: 1fr 1fr; }
+.post-media--n3 > :first-child { grid-row: span 2; }
+.post-media__item { display: block; width: 100%; height: 100%; max-height: 520px; object-fit: cover; background: #000; }
+.post-media--n2 .post-media__item, .post-media--n3 .post-media__item, .post-media--n4 .post-media__item { aspect-ratio: 1; max-height: 300px; }
+.post-media--compact .post-media__item { max-height: 360px; }
+.post-media__gone { display: grid; place-items: center; min-height: 160px; color: #ddd; font-size: 0.85rem; }

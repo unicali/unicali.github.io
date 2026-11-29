@@ -9,6 +9,7 @@ import {
   excerpt,
   formatDateEs,
   intentUrl,
+  postMediaHtml,
   postPath,
   postingJsonLd,
   toWallCard,
@@ -175,13 +176,7 @@ function buildBody(page: WallPostPageData) {
       `</div></article>`
     );
   }
-  const media = p.media
-    .map((m) =>
-      m.kind === 'video' && m.url
-        ? `<video controls preload="none" playsinline poster="${escapeHtml(m.thumb)}" src="${escapeHtml(m.url)}"></video>`
-        : `<img src="${escapeHtml(m.url ?? m.thumb)}" alt="${escapeHtml(m.alt ?? '')}" loading="lazy">`,
-    )
-    .join('');
+  const media = postMediaHtml(p.media);
   return (
     `<article class="section-hero"><div class="container">` +
     `<nav aria-label="Migas de pan">${crumbs}</nav>` +

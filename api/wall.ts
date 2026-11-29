@@ -9,6 +9,7 @@ import {
   SITE_URL,
   excerpt,
   formatDateEs,
+  postMediaHtml,
   toWallCard,
   type PublicPostRow,
 } from '../src/lib/wallView.js';
@@ -302,9 +303,7 @@ function buildBody(page: WallHubPageData) {
     : '';
   const posts = page.posts
     .map((p) => {
-      const media = p.media[0]
-        ? `<img class="tweet__media" src="${escapeHtml(p.media[0].thumb)}" alt="${escapeHtml(p.media[0].alt ?? '')}" loading="lazy">`
-        : '';
+      const media = postMediaHtml(p.media, true);
       return (
         `<li><a class="tweet" href="${escapeHtml(p.path)}">` +
         avatar(p.authorName, p.isAnonymous) +

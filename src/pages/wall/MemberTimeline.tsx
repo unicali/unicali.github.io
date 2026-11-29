@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { deleteOwn, loadMemberFeed, loadWallIdentity, setLike, type MemberPost, type WallIdentity } from '../../data/memberWall';
 import Composer from './Composer';
+import PostMedia from '../../ui/PostMedia';
 import CommentThread from './CommentThread';
 import { avatarTone, formatDateEs } from '../../lib/wallView';
 import { UI_PATHS } from '../../lib/icons';
@@ -105,9 +106,7 @@ export default function MemberTimeline({ universitySlug, fallback }: {
                 </span>
                 {/* Texto plano: React lo escapa. Nunca HTML de usuario. */}
                 <span className="tweet__text tweet__text--full">{p.content}</span>
-                {p.media.map((m) => (
-                  <img key={m.thumb} className="tweet__media" src={m.thumb} alt={m.alt ?? ''} loading="lazy" />
-                ))}
+                <PostMedia items={p.media} />
                 <span className="tweet__meta">
                   <button type="button" className={`tweet__like${p.likedByMe ? ' is-on' : ''}`}
                           aria-pressed={p.likedByMe} onClick={() => toggle(p)}

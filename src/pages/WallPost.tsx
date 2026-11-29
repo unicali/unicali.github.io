@@ -1,6 +1,7 @@
 import { Helmet } from 'react-helmet-async';
-import { readEmbeddedWallPost, type WallMedia } from '../lib/wallData';
+import { readEmbeddedWallPost } from '../lib/wallData';
 import { useServerRendered } from '../lib/useServerRendered';
+import PostMedia from '../ui/PostMedia';
 
 const dim = { color: 'var(--text-dim)' };
 
@@ -11,43 +12,6 @@ const dateEs = (iso: string) => {
     : new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Lima' }).format(d);
 };
 
-function Media({ items }: { items: WallMedia[] }) {
-  if (!items.length) return null;
-  return (
-    <div
-      style={{
-        display: 'grid',
-        gridTemplateColumns: items.length > 1 ? 'repeat(2, 1fr)' : '1fr',
-        gap: '4px',
-        marginTop: '1rem',
-      }}
-    >
-      {items.map((m) =>
-        m.kind === 'video' && m.url ? (
-          <video
-            key={m.url}
-            controls
-            playsInline
-            preload="none"
-            poster={m.thumb}
-            src={m.url}
-            style={{ width: '100%', maxHeight: '70vh', background: '#000' }}
-          />
-        ) : (
-          <img
-            key={m.thumb}
-            src={m.url ?? m.thumb}
-            alt={m.alt ?? ''}
-            loading="lazy"
-            width={m.width ?? undefined}
-            height={m.height ?? undefined}
-            style={{ width: '100%', height: 'auto', maxHeight: '70vh', objectFit: 'cover' }}
-          />
-        ),
-      )}
-    </div>
-  );
-}
 
 /**
  * Publicación pública del Muro: /p/[public_id]. Pinta la vista de api/post.ts.
@@ -123,7 +87,7 @@ export default function WallPost() {
             </header>
 
             <p style={{ whiteSpace: 'pre-wrap', fontSize: '1.15rem', lineHeight: 1.5, marginTop: '1rem' }}>{post.text}</p>
-            <Media items={post.media} />
+            <PostMedia items={post.media} />
 
             <p style={{ ...dim, marginTop: '1rem' }}>
               {post.likes} me gusta · {post.comments} comentarios

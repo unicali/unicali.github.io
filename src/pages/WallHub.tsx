@@ -5,6 +5,7 @@ import { avatarTone, excerpt, formatDateEs } from '../lib/wallView';
 import { UI_PATHS } from '../lib/icons';
 import Icon from '../ui/Icon';
 import WallRail from './wall/WallRail';
+import PostMedia from '../ui/PostMedia';
 import { hasStoredSession } from '../data/webAuth';
 import MemberTimeline from './wall/MemberTimeline';
 import GuestWallBanner from './wall/GuestWallBanner';
@@ -53,9 +54,7 @@ export default function WallHub() {
                         <time className="tweet__date" dateTime={p.publishedAt}>{formatDateEs(p.publishedAt)}</time>
                       </span>
                       <span className="tweet__text">{excerpt(p.text, 280)}</span>
-                      {p.media[0] ? (
-                        <img className="tweet__media" src={p.media[0].thumb} alt={p.media[0].alt ?? ''} loading="lazy" />
-                      ) : null}
+                      <PostMedia items={p.media} compact />
                       <span className="tweet__meta">
                         <span className="tweet__stat"><Icon d={UI_PATHS.heart} size={17} />{p.likes}</span>
                         <span className="tweet__stat"><Icon d={UI_PATHS.comment} size={17} />{p.comments}</span>

@@ -1,4 +1,6 @@
 import { webAuthClient } from './webAuth';
+import { toWallMedia } from '../lib/wallView';
+import type { WallMedia } from '../lib/wallData';
 
 /**
  * Muro de miembro en la web (SPEC-0008, fase 4a: leer + «me gusta»).
@@ -21,13 +23,10 @@ export interface MemberPost {
   comments: number;
   likedByMe: boolean;
   isMine: boolean;
-  media: { thumb: string; alt: string | null }[];
+  media: WallMedia[];
 }
 
-const MEDIA_ORIGIN = 'https://media.unicali.app/';
-
 function toPost(r: Record<string, unknown>): MemberPost {
-  const media = Array.isArray(r.media) ? r.media : [];
   return {
     id: String(r.id),
     content: String(r.content ?? ''),
@@ -40,12 +39,7 @@ function toPost(r: Record<string, unknown>): MemberPost {
     comments: Number(r.comments_count ?? 0),
     likedByMe: Boolean(r.liked_by_me),
     isMine: Boolean(r.is_mine),
-    // Solo imágenes de nuestro propio almacenamiento (la CSP tampoco permite otras).
-    media: media
-      .map((m) => m as { thumb?: unknown; url?: unknown; alt?: unknown })
-      .map((m) => ({ thumb: typeof m.thumb === 'string' ? m.thumb : typeof m.url === 'string' ? m.url : '', alt: typeof m.alt === 'string' ? m.alt : null }))
-      .filter((m) => m.thumb.startsWith(MEDIA_ORIGIN))
-      .slice(0, 4),
+    media: toWallMedia(r.media).slice(0, 4),
   };
 }
 
