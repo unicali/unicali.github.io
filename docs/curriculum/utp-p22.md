@@ -1,0 +1,7 @@
+# UTP · Ingeniería de Sistemas e Informática, presencial
+
+El 29 de noviembre de 2026, el índice oficial de transparencia enlazaba una ficha P22 con los diez ciclos. El PDF identifica el programa y la modalidad. No indica una fecha de edición ni un año del plan. «2026» pertenece al directorio que aloja el documento. [Índice oficial](https://www.utp.edu.pe/transparencia/curricula-pregrado) · [Ficha P22 consultada](https://www.utp.edu.pe/sites/default/files/Transparencia/Curriculas-pregrado-2026/P22%20-%20Ingenieri%CC%81a%20de%20Sistemas%20e%20Informa%CC%81tica%20-%20Presencial.pdf)
+
+La [captura completa](utp-p22-vigente.tsv) contiene 69 filas de asignatura, incluido el espacio Electivo I. Los créditos suman 16, 21, 21, 22, 20, 21, 19, 21, 19 y 20 para los ciclos 1 a 10, respectivamente. Cada suma coincide con el subtotal impreso. El plan declara 200 créditos y la suma de las filas da 200.
+
+Las 62 filas de los primeros nueve ciclos coinciden en nombre normalizado, ciclo y créditos con la [captura parcial](utp-p22-parcial.tsv) de la versión 02-2025. Las clasificaciones impresas difieren entre documentos. La ficha del catálogo asigna 34 cursos y 94 créditos a formación específica, y 24 cursos y 71 créditos a formación de especialidad. La edición 02-2025 registra 33 y 92, y 25 y 73, respectivamente. Se conserva el décimo ciclo únicamente con la procedencia de la ficha completa. [PDF con versión 02-2025](https://www.utp.edu.pe/sites/default/files/2026-04/P22-Ingenieria-de-Sistemas-e-Informatica-Presencial.pdf)

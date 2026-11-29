@@ -1,0 +1,68 @@
+[
+  {
+    "url": "https://mimalla.lat/universidades/ulasalle/3-2024",
+    "titulo": "Ingeniería de Software plan 2024",
+    "fuente": "https://www.ulasalle.edu.pe/transparencia/plan_estudios_software.pdf",
+    "fuenteCoincide": true,
+    "cifras": [
+      {
+        "campo": "cursos",
+        "oficial": 67,
+        "ficha": 67,
+        "estado": "coincide"
+      },
+      {
+        "campo": "para egresar",
+        "oficial": 218,
+        "ficha": 217,
+        "estado": "difiere"
+      },
+      {
+        "campo": "créditos del plan",
+        "oficial": 230,
+        "ficha": 229,
+        "estado": "difiere"
+      },
+      {
+        "campo": "prerrequisitos",
+        "oficial": 47,
+        "ficha": 48,
+        "estado": "difiere"
+      }
+    ],
+    "avisos": []
+  },
+  {
+    "url": "https://mimalla.lat/universidades/ulasalle/7-2024",
+    "titulo": "Ingeniería Comercial plan 2024",
+    "fuente": "https://www.ulasalle.edu.pe/transparencia/plan_estudios_comercial.pdf",
+    "fuenteCoincide": true,
+    "cifras": [
+      {
+        "campo": "cursos",
+        "oficial": 68,
+        "ficha": 68,
+        "estado": "coincide"
+      },
+      {
+        "campo": "para egresar",
+        "oficial": 220,
+        "ficha": 220,
+        "estado": "coincide"
+      },
+      {
+        "campo": "créditos del plan",
+        "oficial": 232,
+        "ficha": 232,
+        "estado": "coincide"
+      },
+      {
+        "campo": "prerrequisitos",
+        "oficial": 30,
+        "ficha": 28,
+        "estado": "difiere"
+      }
+    ],
+    "avisos": []
+  }
+]
