@@ -1096,3 +1096,9 @@ nav[aria-label="Migas de pan"] a:hover { color: var(--primary); }
 .app-home__plan-title { font-weight: 600; font-size: 1.1rem; color: var(--text); }
 .app-home__grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.75rem; margin-top: 1.2rem; }
 .app-home__card { min-height: 112px; }
+
+/* El «grano» de papel va por encima de todo (z-index 9999). Sobre fondo oscuro el ruido
+   gris se veía como píxeles muertos y dejaba ver la cuadrícula de su mosaico de 200 px
+   («pantalla defectuosa»). En oscuro se quita; en claro queda muy tenue (textura de papel). */
+body::after { opacity: 0.02; }
+[data-theme='dark'] body::after { display: none; }
