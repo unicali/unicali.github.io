@@ -59,6 +59,7 @@ export default defineConfig({
           /^\/api\//,
           /^\/d\//,
           /^\/biblioteca(\/|$)/,
+          /^\/malla(\/|$)/,
           /^\/p\//,
           /^\/muro(\/|$)/,
           /^\/sitemap/,
