@@ -55,67 +55,107 @@ function openUrl(code: string | null) {
   );
 }
 
-function page(code: string | null, info: InviteInfo | null) {
-  const who = info
-    ? info.admission_year
-      ? `la base ${info.admission_year} de ${info.career}`
-      : info.career
-    : 'tu carrera';
-  const uni = info?.university ? ` · ${info.university}` : '';
-  const missing = info ? Math.max(info.quorum - info.entered, 0) : null;
+/** Imagen de la vista previa: estática por estado, servida del CDN al instante. */
+function ogImage(info: InviteInfo | null) {
+  if (!info) return { url: `${SITE_URL}/og/ranking-faltan-5.png?v=1`, alt: 'Ranking académico de UniCali' };
+  if (info.open) return { url: `${SITE_URL}/og/ranking-activo.png?v=1`, alt: 'Ranking activo' };
+  const missing = Math.max(info.quorum - info.entered, 1);
+  // Las imágenes existen para un quórum de 5; con otro, la genérica de «faltan».
+  const n = info.quorum === 5 ? Math.min(missing, 5) : 5;
+  return {
+    url: `${SITE_URL}/og/ranking-faltan-${n}.png?v=1`,
+    alt: missing === 1 ? 'Falta 1 compañero para activarlo' : `Faltan ${missing} compañeros para activarlo`,
+  };
+}
 
-  const title = info ? `Ranking de ${who}${uni} | UniCali` : 'Ranking académico | UniCali';
-  const description = info
-    ? info.open
-      ? `El ranking de ${who} ya está abierto. Entras con un alias: nadie ve tu nombre ni tus notas.`
-      : `${info.entered} de ${info.quorum} compañeros ya entraron; ${missing === 1 ? 'falta 1' : `faltan ${missing}`} para abrirlo. Entras con un alias: nadie ve tu nombre ni tus notas.`
-    : 'Compárate con tu promoción usando un alias: nadie ve tu nombre ni tus notas.';
+/**
+ * Vista previa de WhatsApp: cada pieza dice algo distinto, sin repetir.
+ *  - título: qué y dónde («Ranking de Enfermería · UNSA»);
+ *  - descripción: la pregunta y la tranquilidad del alias;
+ *  - imagen: cuánto falta (o «activo»), con el medidor.
+ * Nunca el umbral («se necesitan 5»): decirlo suena a «somos pocos».
+ */
+/**
+ * El portal escribe la carrera en MAYÚSCULAS («INGENIERÍA DE SISTEMAS»); en una
+ * vista previa eso se lee como un mensaje automático. Formato de título en
+ * español: conectores en minúscula salvo al inicio.
+ */
+const SMALL = new Set(['de', 'del', 'la', 'las', 'el', 'los', 'y', 'e', 'en', 'para', 'con', 'a']);
+function titleCase(text: string) {
+  return text
+    .toLocaleLowerCase('es')
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w, i) => (i > 0 && SMALL.has(w) ? w : w.charAt(0).toLocaleUpperCase('es') + w.slice(1)))
+    .join(' ');
+}
+
+function page(code: string | null, info: InviteInfo | null) {
+  const career = info?.career ? titleCase(info.career) : 'tu carrera';
+  const uni = info?.university ? ` · ${info.university}` : '';
+  const title = info ? `Ranking de ${career}${uni}` : 'Ranking académico · UniCali';
+  const question = info?.admission_year
+    ? `¿Qué puesto ocupas entre quienes ingresaron contigo en ${info.admission_year}?`
+    : '¿Qué puesto ocupas entre quienes ingresaron contigo?';
+  const description = `${question} Entras con un alias: nadie ve tu nombre ni tus notas.`;
+  const image = ogImage(info);
+  const missing = info ? Math.max(info.quorum - info.entered, 0) : null;
 
   const slots = info
     ? Array.from({ length: info.quorum }, (_, i) =>
         `<span class="slot${i < Math.min(info.entered, info.quorum) ? ' on' : ''}"></span>`,
       ).join('')
     : '';
-
   const status = info
     ? info.open
-      ? `<p class="status">El ranking ya está abierto · ${info.entered} compañeros dentro</p>`
-      : `<div class="meter">${slots}</div><p class="status">${info.entered} de ${info.quorum} · ${
-          missing === 1 ? 'falta 1 compañero' : `faltan ${missing} compañeros`
-        } para abrirlo</p>`
+      ? `<p class="status">¡El ranking ya está activo!</p>`
+      : `<div class="meter">${slots}</div><p class="status">${
+          missing === 1 ? '¡Nos falta 1 compañero para activarlo!' : `¡Nos faltan ${missing} compañeros para activarlo!`
+        }</p>`
     : '';
+  const ingreso = info?.admission_year ? `<span class="chip">Ingreso ${info.admission_year}</span>` : '';
 
+  // Las etiquetas Open Graph van PRIMERO en <head>: los rastreadores leen los
+  // primeros KB. Tamaño y tipo declarados: WhatsApp no necesita descargar la
+  // imagen para maquetar la tarjeta.
   return `<!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${escapeHtml(title)}</title>
-  <meta name="description" content="${escapeHtml(description)}">
-  <meta name="robots" content="noindex, follow">
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="UniCali">
   <meta property="og:title" content="${escapeHtml(title)}">
   <meta property="og:description" content="${escapeHtml(description)}">
   <meta property="og:url" content="${escapeHtml(`${SITE_URL}/r/${code ?? ''}`)}">
-  <meta property="og:site_name" content="UniCali">
+  <meta property="og:image" content="${escapeHtml(image.url)}">
+  <meta property="og:image:secure_url" content="${escapeHtml(image.url)}">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="${escapeHtml(image.alt)}">
   <meta property="og:locale" content="es_PE">
-  <meta property="og:image" content="${SITE_URL}/og-image.png">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>${escapeHtml(title)}</title>
+  <meta name="description" content="${escapeHtml(description)}">
+  <meta name="robots" content="noindex, follow">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#8B0000">
   <style>
-    :root { color-scheme: light dark; --wine:#8B0000; --ink:#1c1917; --ink2:#57534e; --bg:#f5f5f5; --card:#fff; --line:#e7e5e4; }
+    :root { color-scheme: light dark; --wine:#8B0000; --gold:#F2C14E; --ink:#1c1917; --ink2:#57534e; --bg:#f5f5f5; --card:#fff; --line:#e7e5e4; }
     @media (prefers-color-scheme: dark) { :root { --ink:#f2efe7; --ink2:#b9b1a7; --bg:#151311; --card:#1f1b19; --line:#3a3330; } }
     * { box-sizing: border-box; }
     body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); }
     main { max-width: 440px; margin: 0 auto; padding: 32px 20px 40px; }
     .brand { font-weight: 800; color: var(--wine); letter-spacing: -.3px; }
     .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 22px 20px; margin-top: 18px; }
+    .chip { display:inline-block; font-size: 13px; font-weight: 700; color: var(--wine); background: rgba(139,0,0,.08); border-radius: 999px; padding: 4px 10px; margin-bottom: 10px; }
+    @media (prefers-color-scheme: dark) { .chip { color: #ff8a9a; background: rgba(255,77,106,.12); } }
     h1 { font-size: 22px; line-height: 1.25; margin: 0 0 6px; letter-spacing: -.4px; }
     .sub { color: var(--ink2); margin: 0 0 16px; line-height: 1.45; }
     .meter { display: flex; gap: 6px; margin-top: 4px; }
     .slot { flex: 1; height: 8px; border-radius: 4px; border: 1.5px solid var(--line); }
     .slot.on { background: var(--wine); border-color: var(--wine); }
-    .status { font-weight: 700; font-size: 14px; margin: 10px 0 0; }
+    .status { font-weight: 700; font-size: 15px; margin: 10px 0 0; }
     ul { padding-left: 18px; color: var(--ink2); line-height: 1.6; margin: 16px 0 0; }
     .btn { display: block; text-align: center; text-decoration: none; font-weight: 700; padding: 14px; border-radius: 12px; margin-top: 12px; }
     .primary { background: var(--wine); color: #fff; }
@@ -127,8 +167,9 @@ function page(code: string | null, info: InviteInfo | null) {
   <main>
     <div class="brand">UniCali</div>
     <div class="card">
-      <h1>Te invitaron al ranking de ${escapeHtml(who)}</h1>
-      <p class="sub">Compárate con tu promoción con las notas de este semestre${escapeHtml(uni)}.</p>
+      ${ingreso}
+      <h1>${escapeHtml(title)}</h1>
+      <p class="sub">${escapeHtml(question)}</p>
       ${status}
       <ul>
         <li>Entras con un <strong>alias</strong>: nadie ve tu nombre ni tus notas.</li>
@@ -137,7 +178,7 @@ function page(code: string | null, info: InviteInfo | null) {
       </ul>
       <a class="btn primary" href="${escapeHtml(openUrl(code))}">Abrir en UniCali</a>
       <a class="btn secondary" href="${escapeHtml(playUrl(code))}" rel="noopener">Descargar UniCali</a>
-      <p class="note">¿Eres de otra base o carrera? No pasa nada: al entrar verás el ranking de la tuya.</p>
+      <p class="note">¿Ingresaste otro año o estudias otra carrera? No pasa nada: al entrar verás el ranking de los tuyos.</p>
     </div>
   </main>
 </body>
@@ -159,7 +200,8 @@ export default async function handler(request: VercelRequest, response: VercelRe
 
   response.setHeader('content-type', 'text/html; charset=utf-8');
   response.setHeader('x-robots-tag', 'noindex');
-  // El progreso puede ir ≤ 5 min atrasado; a cambio se sirve del CDN.
-  response.setHeader('cache-control', 'public, s-maxage=300, stale-while-revalidate=900');
+  // Del CDN siempre: el progreso puede ir ≤ 5 min atrasado y, vencido, se sirve
+  // el anterior mientras se renueva (la vista previa nunca espera a la base).
+  response.setHeader('cache-control', 'public, s-maxage=300, stale-while-revalidate=86400');
   return response.status(200).send(page(code, info));
 }
