@@ -47,7 +47,7 @@ const Home: React.FC = () => {
   return (
     <>
       <Helmet>
-        <title>UniCali | Notas, horarios y comunidad para estudiantes de la UNSA</title>
+        <title>UniCali | Notas, malla curricular y exámenes pasados de tu universidad</title>
         <meta name="description" content="Descarga UniCali gratis. Calculadora de notas y promedio ponderado de la UNSA, horarios, biblioteca de exámenes pasados y reseñas de docentes en una sola app para Android." />
         <link rel="canonical" href="https://www.unicali.app/" />
 
@@ -64,109 +64,109 @@ const Home: React.FC = () => {
         <meta name="twitter:image" content="https://www.unicali.app/og-image.png" />
       </Helmet>
 
-      {/* Hero Section — copy left, phone right */}
-      <section className="section-hero">
-        <div className="container">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '5rem', flexWrap: 'wrap' }}>
-
-            {/* Copy — izquierda en desktop, arriba en móvil */}
-            <div style={{ flex: '1 1 320px' }}>
-              <div className="reveal stagger-1" style={{ marginBottom: '1.5rem' }}>
-                <span className="meta-label">Versión 1.5.0</span>
-              </div>
-              <h1 className="reveal stagger-2" style={{ marginBottom: '2rem' }}>
-                UniCali
-              </h1>
-              <p className="reveal stagger-3" style={{
-                maxWidth: '500px',
-                fontSize: '1.25rem',
-                color: 'var(--text-dim)',
-                lineHeight: 1.6,
-                fontWeight: 200,
-                fontFamily: 'var(--font-serif)',
-                fontStyle: 'italic'
-              }}>
-                ¿Cuánto necesitas en el examen final para aprobar? UniCali te lo dice antes de que rindas. Tus notas, tu horario y los exámenes de cada curso, en tu celular y sin sumar nada a mano.
-              </p>
-              <div className="reveal stagger-4" style={{ marginTop: '4rem', display: 'flex', gap: '1.5rem', flexWrap: 'wrap' }}>
-                <a href="https://play.google.com/store/apps/details?id=com.mantra.unsap" className="btn-minimal" target="_blank" rel="noopener noreferrer">
-                  Instalar App
-                </a>
-                <a href="#early-access" className="btn-minimal" style={{ background: 'transparent', border: '1px solid var(--primary)', color: 'var(--primary)' }}>
-                  Acceso Anticipado
-                </a>
-              </div>
+      {/* Hero — STODUKO: kicker mono, titular editorial, CTA en píldora */}
+      <section className="section-hero home-hero">
+        <div className="container home-hero__grid">
+          <div className="home-hero__copy">
+            <p className="kicker reveal stagger-1">UniCali · v1.5 · app gratuita</p>
+            {/* El H1 describe lo que la gente busca; antes era solo la marca. */}
+            <h1 className="display home-hero__title reveal stagger-2">
+              Tu carrera,<br />en <em>orden</em>.
+            </h1>
+            <p className="home-hero__lead reveal stagger-3">
+              ¿Cuánto necesitas en el final para aprobar? UniCali te lo dice antes de que rindas.
+              Tus notas, tu malla curricular y los exámenes pasados de cada curso, en tu celular.
+            </p>
+            <div className="home-hero__ctas reveal stagger-4">
+              <a href="https://play.google.com/store/apps/details?id=com.mantra.unsap" className="btn btn--primary" target="_blank" rel="noopener noreferrer">
+                Instalar gratis
+              </a>
+              <a href="#early-access" className="btn btn--ghost">Acceso anticipado</a>
             </div>
+            <ul className="home-hero__chips reveal stagger-4" aria-label="Universidades con UniCali">
+              {['UNSA', 'UCSM', 'UCSP', 'La Salle', 'UTP', 'Continental', 'USMP', 'USIL'].map(u => (
+                <li key={u} className="chip chip--s">{u}</li>
+              ))}
+            </ul>
+          </div>
 
-            {/* Teléfono — derecha en desktop, abajo en móvil */}
-            <div className="reveal stagger-2" style={{ flex: '0 0 auto', textAlign: 'center' }}>
-              <div style={{ marginBottom: '1rem' }}>
-                <span className="meta-label">Tus datos, en tu celular</span>
-              </div>
-              <Suspense fallback={<div style={{ height: '500px', width: '240px' }} />}>
-                <PrivacyPhone />
-              </Suspense>
-              <p style={{ marginTop: '1rem', fontSize: '0.65rem', color: 'var(--text-dim)', letterSpacing: '0.15em', fontWeight: 300 }}>
-                {isTouch ? 'DESLIZA PARA VER LA APP' : 'MUEVE EL CURSOR PARA VER LA APP'}
-              </p>
-            </div>
-
+          <div className="home-hero__phone reveal stagger-2">
+            <p className="kicker">Tus datos, en tu celular</p>
+            <Suspense fallback={<div style={{ height: '500px', width: '240px' }} />}>
+              <PrivacyPhone />
+            </Suspense>
+            <p className="kicker home-hero__hint">
+              {isTouch ? 'Desliza para ver la app' : 'Mueve el cursor para ver la app'}
+            </p>
           </div>
         </div>
       </section>
 
-      {/* Ecosystem — Módulos */}
+      {/* Módulos — bento */}
       <section id="features" className="section-standard">
         <div className="container">
+          <header className="section-head reveal">
+            <p className="kicker">Módulos</p>
+            <h2>Todo lo que necesitas para tus cursos</h2>
+            <p className="section-head__lead">No son funciones de vitrina: cada una existe porque a nosotros también nos pasó.</p>
+          </header>
 
-          <div className="reveal" style={{ borderTop: '1px solid var(--border)', paddingTop: '4rem', marginBottom: '6rem' }}>
-            <span className="meta-label">Módulos</span>
-            <h2 style={{ marginTop: '1rem', maxWidth: '640px' }}>
-              Todo lo que necesitas para tus cursos
-            </h2>
-            <p style={{ marginTop: '1.5rem', color: 'var(--text-dim)', fontWeight: 300, maxWidth: '460px', lineHeight: 1.7 }}>
-              No son funciones de vitrina: cada una existe porque a nosotros también nos pasó.
-            </p>
-          </div>
-
-          <div className="luxury-grid">
+          <div className="bento">
+            <article className="bento__hero card card--wine reveal">
+              <p className="kicker bento__kicker">Lo más usado</p>
+              <h3 className="display bento__title">¿Qué nota necesitas?</h3>
+              <p>Escribe lo que llevas y descubre la nota exacta que necesitas en el sustitutorio o en el final para aprobar.</p>
+              <div className="bento__stat" aria-hidden="true">
+                <span className="display">10.5</span>
+                <span className="kicker bento__kicker">nota aprobatoria UNSA</span>
+              </div>
+            </article>
             <FeatureItem icon={<NotesIcon />} title="Tus notas"
-              desc="Escribe tus notas y la app lleva tu promedio ponderado por ti, curso por curso."
-              stagger="stagger-1" />
-            <FeatureItem icon={<TrendIcon />} title="¿Qué nota necesitas?"
-              desc="Escribe lo que llevas y descubre la nota exacta que necesitas en el sustitutorio o en el final para aprobar."
-              stagger="stagger-2" />
-            <FeatureItem icon={<ShieldIcon />} title="Tus datos en tu celular"
-              desc="Tus notas se guardan en tu celular y se abren igual sin conexión, en el bus o en el salón."
-              stagger="stagger-3" />
-          </div>
-
-          <div className="luxury-grid" style={{ marginBottom: '2rem' }}>
+              desc="Escribe tus notas y la app lleva tu promedio ponderado por ti, curso por curso." stagger="stagger-1" />
             <FeatureItem icon={<LibraryIcon />} title="Biblioteca"
-              desc="Busca exámenes pasados y apuntes de tu curso y descárgalos para estudiar sin conexión."
-              stagger="stagger-1" />
-            <FeatureItem icon={<RecorderIcon />} title="Grabadora de Clases"
-              desc="Graba la clase completa y vuelve a escucharla cuando prepares tu examen."
-              stagger="stagger-2" />
+              desc="Busca exámenes pasados y apuntes de tu curso y descárgalos para estudiar sin conexión." stagger="stagger-2" />
             <FeatureItem icon={<ReviewIcon />} title="Reseñas de docentes"
-              desc="Lee qué cuentan otros estudiantes de cada docente antes de matricularte y comparte tu experiencia sin mostrar tu nombre."
-              stagger="stagger-3" />
-          </div>
-
-          <CampusSocialCard />
-
-          <div className="luxury-grid">
+              desc="Lee qué cuentan otros estudiantes de cada docente antes de matricularte, sin mostrar tu nombre." stagger="stagger-1" />
+            <FeatureItem icon={<ShieldIcon />} title="Tus datos en tu celular"
+              desc="Tus notas se guardan en tu celular y se abren igual sin conexión, en el bus o en el salón." stagger="stagger-2" />
+            <CampusSocialCard />
+            <FeatureItem icon={<RecorderIcon />} title="Grabadora de clases"
+              desc="Graba la clase completa y vuelve a escucharla cuando prepares tu examen." stagger="stagger-1" />
             <FeatureItem icon={<AIIcon />} title="Asistente con IA"
-              desc="Pregunta dentro de la app cuando un tema no quede claro y sigue la conversación hasta entenderlo."
-              stagger="stagger-1" beta />
+              desc="Pregunta dentro de la app cuando un tema no quede claro y sigue la conversación hasta entenderlo." stagger="stagger-2" beta />
             <FeatureItem icon={<ScheduleIcon />} title="Horarios"
-              desc="Prueba secciones, compara docentes y comparte tu horario como imagen cuando quede bien."
-              stagger="stagger-2" beta />
+              desc="Prueba secciones, compara docentes y comparte tu horario como imagen cuando quede bien." stagger="stagger-3" beta />
             <FeatureItem icon={<GroupCalIcon />} title="Trabajos en grupo"
-              desc="Reparte las tareas del trabajo grupal y deja a la vista quién entrega qué."
-              stagger="stagger-3" beta />
+              desc="Reparte las tareas del trabajo grupal y deja a la vista quién entrega qué." stagger="stagger-1" beta />
           </div>
+        </div>
+      </section>
 
+      {/* Mallas — enlazado interno hacia /malla */}
+      <section id="mallas" className="section-standard">
+        <div className="container home-malla">
+          <div className="reveal">
+            <p className="kicker">Nuevo · gratis en la web</p>
+            <h2>Tu malla curricular, interactiva</h2>
+            <p className="section-head__lead">
+              Toca un curso y mira qué necesitas aprobar antes y qué te desbloquea. Marca lo que ya
+              llevaste y ve cuántos créditos te faltan, con los datos del plan de estudios oficial.
+            </p>
+            <div className="home-hero__ctas">
+              <a href="/malla" className="btn btn--primary">Ver mallas por carrera</a>
+              <a href="/malla/unsa" className="btn btn--ghost">Mallas de la UNSA</a>
+            </div>
+          </div>
+          <div className="home-malla__preview card card--glass reveal stagger-2" aria-hidden="true">
+            {[['Semestre I', ['Álgebra Lineal', 'Cálculo I']], ['Semestre II', ['Cálculo II', 'Física I']], ['Semestre III', ['Ecuaciones Dif.', 'Física II']]].map(([t, cs]) => (
+              <div key={t as string} className="home-malla__col">
+                <span className="kicker">{t as string}</span>
+                {(cs as string[]).map((c, i) => (
+                  <span key={c} className={`home-malla__course${i === 0 ? ' is-req' : ''}`}>{c}</span>
+                ))}
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -174,8 +174,8 @@ const Home: React.FC = () => {
       <section id="early-access" className="section-standard" style={{ borderTop: '1px solid var(--border)' }}>
         <div className="container">
           <div className="reveal" style={{ textAlign: 'center', marginBottom: '5rem' }}>
-            <span className="meta-label">Programa beta</span>
-            <h2 style={{ marginTop: '1rem' }}>Forma parte del equipo</h2>
+            <p className="kicker">Programa beta</p>
+            <h2>Forma parte del equipo</h2>
             <p style={{ color: 'var(--text-dim)', maxWidth: '600px', margin: '1.5rem auto', fontWeight: 300 }}>
               Entra a lo que todavía no sale para todos y dinos qué se queda, qué se arregla y qué sobra.
             </p>
@@ -224,49 +224,26 @@ const Home: React.FC = () => {
         </div>
       </section>
 
-      {/* Install Section */}
-      <section id="install" className="section-standard" style={{ background: 'var(--bg-subtle)' }}>
-        <div className="container">
-          <div className="luxury-grid">
-            <div className="col-span-6 reveal">
-              <h2 style={{ marginBottom: '4rem' }}>Tres pasos para empezar</h2>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '3rem' }}>
-                <Step num="01" title="Instalar" text="Abre Google Play, busca UniCali e instala la app de forma segura." />
-                <Step num="02" title="Registrarse" text="Crea tu cuenta con tu correo institucional y tu código de estudiante." />
-                <Step num="03" title="Explorar" text="Accede a tus notas, horarios, comunidad y todas las funciones académicas." />
-              </div>
-            </div>
-            <div className="col-span-6 reveal stagger-2" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <a
-                href="https://play.google.com/store/apps/details?id=com.mantra.unsap"
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{
-                  width: '100%',
-                  maxWidth: '400px',
-                  aspectRatio: '1',
-                  border: '1px solid var(--border)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  background: 'var(--bg)',
-                  textDecoration: 'none',
-                  transition: 'background var(--duration-fast) var(--ease-out)',
-                }}
-                onMouseEnter={e => (e.currentTarget.style.background = 'var(--bg-subtle)')}
-                onMouseLeave={e => (e.currentTarget.style.background = 'var(--bg)')}
-              >
-                <svg width="40" height="40" viewBox="0 0 24 24" fill="var(--primary)" aria-hidden="true">
-                  <path d="M3 20.5v-17c0-.83 1-.83 1.5-.5l16 8.5-16 8.5c-.5.33-1.5.33-1.5-.5z" />
-                </svg>
-                <div style={{ height: '2rem' }} />
-                <span className="meta-label">Google Play</span>
-                <div style={{ height: '1rem' }} />
-                <p style={{ fontSize: '0.65rem', color: 'var(--text-dim)', letterSpacing: '0.2em' }}>PRUEBA ABIERTA · GRATIS</p>
-              </a>
-            </div>
+      {/* Instalar — tres pasos */}
+      <section id="install" className="section-standard">
+        <div className="container install">
+          <div className="reveal">
+            <p className="kicker">Empezar</p>
+            <h2>Tres pasos para empezar</h2>
+            <ol className="steps">
+              <Step num="01" title="Instalar" text="Abre Google Play, busca UniCali e instala la app de forma segura." />
+              <Step num="02" title="Registrarse" text="Crea tu cuenta con tu correo institucional." />
+              <Step num="03" title="Explorar" text="Accede a tus notas, horarios, comunidad y todas las funciones académicas." />
+            </ol>
           </div>
+          <a href="https://play.google.com/store/apps/details?id=com.mantra.unsap" target="_blank" rel="noopener noreferrer"
+             className="install__play card card--glass reveal stagger-2">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="var(--primary)" aria-hidden="true">
+              <path d="M3 20.5v-17c0-.83 1-.83 1.5-.5l16 8.5-16 8.5c-.5.33-1.5.33-1.5-.5z" />
+            </svg>
+            <span className="display install__play-title">Google Play</span>
+            <span className="kicker">Prueba abierta · gratis</span>
+          </a>
         </div>
       </section>
     </>
@@ -275,14 +252,13 @@ const Home: React.FC = () => {
 
 /* ── Icons ─────────────────────────────────────────────────── */
 const Ico: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-    strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"
+    strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
     {children}
   </svg>
 );
 
 const NotesIcon: React.FC = () => <Ico><rect x="4" y="2" width="16" height="20" rx="1"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="12" y2="18"/></Ico>;
-const TrendIcon: React.FC = () => <Ico><polyline points="1 20 7 14 11 18 17 8 23 4"/><polyline points="17 4 23 4 23 10"/></Ico>;
 const ShieldIcon: React.FC = () => <Ico><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></Ico>;
 const LibraryIcon: React.FC = () => <Ico><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="9" y1="12" x2="15" y2="12"/></Ico>;
 const RecorderIcon: React.FC = () => <Ico><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></Ico>;
@@ -299,84 +275,38 @@ const FeatureItem: React.FC<{
   desc: string;
   stagger: string;
   beta?: boolean;
-  span?: 4 | 6;
-}> = ({ icon, title, desc, stagger, beta = false, span = 4 }) => (
-  <div className={`col-span-${span} minimal-card reveal ${stagger}`} style={{ position: 'relative' }}>
-    {beta && (
-      <span className="meta-label" style={{
-        position: 'absolute', top: '1.5rem', right: '1.5rem',
-        border: '1px solid var(--border)', padding: '0.2rem 0.7rem',
-      }}>
-        Beta
-      </span>
-    )}
-    <div style={{ marginBottom: '1.5rem', color: 'var(--primary)', opacity: 0.65 }}>{icon}</div>
-    <h3 style={{ fontSize: '1.5rem', marginBottom: '0.8rem', color: 'var(--primary)' }}>{title}</h3>
-    <p style={{ fontSize: '0.9rem', color: 'var(--text-dim)', fontWeight: 200, lineHeight: 1.75 }}>{desc}</p>
-  </div>
+}> = ({ icon, title, desc, stagger, beta = false }) => (
+  <article className={`feature minimal-card reveal ${stagger}`}>
+    {beta && <span className="pill feature__beta">Beta</span>}
+    <div className="feature__icon">{icon}</div>
+    <h3 className="feature__title">{title}</h3>
+    <p className="feature__desc">{desc}</p>
+  </article>
 );
 
-/* ── Campus Social — Featured card ─────────────────────────── */
+/* ── Campus Social — tarjeta ancha ─────────────────────────── */
 const CampusSocialCard: React.FC = () => (
-  <div className="reveal" style={{
-    border: '1px solid var(--border)',
-    background: 'var(--bg-subtle)',
-    padding: '4rem 3rem',
-    marginBottom: '2rem',
-    display: 'flex',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: '2rem',
-    overflow: 'hidden',
-  }}>
-    <div style={{ flex: '1', minWidth: '260px' }}>
-      <div style={{ marginBottom: '1.5rem', color: 'var(--primary)', opacity: 0.65 }}>
-        <CommunityIcon />
-      </div>
-      <h3 style={{
-        fontSize: 'clamp(1.8rem, 3vw, 2.5rem)',
-        marginBottom: '1.5rem',
-        color: 'var(--primary)',
-        fontFamily: 'var(--font-serif)',
-        fontStyle: 'italic',
-      }}>
-        Campus Social
-      </h3>
-      <p style={{ fontSize: '1rem', color: 'var(--text-dim)', fontWeight: 300, lineHeight: 1.8, maxWidth: '420px' }}>
-        Publica una duda y que te responda alguien que ya llevó el curso. Busca compañeros en el directorio y comparte el material que a ti te salvó.
-      </p>
-    </div>
-    <div aria-hidden="true" style={{ flexShrink: 0, pointerEvents: 'none' }}>
-      <p style={{
-        fontFamily: 'var(--font-serif)',
-        fontSize: 'clamp(5rem, 14vw, 10rem)',
-        fontStyle: 'italic',
-        color: 'var(--primary)',
-        opacity: 0.06,
-        lineHeight: 0.9,
-        userSelect: 'none',
-        margin: 0,
-      }}>
-        Campus
-      </p>
-    </div>
-  </div>
+  <article className="bento__wide minimal-card reveal">
+    <div className="feature__icon"><CommunityIcon /></div>
+    <h3 className="display bento__wide-title">Campus Social</h3>
+    <p className="feature__desc">
+      Publica una duda y que te responda alguien que ya llevó el curso. Busca compañeros en el
+      directorio y comparte el material que a ti te salvó.
+    </p>
+    <ul className="bento__tags" aria-label="Temas">
+      {['Docentes', 'Cursos', 'Parciales', 'Apuntes', 'Exámenes'].map(t => <li key={t} className="chip chip--s">{t}</li>)}
+    </ul>
+  </article>
 );
 
 const Step: React.FC<{ num: string; title: string; text: string }> = ({ num, title, text }) => (
-  <div style={{ display: 'flex', gap: '2.5rem' }}>
-    <span style={{ 
-      fontFamily: 'var(--font-serif)', 
-      fontSize: '2rem', 
-      color: 'var(--primary)', 
-      opacity: 0.3, 
-      lineHeight: 1
-    }}>{num}</span>
+  <li className="step">
+    <span className="step__num mono">{num}</span>
     <div>
-      <h3 style={{ fontSize: '1.1rem', marginBottom: '0.5rem', textTransform: 'uppercase', letterSpacing: '0.1em', fontFamily: 'var(--font-sans)', fontWeight: 400 }}>{title}</h3>
-      <p style={{ fontSize: '0.95rem', color: 'var(--text-dim)', fontWeight: 300 }}>{text}</p>
+      <h3 className="step__title">{title}</h3>
+      <p className="step__text">{text}</p>
     </div>
-  </div>
+  </li>
 );
 
 /* ── WhatsApp Link ─────────────────────────────────────────── */

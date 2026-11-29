@@ -22,20 +22,14 @@ const ProgramCalculator = React.lazy(() => import('./pages/tools/ProgramCalculat
 const CalculatorHub   = React.lazy(() => import('./pages/tools/CalculatorHub'));
 const MaterialPermalink = React.lazy(() => import('./pages/MaterialPermalink'));
 const LibraryHub = React.lazy(() => import('./pages/LibraryHub'));
+const MallaPage = React.lazy(() => import('./pages/malla/MallaPage'));
 const WallPost = React.lazy(() => import('./pages/WallPost'));
 const WallHub = React.lazy(() => import('./pages/WallHub'));
 
-const Experience3D = React.lazy(() => import('./components/Experience3D'));
+import BlurBackdrop from './ui/BlurBackdrop';
 
 const App: React.FC = () => {
   const { pathname } = useLocation();
-  // /d/ = fichas de materiales compartidas: llegan desde WhatsApp, casi siempre en móvil.
-  const isProgrammaticRoute =
-    pathname.startsWith('/calculadora') ||
-    pathname.startsWith('/d/') ||
-    pathname.startsWith('/biblioteca') ||
-    pathname.startsWith('/p/') ||
-    pathname.startsWith('/muro');
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     return (localStorage.getItem('theme') as 'light' | 'dark') || 'light';
   });
@@ -99,31 +93,6 @@ const App: React.FC = () => {
     };
   }, [pathname]);
 
-  // El fondo 3D es decorativo: se monta recien cuando la pagina ya cargo y el
-  // navegador esta libre (idle), y nunca si el sistema pide movimiento
-  // reducido o ahorro de datos. Asi no compite con el contenido ni con el LCP.
-  const [show3D, setShow3D] = useState(false);
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if ((navigator as any).connection?.saveData) return;
-    let idle = 0;
-    let timer = 0;
-    const enable = () => setShow3D(true);
-    const onLoad = () => {
-      const ric = (window as any).requestIdleCallback as undefined | ((cb: () => void, opts?: { timeout: number }) => number);
-      if (ric) idle = ric(enable, { timeout: 2500 });
-      else timer = window.setTimeout(enable, 1200);
-    };
-    if (document.readyState === 'complete') onLoad();
-    else window.addEventListener('load', onLoad, { once: true });
-    return () => {
-      window.removeEventListener('load', onLoad);
-      const cic = (window as any).cancelIdleCallback as undefined | ((id: number) => void);
-      if (idle && cic) cic(idle);
-      if (timer) window.clearTimeout(timer);
-    };
-  }, []);
-
   const toggleTheme = () => {
     setTheme(prev => prev === 'light' ? 'dark' : 'light');
   };
@@ -133,18 +102,8 @@ const App: React.FC = () => {
       <Analytics />
       <div id="scroll-progress" />
       
-      {/*
-          El fondo 3D son ~885 KB de JavaScript. En las paginas programaticas
-          —que es donde llega trafico de busqueda, mayoritariamente movil— ese
-          coste castiga LCP e INP, y Core Web Vitals es senal de posicionamiento.
-          El fondo es decorativo, asi que ahi simplemente no se carga.
-      */}
-      {!isProgrammaticRoute && show3D && (
-        <Suspense fallback={null}>
-          <Experience3D theme={theme} />
-        </Suspense>
-      )}
-      
+      <BlurBackdrop />
+
       <nav className="nav-float" style={{ position: 'sticky', top: 0, zIndex: 1000 }}>
         <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Link to="/" className="nav-logo" style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.85rem', fontWeight: 500, color: 'var(--primary)', textDecoration: 'none', letterSpacing: '0.4em', textTransform: 'uppercase' }}>
@@ -152,6 +111,7 @@ const App: React.FC = () => {
             UniCali
           </Link>
           <div className="nav-links-group" style={{ display: 'flex', gap: '3rem', alignItems: 'center' }}>
+            <a href="/malla" className="nav-link">Mallas</a>
             <a href="/#features" className="nav-link">Funciones</a>
             <Link to="/descargar" className="nav-link" style={{ color: 'var(--primary)', fontWeight: 600 }}>Instalar</Link>
             <button onClick={toggleTheme} className="theme-toggle" aria-label={theme === 'dark' ? 'Activar tema claro' : 'Activar tema oscuro'}>
@@ -193,6 +153,10 @@ const App: React.FC = () => {
             <Route path="/muro" element={<WallHub />} />
             <Route path="/muro/:uni" element={<WallHub />} />
             <Route path="/muro/:uni/:community" element={<WallHub />} />
+            <Route path="/malla" element={<MallaPage />} />
+            <Route path="/malla/:uni" element={<MallaPage />} />
+            <Route path="/malla/:uni/:program" element={<MallaPage />} />
+            <Route path="/malla/:uni/:program/:plan" element={<MallaPage />} />
             <Route path="/biblioteca" element={<LibraryHub />} />
             <Route path="/biblioteca/:uni" element={<LibraryHub />} />
             <Route path="/biblioteca/:uni/:program" element={<LibraryHub />} />
@@ -226,6 +190,7 @@ const App: React.FC = () => {
                 <Link to="/herramientas/calculadora-unsa" className="nav-link" style={{ textTransform: 'none', letterSpacing: 'normal' }}>Calculadora</Link>
                 <Link to="/calculadora" className="nav-link" style={{ textTransform: 'none', letterSpacing: 'normal' }}>Calculadora por carrera</Link>
                 {/* <a>: la Biblioteca la renderiza una función, no el SPA. */}
+                <a href="/malla" className="nav-link" style={{ textTransform: 'none', letterSpacing: 'normal' }}>Mallas curriculares</a>
                 <a href="/biblioteca" className="nav-link" style={{ textTransform: 'none', letterSpacing: 'normal' }}>Biblioteca de exámenes</a>
                 <a href="/muro" className="nav-link" style={{ textTransform: 'none', letterSpacing: 'normal' }}>Muro</a>
                 <Link to="/status" className="nav-link" style={{ textTransform: 'none', letterSpacing: 'normal' }}>Estado del servicio</Link>
