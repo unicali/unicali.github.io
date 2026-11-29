@@ -21,6 +21,10 @@
   ],
   "rewrites": [
     {
+      "source": "/subir",
+      "destination": "/"
+    },
+    {
       "source": "/registro",
       "destination": "/"
     },
@@ -165,7 +169,7 @@
       ]
     },
     {
-      "source": "/(inicio|ingresar|registro|perfil|auth/callback)",
+      "source": "/(inicio|ingresar|registro|perfil|subir|auth/callback)",
       "headers": [
         {
           "key": "Cache-Control",

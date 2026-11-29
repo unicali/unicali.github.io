@@ -576,7 +576,9 @@ function buildBody(page: LibraryPageData) {
         `placeholder="Busca un curso, examen o tema…" disabled></div></div></div>`
       : '') +
     facts + materials + pager + sections + ctas +
-    `<p class="library__note">¿Tienes exámenes o apuntes de tu curso? Compártelos desde la app UniCali. UniCali es un proyecto independiente y no está afiliado a ninguna universidad.</p>` +
+    `<div class="share-cta"><span>¿Tienes exámenes o apuntes de tu curso? Compártelos con tu escuela.</span>` +
+    `<a class="btn btn--primary btn--s" href="/subir">${svgIcon(UI_PATHS.upload, 18)}Subir material</a></div>` +
+    `<p class="library__note">UniCali es un proyecto independiente y no está afiliado a ninguna universidad.</p>` +
     `</div></article>`
   );
 }

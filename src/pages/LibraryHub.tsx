@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useLocation } from 'react-router-dom';
 import { readEmbeddedLibrary, type LibraryPageData } from '../lib/libraryData';
-import { areaPath, kindGlyph, kindPath, type KindGlyph } from '../lib/icons';
+import { areaPath, kindGlyph, kindPath, UI_PATHS, type KindGlyph } from '../lib/icons';
 import Icon from '../ui/Icon';
 import LibrarySearch from './library/LibrarySearch';
 import RecentMaterials from './library/RecentMaterials';
@@ -193,10 +193,11 @@ export default function LibraryHub() {
             {page.calculatorPath ? <a className="btn btn--ghost" href={page.calculatorPath}>Calcular mis notas</a> : null}
           </div>
         ) : null}
-        <p className="library__note">
-          ¿Tienes exámenes o apuntes de tu curso? Compártelos desde la app UniCali.{' '}
-          UniCali es un proyecto independiente y no está afiliado a ninguna universidad.
-        </p>
+        <div className="share-cta">
+          <span>¿Tienes exámenes o apuntes de tu curso? Compártelos con tu escuela.</span>
+          <a className="btn btn--primary btn--s" href="/subir"><Icon d={UI_PATHS.upload} size={18} />Subir material</a>
+        </div>
+        <p className="library__note">UniCali es un proyecto independiente y no está afiliado a ninguna universidad.</p>
       </div>
     </article>
   );

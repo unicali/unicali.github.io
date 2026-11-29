@@ -1306,3 +1306,25 @@ body::after { opacity: 0.02; }
 .malla-doc__notes { margin-block: 1.5rem; }
 .malla-doc__notes ul { padding-inline-start: 1.3rem; }
 .malla-doc__sources a { text-decoration: underline; }
+
+/* ── Subir material ─────────────────────────────────────────────────────── */
+.upload { max-width: 760px; }
+.upload__form { display: grid; gap: 1.4rem; margin-top: 1.6rem; }
+.dropzone { display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap; padding: 1.2rem 1.3rem; border: 2px dashed var(--border);
+  border-radius: var(--radius-l); background: var(--surface); }
+.dropzone--ready { border-style: solid; border-color: var(--primary); }
+.dropzone__icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: var(--primary-soft); color: var(--primary); }
+.dropzone__text { flex: 1; min-width: 12rem; color: var(--text-dim); }
+.dropzone__text strong { color: var(--text); }
+.upload__group { border: 0; padding: 0; margin: 0; display: grid; gap: 0.6rem; }
+.upload__row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.8rem; }
+.upload__courses { list-style: none; margin: 0; padding: 0; display: grid; }
+.upload__course { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--border); cursor: pointer; text-align: left; font: inherit; }
+.upload__course small { display: block; color: var(--text-dim); font-size: 0.78rem; }
+.upload__chosen { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; padding: 0.8rem 1rem;
+  border-radius: var(--radius-m); background: var(--primary-soft); }
+.upload__chosen small { color: var(--text-dim); }
+select.field__input { appearance: auto; }
+.share-cta { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 2.4rem;
+  padding: 1rem 1.2rem; border-radius: var(--radius-l); background: var(--surface); border: 1px solid var(--border); }
+.share-cta .btn { display: inline-flex; align-items: center; gap: 0.4rem; }
