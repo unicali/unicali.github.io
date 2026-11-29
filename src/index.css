@@ -852,3 +852,22 @@ nav[aria-label="Migas de pan"] a:hover { color: var(--primary); }
   backdrop-filter: blur(var(--blur)); -webkit-backdrop-filter: blur(var(--blur)); }
 .section-hero .container > dl:not([class]) dt { color: var(--text-dim); font-size: 0.85rem; }
 .section-hero .container > dl:not([class]) dd { margin: 0; font-weight: 500; }
+
+/* ── Muro (feed STODUKO) ─────────────────────────────────────────────── */
+.wall { max-width: 720px; }
+.wall__title { font-size: clamp(2.1rem, 5vw, 3.4rem); margin: 0.5rem 0 1rem; color: var(--text); }
+[data-theme='dark'] .wall__title { color: var(--text); }
+.wall__h2 { font-size: clamp(1.4rem, 2.6vw, 1.9rem); margin: 2.4rem 0 0.9rem; }
+.feed { list-style: none; padding: 0; display: grid; gap: 0.75rem; margin-top: 1.75rem; }
+.post-card { display: flex; flex-direction: column; gap: 0.55rem; padding: 1rem 1.1rem; text-decoration: none; color: var(--text);
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-l);
+  transition: border-color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out); }
+.post-card:hover { border-color: color-mix(in oklab, var(--primary) 50%, transparent); transform: translateY(-1px); }
+.post-card__head { display: flex; align-items: center; gap: 0.6rem; }
+.post-card__avatar { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0;
+  background: var(--action); color: var(--on-action); font-size: 0.8rem; font-weight: 600; }
+.post-card__author { font-weight: 600; font-size: 0.92rem; }
+.post-card__date { margin-left: auto; font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-dim); }
+.post-card__text { line-height: 1.55; }
+.post-card__media { width: 100%; max-height: 340px; object-fit: cover; border-radius: var(--radius-m); }
+.post-card__meta { font-size: 0.78rem; color: var(--text-dim); }

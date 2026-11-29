@@ -267,30 +267,45 @@ function buildHead(page: WallHubPageData) {
   return tags.join('\n    ');
 }
 
+/** HTML previo a React: mismo marcado y clases que WallHub.tsx (Google renderiza ambos). */
 function buildBody(page: WallHubPageData) {
+  const last = page.breadcrumbs.length - 1;
   const crumbs = page.breadcrumbs
-    .map((c) => (c.path ? `<a href="${escapeHtml(c.path)}">${escapeHtml(c.name)}</a>` : escapeHtml(c.name)))
+    .map((c, i) => (c.path && i < last
+      ? `<a href="${escapeHtml(c.path)}">${escapeHtml(c.name)}</a>`
+      : `<span>${escapeHtml(c.name)}</span>`))
     .join(' / ');
+  const initial = (name: string) => (name.trim().charAt(0) || '·').toUpperCase();
   const posts = page.posts
-    .map(
-      (p) =>
-        `<li><a href="${escapeHtml(p.path)}"><strong>${escapeHtml(p.authorName)}</strong>: ` +
-        `${escapeHtml(excerpt(p.text, 200))}</a> · ${escapeHtml(formatDateEs(p.publishedAt))}</li>`,
-    )
+    .map((p) => {
+      const media = p.media[0]
+        ? `<img class="post-card__media" src="${escapeHtml(p.media[0].thumb)}" alt="${escapeHtml(p.media[0].alt ?? '')}" loading="lazy">`
+        : '';
+      return (
+        `<li><a class="post-card" href="${escapeHtml(p.path)}">` +
+        `<span class="post-card__head"><span class="post-card__avatar" aria-hidden="true">${escapeHtml(initial(p.authorName))}</span>` +
+        `<span class="post-card__author">${escapeHtml(p.authorName)}${p.verified ? ' ✓' : ''}</span>` +
+        `<time class="post-card__date" datetime="${escapeHtml(p.publishedAt)}">${escapeHtml(formatDateEs(p.publishedAt))}</time></span>` +
+        `<span class="post-card__text">${escapeHtml(excerpt(p.text, 280))}</span>` + media +
+        `<span class="post-card__meta">${p.likes} me gusta · ${p.comments} comentarios</span></a></li>`
+      );
+    })
     .join('');
   const children = page.children.length
-    ? `<h2>${escapeHtml(page.childrenHeading ?? 'Escuelas')}</h2><ul>${page.children
-        .map((c) => `<li><a href="${escapeHtml(c.path)}">${escapeHtml(c.label)}</a> · ${escapeHtml(c.meta)}</li>`)
-        .join('')}</ul>`
+    ? `<section><h2 class="wall__h2">${escapeHtml(page.childrenHeading ?? 'Escuelas')}</h2><ul class="link-grid">${page.children
+        .map((c) => `<li><a class="link-card" href="${escapeHtml(c.path)}"><span class="link-card__label">${escapeHtml(c.label)}</span>` +
+          `<span class="link-card__meta">${escapeHtml(c.meta)}</span></a></li>`)
+        .join('')}</ul></section>`
     : '';
   return (
-    `<article class="section-hero"><div class="container">` +
+    `<article class="section-hero"><div class="container wall">` +
     `<nav aria-label="Migas de pan">${crumbs}</nav>` +
-    `<h1>${escapeHtml(page.heading)}</h1><p>${escapeHtml(page.intro)}</p>` +
-    (posts ? `<ul>${posts}</ul>` : '') +
-    (page.nextPath ? `<p><a href="${escapeHtml(page.nextPath)}">Publicaciones anteriores</a></p>` : '') +
+    `<p class="kicker">Muro · campus</p>` +
+    `<h1 class="display wall__title">${escapeHtml(page.heading)}</h1><p class="page-lead">${escapeHtml(page.intro)}</p>` +
+    (posts ? `<ul class="feed">${posts}</ul>` : '') +
+    (page.nextPath ? `<nav class="pager" aria-label="Paginación"><a class="chip" href="${escapeHtml(page.nextPath)}">Publicaciones anteriores →</a></nav>` : '') +
     children +
-    `<p><a href="${PLAY_STORE_URL}" rel="noopener">Descarga UniCali</a> para comentar y publicar.</p>` +
+    `<div class="cta-row"><a class="btn btn--primary" href="${PLAY_STORE_URL}" rel="noopener">Descarga UniCali para comentar y publicar</a></div>` +
     `</div></article>`
   );
 }

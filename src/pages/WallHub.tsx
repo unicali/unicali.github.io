@@ -1,13 +1,12 @@
 import { Helmet } from 'react-helmet-async';
 import { readEmbeddedWallHub } from '../lib/wallData';
 import { useServerRendered } from '../lib/useServerRendered';
+import { excerpt, formatDateEs } from '../lib/wallView';
 
 const dim = { color: 'var(--text-dim)' };
 
-const excerpt = (text: string, max: number) => {
-  const flat = text.replace(/\s+/g, ' ').trim();
-  return flat.length <= max ? flat : `${flat.slice(0, max - 1).trimEnd()}…`;
-};
+/** Inicial del autor para el avatar ("Anónimo" → "A"). Decorativo: aria-hidden. */
+const initial = (name: string) => (name.trim().charAt(0) || '·').toUpperCase();
 
 /**
  * Hubs del Muro público: /muro/[uni] y /muro/[uni]/[comunidad]. Pinta la vista
@@ -40,8 +39,8 @@ export default function WallHub() {
         {page.jsonLd ? <script type="application/ld+json">{JSON.stringify(page.jsonLd)}</script> : null}
       </Helmet>
 
-      <div className="container" style={{ maxWidth: '720px' }}>
-        <nav aria-label="Migas de pan" style={dim}>
+      <div className="container wall">
+        <nav aria-label="Migas de pan">
           {page.breadcrumbs.map((c, i) => (
             <span key={`${c.name}-${i}`}>
               {i > 0 ? ' / ' : ''}
@@ -50,30 +49,25 @@ export default function WallHub() {
           ))}
         </nav>
 
-        <h1>{page.heading}</h1>
-        <p style={dim}>{page.intro}</p>
+        <p className="kicker">Muro · campus</p>
+        <h1 className="display wall__title">{page.heading}</h1>
+        <p className="page-lead">{page.intro}</p>
 
         {page.posts.length ? (
-          <ul style={{ listStyle: 'none', padding: 0, display: 'grid', gap: '0.75rem', marginTop: '1.5rem' }}>
+          <ul className="feed">
             {page.posts.map((p) => (
-              <li key={p.path} style={{ borderBottom: '1px solid var(--border)', paddingBottom: '0.75rem' }}>
-                <a href={p.path} style={{ color: 'inherit', textDecoration: 'none', display: 'block' }}>
-                  <strong>
-                    {p.authorName}
-                    {p.verified ? ' ✓' : ''}
-                  </strong>
-                  <p style={{ margin: '0.25rem 0', whiteSpace: 'pre-wrap' }}>{excerpt(p.text, 280)}</p>
+              <li key={p.path}>
+                <a className="post-card" href={p.path}>
+                  <span className="post-card__head">
+                    <span className="post-card__avatar" aria-hidden="true">{initial(p.authorName)}</span>
+                    <span className="post-card__author">{p.authorName}{p.verified ? ' ✓' : ''}</span>
+                    <time className="post-card__date" dateTime={p.publishedAt}>{formatDateEs(p.publishedAt)}</time>
+                  </span>
+                  <span className="post-card__text">{excerpt(p.text, 280)}</span>
                   {p.media[0] ? (
-                    <img
-                      src={p.media[0].thumb}
-                      alt={p.media[0].alt ?? ''}
-                      loading="lazy"
-                      style={{ width: '100%', maxHeight: 320, objectFit: 'cover', marginTop: '0.25rem' }}
-                    />
+                    <img className="post-card__media" src={p.media[0].thumb} alt={p.media[0].alt ?? ''} loading="lazy" />
                   ) : null}
-                  <small style={dim}>
-                    {p.likes} me gusta · {p.comments} comentarios
-                  </small>
+                  <span className="post-card__meta">{p.likes} me gusta · {p.comments} comentarios</span>
                 </a>
               </li>
             ))}
@@ -81,30 +75,32 @@ export default function WallHub() {
         ) : null}
 
         {page.nextPath ? (
-          <p style={{ marginTop: '1.5rem' }}>
-            <a href={page.nextPath}>Publicaciones anteriores →</a>
-          </p>
+          <nav className="pager" aria-label="Paginación">
+            <a className="chip" href={page.nextPath}>Publicaciones anteriores →</a>
+          </nav>
         ) : null}
 
         {page.children.length ? (
-          <section style={{ marginTop: '2.5rem' }}>
-            <h2 style={{ fontSize: '1.2rem' }}>Escuelas</h2>
-            <ul style={{ listStyle: 'none', padding: 0, display: 'grid', gap: '0.5rem' }}>
+          <section>
+            <h2 className="wall__h2">{page.childrenHeading ?? 'Escuelas'}</h2>
+            <ul className="link-grid">
               {page.children.map((c) => (
                 <li key={c.path}>
-                  <a href={c.path}>{c.label}</a>
-                  <span style={dim}> · {c.meta}</span>
+                  <a className="link-card" href={c.path}>
+                    <span className="link-card__label">{c.label}</span>
+                    <span className="link-card__meta">{c.meta}</span>
+                  </a>
                 </li>
               ))}
             </ul>
           </section>
         ) : null}
 
-        <p style={{ marginTop: '2.5rem' }}>
-          <a className="btn-minimal" href={page.playStoreUrl} rel="noopener">
+        <div className="cta-row">
+          <a className="btn btn--primary" href={page.playStoreUrl} rel="noopener">
             Descarga UniCali para comentar y publicar
           </a>
-        </p>
+        </div>
       </div>
     </article>
   );
