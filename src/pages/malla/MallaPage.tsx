@@ -69,7 +69,10 @@ export default function MallaPage() {
 function ListView({ v }: { v: MallaListView }) {
   return (
     <>
-      <p className="kicker">Mallas curriculares</p>
+      <p className="kicker kicker--logo">
+        {v.logo ? <img className="uni-logo uni-logo--m" src={v.logo} alt="" width={40} height={40} /> : null}
+        Mallas curriculares
+      </p>
       <h1 className="display malla__title">{v.heading}</h1>
       <p className="malla__lead">{v.intro}</p>
       {v.groups.map((g) => (
@@ -78,7 +81,8 @@ function ListView({ v }: { v: MallaListView }) {
           <ul>
             {g.items.map((i) => (
               <li key={i.path}>
-                <a className="malla-list__item minimal-card" href={i.path}>
+                <a className={`malla-list__item minimal-card${i.logo ? ' malla-list__item--logo' : ''}`} href={i.path}>
+                  {i.logo ? <img className="uni-logo uni-logo--l" src={i.logo} alt="" width={48} height={48} loading="lazy" /> : null}
                   <span className="malla-list__label">{i.label}</span>
                   <span className="kicker">{i.meta}</span>
                 </a>
@@ -144,7 +148,8 @@ function PlanView({ v }: { v: MallaPlanView }) {
 
   return (
     <>
-      <p className="kicker">
+      <p className="kicker kicker--logo">
+        {v.university.logo ? <img className="uni-logo uni-logo--s" src={v.university.logo} alt="" width={22} height={22} /> : null}
         {v.university.shortName}{v.program.faculty ? ` · ${v.program.faculty}` : ''} · Plan {v.plan.year}{v.plan.isCurrent ? ' vigente' : ''}
       </p>
       <h1 className="display malla__title">Malla curricular de {v.program.name}</h1>

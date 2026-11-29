@@ -871,3 +871,49 @@ nav[aria-label="Migas de pan"] a:hover { color: var(--primary); }
 .post-card__text { line-height: 1.55; }
 .post-card__media { width: 100%; max-height: 340px; object-fit: cover; border-radius: var(--radius-m); }
 .post-card__meta { font-size: 0.78rem; color: var(--text-dim); }
+
+/* ── Logos de universidad (servidos desde /logos, ver api/logo.ts) ─────── */
+.uni-logo { object-fit: contain; background: #fff; border-radius: 8px; flex-shrink: 0; }
+.uni-logo--xs { width: 18px; height: 18px; border-radius: 5px; }
+.uni-logo--s { width: 22px; height: 22px; border-radius: 6px; }
+.uni-logo--m { width: 40px; height: 40px; border-radius: 10px; box-shadow: 0 0 0 1px var(--border); }
+.uni-logo--l { width: 48px; height: 48px; border-radius: 12px; box-shadow: 0 0 0 1px var(--border); }
+.kicker--logo { display: inline-flex; align-items: center; gap: 0.6rem; }
+.chip--logo { padding-left: 5px; gap: 6px; }
+.malla-list__item--logo { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 0.9rem; align-items: center; }
+.malla-list__item--logo .uni-logo { grid-row: 1 / span 2; }
+
+/* ── Muro de borde a borde (timeline estilo X, personalidad STODUKO) ──────
+   Una columna central con líneas laterales finas; en móvil ocupa todo el
+   ancho. Sin tarjetas: separadores. El avatar va en su propia columna. */
+.wall-page { padding: 0 0 4rem; }
+.wall-x { max-width: 640px; margin: 0 auto; min-height: 100vh;
+  border-left: 1px solid var(--border); border-right: 1px solid var(--border); background: color-mix(in oklab, var(--bg) 70%, transparent); }
+.wall-x__bar { padding: 1.1rem 1.1rem 0.9rem;
+  background: var(--glass); backdrop-filter: saturate(1.4) blur(var(--blur)); -webkit-backdrop-filter: saturate(1.4) blur(var(--blur));
+  border-bottom: 1px solid var(--border); }
+.wall-x__bar nav[aria-label="Migas de pan"] { margin-bottom: 0.5rem; }
+.wall-x__title { font-size: clamp(1.9rem, 4.5vw, 2.6rem); color: var(--text); }
+[data-theme='dark'] .wall-x__title { color: var(--text); }
+.wall-x__lead { color: var(--text-dim); font-size: 0.9rem; margin-top: 0.35rem; }
+.wall-x__tabs { display: flex; gap: 6px; overflow-x: auto; margin-top: 0.85rem; padding-bottom: 2px; scrollbar-width: none; }
+.wall-x__tabs::-webkit-scrollbar { display: none; }
+.timeline { list-style: none; padding: 0; margin: 0; }
+.tweet { display: grid; grid-template-columns: 40px 1fr; gap: 0.75rem; padding: 0.95rem 1.1rem;
+  border-bottom: 1px solid var(--border); text-decoration: none; color: var(--text);
+  transition: background-color var(--duration-fast) var(--ease-out); }
+.tweet:hover { background: var(--primary-soft); }
+.tweet__avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--action); color: var(--on-action); font-weight: 600; font-size: 0.95rem; }
+.tweet__body { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
+.tweet__head { display: flex; align-items: baseline; gap: 0.35rem; min-width: 0; }
+.tweet__author { font-weight: 700; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tweet__dot, .tweet__date { color: var(--text-dim); font-size: 0.85rem; white-space: nowrap; }
+.tweet__text { line-height: 1.5; font-size: 0.97rem; overflow-wrap: anywhere; }
+.tweet__media { width: 100%; max-height: 420px; object-fit: cover; border-radius: 16px; border: 1px solid var(--border); margin-top: 0.35rem; }
+.tweet__meta { display: flex; gap: 1.6rem; color: var(--text-dim); font-size: 0.82rem; margin-top: 0.2rem; }
+.wall-x__foot { display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center; justify-content: center; padding: 1.6rem 1.1rem; }
+@media (max-width: 680px) {
+  .wall-x { border-left: 0; border-right: 0; }
+  .tweet { padding: 0.85rem 0.9rem; }
+}

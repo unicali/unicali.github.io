@@ -37,6 +37,10 @@
       "destination": "/api/wall"
     },
     {
+      "source": "/logos/:file",
+      "destination": "/api/logo"
+    },
+    {
       "source": "/malla",
       "destination": "/api/malla"
     },

@@ -276,37 +276,39 @@ function buildBody(page: WallHubPageData) {
       : `<span>${escapeHtml(c.name)}</span>`))
     .join(' / ');
   const initial = (name: string) => (name.trim().charAt(0) || '·').toUpperCase();
+  const tabs = page.children.length
+    ? `<nav class="wall-x__tabs" aria-label="${escapeHtml(page.childrenHeading ?? 'Escuelas')}">${page.children
+        .map((c) => `<a class="chip chip--s" href="${escapeHtml(c.path)}" title="${escapeHtml(c.meta)}">${escapeHtml(c.label)}</a>`)
+        .join('')}</nav>`
+    : '';
   const posts = page.posts
     .map((p) => {
       const media = p.media[0]
-        ? `<img class="post-card__media" src="${escapeHtml(p.media[0].thumb)}" alt="${escapeHtml(p.media[0].alt ?? '')}" loading="lazy">`
+        ? `<img class="tweet__media" src="${escapeHtml(p.media[0].thumb)}" alt="${escapeHtml(p.media[0].alt ?? '')}" loading="lazy">`
         : '';
       return (
-        `<li><a class="post-card" href="${escapeHtml(p.path)}">` +
-        `<span class="post-card__head"><span class="post-card__avatar" aria-hidden="true">${escapeHtml(initial(p.authorName))}</span>` +
-        `<span class="post-card__author">${escapeHtml(p.authorName)}${p.verified ? ' ✓' : ''}</span>` +
-        `<time class="post-card__date" datetime="${escapeHtml(p.publishedAt)}">${escapeHtml(formatDateEs(p.publishedAt))}</time></span>` +
-        `<span class="post-card__text">${escapeHtml(excerpt(p.text, 280))}</span>` + media +
-        `<span class="post-card__meta">${p.likes} me gusta · ${p.comments} comentarios</span></a></li>`
+        `<li><a class="tweet" href="${escapeHtml(p.path)}">` +
+        `<span class="tweet__avatar" aria-hidden="true">${escapeHtml(initial(p.authorName))}</span>` +
+        `<span class="tweet__body"><span class="tweet__head">` +
+        `<span class="tweet__author">${escapeHtml(p.authorName)}${p.verified ? ' ✓' : ''}</span>` +
+        `<span class="tweet__dot" aria-hidden="true">·</span>` +
+        `<time class="tweet__date" datetime="${escapeHtml(p.publishedAt)}">${escapeHtml(formatDateEs(p.publishedAt))}</time></span>` +
+        `<span class="tweet__text">${escapeHtml(excerpt(p.text, 280))}</span>` + media +
+        `<span class="tweet__meta"><span>♡ ${p.likes}</span><span>💬 ${p.comments}</span></span>` +
+        `</span></a></li>`
       );
     })
     .join('');
-  const children = page.children.length
-    ? `<section><h2 class="wall__h2">${escapeHtml(page.childrenHeading ?? 'Escuelas')}</h2><ul class="link-grid">${page.children
-        .map((c) => `<li><a class="link-card" href="${escapeHtml(c.path)}"><span class="link-card__label">${escapeHtml(c.label)}</span>` +
-          `<span class="link-card__meta">${escapeHtml(c.meta)}</span></a></li>`)
-        .join('')}</ul></section>`
-    : '';
   return (
-    `<article class="section-hero"><div class="container wall">` +
-    `<nav aria-label="Migas de pan">${crumbs}</nav>` +
-    `<p class="kicker">Muro · campus</p>` +
-    `<h1 class="display wall__title">${escapeHtml(page.heading)}</h1><p class="page-lead">${escapeHtml(page.intro)}</p>` +
-    (posts ? `<ul class="feed">${posts}</ul>` : '') +
-    (page.nextPath ? `<nav class="pager" aria-label="Paginación"><a class="chip" href="${escapeHtml(page.nextPath)}">Publicaciones anteriores →</a></nav>` : '') +
-    children +
-    `<div class="cta-row"><a class="btn btn--primary" href="${PLAY_STORE_URL}" rel="noopener">Descarga UniCali para comentar y publicar</a></div>` +
-    `</div></article>`
+    `<article class="wall-page"><div class="wall-x">` +
+    `<header class="wall-x__bar"><nav aria-label="Migas de pan">${crumbs}</nav>` +
+    `<h1 class="display wall-x__title">${escapeHtml(page.heading)}</h1>` +
+    `<p class="wall-x__lead">${escapeHtml(page.intro)}</p>${tabs}</header>` +
+    (posts ? `<ul class="timeline">${posts}</ul>` : '') +
+    `<footer class="wall-x__foot">` +
+    (page.nextPath ? `<a class="chip" href="${escapeHtml(page.nextPath)}">Publicaciones anteriores →</a>` : '') +
+    `<a class="btn btn--primary" href="${PLAY_STORE_URL}" rel="noopener">Descarga UniCali para comentar y publicar</a>` +
+    `</footer></div></article>`
   );
 }
 

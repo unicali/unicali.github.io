@@ -30,7 +30,7 @@ export default function WallHub() {
   }
 
   return (
-    <article className="section-hero">
+    <article className="wall-page">
       <Helmet>
         <title>{page.head.title}</title>
         <meta name="description" content={page.head.description} />
@@ -39,68 +39,62 @@ export default function WallHub() {
         {page.jsonLd ? <script type="application/ld+json">{JSON.stringify(page.jsonLd)}</script> : null}
       </Helmet>
 
-      <div className="container wall">
-        <nav aria-label="Migas de pan">
-          {page.breadcrumbs.map((c, i) => (
-            <span key={`${c.name}-${i}`}>
-              {i > 0 ? ' / ' : ''}
-              {c.path && i < page.breadcrumbs.length - 1 ? <a href={c.path}>{c.name}</a> : <span>{c.name}</span>}
-            </span>
-          ))}
-        </nav>
-
-        <p className="kicker">Muro · campus</p>
-        <h1 className="display wall__title">{page.heading}</h1>
-        <p className="page-lead">{page.intro}</p>
+      <div className="wall-x">
+        <header className="wall-x__bar">
+          <nav aria-label="Migas de pan">
+            {page.breadcrumbs.map((c, i) => (
+              <span key={`${c.name}-${i}`}>
+                {i > 0 ? ' / ' : ''}
+                {c.path && i < page.breadcrumbs.length - 1 ? <a href={c.path}>{c.name}</a> : <span>{c.name}</span>}
+              </span>
+            ))}
+          </nav>
+          <h1 className="display wall-x__title">{page.heading}</h1>
+          <p className="wall-x__lead">{page.intro}</p>
+          {page.children.length ? (
+            <nav className="wall-x__tabs" aria-label={page.childrenHeading ?? 'Escuelas'}>
+              {page.children.map((c) => (
+                <a key={c.path} className="chip chip--s" href={c.path} title={c.meta}>{c.label}</a>
+              ))}
+            </nav>
+          ) : null}
+        </header>
 
         {page.posts.length ? (
-          <ul className="feed">
+          <ul className="timeline">
             {page.posts.map((p) => (
               <li key={p.path}>
-                <a className="post-card" href={p.path}>
-                  <span className="post-card__head">
-                    <span className="post-card__avatar" aria-hidden="true">{initial(p.authorName)}</span>
-                    <span className="post-card__author">{p.authorName}{p.verified ? ' ✓' : ''}</span>
-                    <time className="post-card__date" dateTime={p.publishedAt}>{formatDateEs(p.publishedAt)}</time>
+                <a className="tweet" href={p.path}>
+                  <span className="tweet__avatar" aria-hidden="true">{initial(p.authorName)}</span>
+                  <span className="tweet__body">
+                    <span className="tweet__head">
+                      <span className="tweet__author">{p.authorName}{p.verified ? ' ✓' : ''}</span>
+                      <span className="tweet__dot" aria-hidden="true">·</span>
+                      <time className="tweet__date" dateTime={p.publishedAt}>{formatDateEs(p.publishedAt)}</time>
+                    </span>
+                    <span className="tweet__text">{excerpt(p.text, 280)}</span>
+                    {p.media[0] ? (
+                      <img className="tweet__media" src={p.media[0].thumb} alt={p.media[0].alt ?? ''} loading="lazy" />
+                    ) : null}
+                    <span className="tweet__meta">
+                      <span>♡ {p.likes}</span>
+                      <span>💬 {p.comments}</span>
+                    </span>
                   </span>
-                  <span className="post-card__text">{excerpt(p.text, 280)}</span>
-                  {p.media[0] ? (
-                    <img className="post-card__media" src={p.media[0].thumb} alt={p.media[0].alt ?? ''} loading="lazy" />
-                  ) : null}
-                  <span className="post-card__meta">{p.likes} me gusta · {p.comments} comentarios</span>
                 </a>
               </li>
             ))}
           </ul>
         ) : null}
 
-        {page.nextPath ? (
-          <nav className="pager" aria-label="Paginación">
+        <footer className="wall-x__foot">
+          {page.nextPath ? (
             <a className="chip" href={page.nextPath}>Publicaciones anteriores →</a>
-          </nav>
-        ) : null}
-
-        {page.children.length ? (
-          <section>
-            <h2 className="wall__h2">{page.childrenHeading ?? 'Escuelas'}</h2>
-            <ul className="link-grid">
-              {page.children.map((c) => (
-                <li key={c.path}>
-                  <a className="link-card" href={c.path}>
-                    <span className="link-card__label">{c.label}</span>
-                    <span className="link-card__meta">{c.meta}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-
-        <div className="cta-row">
+          ) : null}
           <a className="btn btn--primary" href={page.playStoreUrl} rel="noopener">
             Descarga UniCali para comentar y publicar
           </a>
-        </div>
+        </footer>
       </div>
     </article>
   );

@@ -84,7 +84,7 @@ function planBody(v: MallaPlanView) {
   return (
     `<article class="section-hero malla"><div class="container">` +
     crumbsHtml(v) +
-    `<p class="kicker">${e(v.university.shortName)}${v.program.faculty ? ` · ${e(v.program.faculty)}` : ''} · Plan ${v.plan.year}${v.plan.isCurrent ? ' vigente' : ''}</p>` +
+    `<p class="kicker kicker--logo">${v.university.logo ? `<img class="uni-logo uni-logo--s" src="${e(v.university.logo)}" alt="" width="22" height="22">` : ''}${e(v.university.shortName)}${v.program.faculty ? ` · ${e(v.program.faculty)}` : ''} · Plan ${v.plan.year}${v.plan.isCurrent ? ' vigente' : ''}</p>` +
     `<h1 class="display malla__title">Malla curricular de ${e(v.program.name)}</h1>` +
     `<p class="malla__lead">Cursos por semestre, créditos y prerrequisitos del plan de estudios ${v.plan.year} de ${e(v.program.name)} en la ${e(v.university.name)}.</p>` +
     versions +
@@ -104,11 +104,13 @@ function listBody(v: MallaListView) {
   return (
     `<article class="section-hero malla"><div class="container">` +
     crumbsHtml(v) +
-    `<p class="kicker">Mallas curriculares</p>` +
+    `<p class="kicker kicker--logo">${v.logo ? `<img class="uni-logo uni-logo--m" src="${e(v.logo)}" alt="" width="40" height="40">` : ''}Mallas curriculares</p>` +
     `<h1 class="display malla__title">${e(v.heading)}</h1><p class="malla__lead">${e(v.intro)}</p>` +
     v.groups.map((g) => (
       `<section class="malla-list"><h2>${e(g.title)}</h2><ul>${g.items
-        .map((i) => `<li><a class="malla-list__item minimal-card" href="${e(i.path)}"><span class="malla-list__label">${e(i.label)}</span><span class="kicker">${e(i.meta)}</span></a></li>`)
+        .map((i) => `<li><a class="malla-list__item minimal-card${i.logo ? ' malla-list__item--logo' : ''}" href="${e(i.path)}">` +
+          (i.logo ? `<img class="uni-logo uni-logo--l" src="${e(i.logo)}" alt="" width="48" height="48" loading="lazy">` : '') +
+          `<span class="malla-list__label">${e(i.label)}</span><span class="kicker">${e(i.meta)}</span></a></li>`)
         .join('')}</ul></section>`
     )).join('') +
     `</div></article>`

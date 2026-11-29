@@ -219,7 +219,7 @@ const App: React.FC = () => {
           <div className="luxury-grid" style={{ marginTop: '3rem', paddingTop: '1.5rem', borderTop: '1px solid var(--border)', alignItems: 'center' }}>
             <div className="col-span-6">
               <p style={{ fontSize: '0.6rem', color: 'var(--text-dim)', letterSpacing: '0.3em', textTransform: 'uppercase', margin: 0 }}>
-                © 2026 UniCali • Hecho por estudiantes
+                © 2026 UniCali • Hecho por estudiantes • <a href="https://logo.dev" rel="noopener" style={{ color: 'inherit' }}>Logos provided by Logo.dev</a>
               </p>
             </div>
             <div className="col-span-4 footer-social-block">

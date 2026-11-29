@@ -1,5 +1,6 @@
 import React, { useState, Suspense } from 'react';
 import { Helmet } from 'react-helmet-async';
+import { HOME_UNIVERSITIES, universityLogoPath } from '../data/universityLogos';
 
 const PrivacyPhone = React.lazy(() => import('../components/PrivacyPhone'));
 
@@ -84,8 +85,11 @@ const Home: React.FC = () => {
               <a href="#early-access" className="btn btn--ghost">Acceso anticipado</a>
             </div>
             <ul className="home-hero__chips reveal stagger-4" aria-label="Universidades con UniCali">
-              {['UNSA', 'UCSM', 'UCSP', 'La Salle', 'UTP', 'Continental', 'USMP', 'USIL'].map(u => (
-                <li key={u} className="chip chip--s">{u}</li>
+              {HOME_UNIVERSITIES.map(u => (
+                <li key={u.slug} className="chip chip--s chip--logo">
+                  <img className="uni-logo uni-logo--xs" src={universityLogoPath(u.slug) ?? ''} alt="" width={18} height={18} loading="lazy" />
+                  {u.label}
+                </li>
               ))}
             </ul>
           </div>

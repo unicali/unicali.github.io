@@ -5,6 +5,7 @@ import type {
   PublicCurriculumUniversityRow,
 } from '../domain/Curriculum.js';
 import { displayCourseName, truncate } from '../lib/libraryText.js';
+import { universityLogoPath } from '../data/universityLogos.js';
 
 /**
  * Vista de /malla — lógica PURA, sin red ni DOM.
@@ -60,7 +61,7 @@ export interface MallaPlanView {
   kind: 'plan';
   head: MallaHead;
   breadcrumbs: MallaCrumb[];
-  university: { slug: string; shortName: string; name: string; passingGrade: number };
+  university: { slug: string; shortName: string; name: string; passingGrade: number; logo: string | null };
   program: { slug: string; name: string; faculty: string | null };
   plan: {
     year: number;
@@ -89,7 +90,9 @@ export interface MallaListView {
   breadcrumbs: MallaCrumb[];
   heading: string;
   intro: string;
-  groups: { title: string; items: { path: string; label: string; meta: string }[] }[];
+  /** Logo de la universidad (solo en el nivel universidad). */
+  logo?: string | null;
+  groups: { title: string; items: { path: string; label: string; meta: string; logo?: string | null }[] }[];
   jsonLd: unknown;
 }
 
@@ -245,7 +248,7 @@ export function buildPlanView(data: PublicCurriculumPlan, siblings: PublicCurric
     kind: 'plan',
     head: { title, description, robots: 'index, follow', canonical },
     breadcrumbs: crumbs,
-    university: { slug: u.slug, shortName: uni, name: u.name, passingGrade: num(u.passing_grade) },
+    university: { slug: u.slug, shortName: uni, name: u.name, passingGrade: num(u.passing_grade), logo: universityLogoPath(u.slug) },
     program: { slug: p.slug, name: programName, faculty: p.faculty ? displayCourseName(p.faculty) : null },
     plan: {
       year: plan.year,
@@ -324,6 +327,7 @@ export function buildUniversityView(rows: PublicCurriculumProgramRow[]): MallaLi
     },
     breadcrumbs: crumbs,
     heading: `Mallas curriculares de la ${uni}`,
+    logo: universityLogoPath(slug),
     intro: `${rows.length} carreras de la ${name}, con sus cursos por semestre, créditos y prerrequisitos tomados del plan de estudios oficial.`,
     groups: [...byFaculty.entries()].map(([title, items]) => ({
       title,
@@ -364,6 +368,7 @@ export function buildIndexView(rows: PublicCurriculumUniversityRow[]): MallaList
         path: mallaPath(r.university_slug),
         label: r.university_name,
         meta: `${r.university_short_name} · ${r.program_count} carreras`,
+        logo: universityLogoPath(r.university_slug),
       })),
     }],
     jsonLd: {
