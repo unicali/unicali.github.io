@@ -23,11 +23,15 @@ const CalculatorHub   = React.lazy(() => import('./pages/tools/CalculatorHub'));
 const MaterialPermalink = React.lazy(() => import('./pages/MaterialPermalink'));
 const LibraryHub = React.lazy(() => import('./pages/LibraryHub'));
 const MallaPage = React.lazy(() => import('./pages/malla/MallaPage'));
+const LoginPage = React.lazy(() => import('./pages/account/LoginPage'));
+const AuthCallback = React.lazy(() => import('./pages/account/AuthCallback'));
+const ProfilePage = React.lazy(() => import('./pages/account/ProfilePage'));
 const WallPost = React.lazy(() => import('./pages/WallPost'));
 const WallHub = React.lazy(() => import('./pages/WallHub'));
 
 import BlurBackdrop from './ui/BlurBackdrop';
 import SearchPalette from './ui/SearchPalette';
+import AccountButton from './ui/AccountButton';
 
 const App: React.FC = () => {
   const { pathname } = useLocation();
@@ -116,6 +120,7 @@ const App: React.FC = () => {
             <a href="/malla" className="nav-link">Mallas</a>
             <a href="/#features" className="nav-link">Funciones</a>
             <Link to="/descargar" className="nav-link" style={{ color: 'var(--primary)', fontWeight: 600 }}>Instalar</Link>
+            <AccountButton />
             <button onClick={toggleTheme} className="theme-toggle" aria-label={theme === 'dark' ? 'Activar tema claro' : 'Activar tema oscuro'}>
               <ThemeIcon isDark={theme === 'dark'} />
             </button>
@@ -155,6 +160,10 @@ const App: React.FC = () => {
             <Route path="/muro" element={<WallHub />} />
             <Route path="/muro/:uni" element={<WallHub />} />
             <Route path="/muro/:uni/:community" element={<WallHub />} />
+            {/* Sesión web (SPEC-0008): no se prerenderizan ni se indexan. */}
+            <Route path="/ingresar" element={<LoginPage />} />
+            <Route path="/auth/callback" element={<AuthCallback />} />
+            <Route path="/perfil" element={<ProfilePage />} />
             <Route path="/malla" element={<MallaPage />} />
             <Route path="/malla/:uni" element={<MallaPage />} />
             <Route path="/malla/:uni/:program" element={<MallaPage />} />

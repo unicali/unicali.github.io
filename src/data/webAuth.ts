@@ -1,0 +1,144 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { safeNextPath, toIdentityReason, type MyProfile, type SignInOutcome } from '../domain/Session';
+
+/**
+ * Infraestructura de la sesión web (SPEC-0008). Habla con el proyecto Supabase de
+ * la APP, como el APK. La clave publicable es pública por diseño (va en el APK);
+ * lo que protege los datos es el servidor: identity_email_status, is_campus_member,
+ * RLS y las RPCs. Esta capa no decide nada de seguridad.
+ *
+ * Carga diferida: supabase-js solo se descarga en /ingresar, /auth/callback y
+ * /perfil. Las páginas públicas no pagan su peso.
+ */
+const APP_SUPABASE_URL = 'https://akxtzpcauoowumglbcdm.supabase.co';
+const APP_SUPABASE_KEY = 'sb_publishable_gSkc2xjc3eddGvY23OvBrg_glbRRDAW';
+/** Clave del almacenamiento de la sesión. AccountButton la lee sin cargar supabase-js. */
+export const SESSION_STORAGE_KEY = 'unicali-web-auth';
+const NEXT_KEY = 'unicali-auth-next';
+/**
+ * Interruptor del botón «Ingresar» en la barra. Se enciende cuando
+ * https://www.unicali.app/auth/callback está en la lista de redirecciones de
+ * Supabase Auth: sin eso, Google devolvería al usuario a la Site URL de la app.
+ * /ingresar sigue accesible por URL para la prueba de extremo a extremo.
+ */
+export const WEB_LOGIN_ENABLED = false;
+
+let clientPromise: Promise<SupabaseClient> | null = null;
+
+export function webAuthClient(): Promise<SupabaseClient> {
+  clientPromise ??= import('@supabase/supabase-js').then(({ createClient }) =>
+    createClient(APP_SUPABASE_URL, APP_SUPABASE_KEY, {
+      auth: {
+        flowType: 'pkce', // el code de la URL no sirve sin el verifier que guarda ESTE navegador
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: false, // el intercambio lo hace AuthCallback, con errores tipados
+        storageKey: SESSION_STORAGE_KEY,
+      },
+    }),
+  );
+  return clientPromise;
+}
+
+/** Inicia el viaje a Google. `next` se guarda en sessionStorage, nunca en la URL de OAuth. */
+export async function signInWithGoogle(next: string | null): Promise<void> {
+  try { sessionStorage.setItem(NEXT_KEY, safeNextPath(next)); } catch { /* sin storage: irá a /perfil */ }
+  const db = await webAuthClient();
+  const { error } = await db.auth.signInWithOAuth({
+    provider: 'google',
+    options: {
+      redirectTo: `${window.location.origin}/auth/callback`,
+      queryParams: { prompt: 'select_account' },
+    },
+  });
+  if (error) throw error;
+}
+
+/**
+ * Vuelta del proveedor: intercambia el code (PKCE), pide el veredicto de identidad
+ * al servidor y comprueba que exista el perfil. Cualquier "no" cierra la sesión de
+ * ESTE navegador (scope 'local': no toca la sesión del teléfono).
+ */
+export async function completeSignIn(search: string): Promise<SignInOutcome> {
+  const params = new URLSearchParams(search);
+  const providerError = params.get('error_description') ?? params.get('error');
+  if (providerError) return { kind: 'provider_error', message: providerError.slice(0, 200) };
+  const code = params.get('code');
+  if (!code) return { kind: 'missing_code' };
+
+  const db = await webAuthClient();
+  try {
+    const { error } = await db.auth.exchangeCodeForSession(code);
+    if (error) return { kind: 'provider_error', message: 'El enlace de inicio de sesión caducó. Inténtalo de nuevo.' };
+
+    const { data: verdict, error: vErr } = await db.rpc('check_my_identity');
+    if (vErr) {
+      await db.auth.signOut({ scope: 'local' });
+      return { kind: 'network' };
+    }
+    const reason = toIdentityReason((verdict as { reason?: unknown } | null)?.reason);
+    if (reason !== 'ok') {
+      await db.auth.signOut({ scope: 'local' });
+      return { kind: 'rejected', reason };
+    }
+
+    const { data: rows, error: pErr } = await db.rpc('get_my_full_profile');
+    if (pErr) {
+      await db.auth.signOut({ scope: 'local' });
+      return { kind: 'network' };
+    }
+    if (!Array.isArray(rows) || rows.length === 0) {
+      // Fase 1: la web no crea perfiles (SPEC-0008). El alta sigue en la app.
+      await db.auth.signOut({ scope: 'local' });
+      return { kind: 'needs_app_registration', university: (verdict as { university?: string | null })?.university ?? null };
+    }
+
+    let next = '/perfil';
+    try { next = safeNextPath(sessionStorage.getItem(NEXT_KEY)); sessionStorage.removeItem(NEXT_KEY); } catch { /* defecto */ }
+    return { kind: 'signed_in', next };
+  } catch {
+    return { kind: 'network' };
+  }
+}
+
+/** Perfil propio. null = sin sesión (o sesión caducada que no se pudo renovar). */
+export async function loadMyProfile(): Promise<MyProfile | null> {
+  const db = await webAuthClient();
+  const { data: { session } } = await db.auth.getSession();
+  if (!session) return null;
+  const [{ data: rows, error }, { data: verdict }] = await Promise.all([
+    db.rpc('get_my_full_profile'),
+    db.rpc('check_my_identity'),
+  ]);
+  if (error) throw new Error('PROFILE_UNAVAILABLE');
+  const p = Array.isArray(rows) ? rows[0] : null;
+  if (!p) return null;
+  return {
+    nickname: String(p.nickname ?? ''),
+    realName: p.real_name ?? null, // es su propio perfil: show_real_name rige lo que ven OTROS
+    career: p.career ?? null,
+    avatarUrl: typeof p.avatar_url === 'string' && p.avatar_url.startsWith('https://') ? p.avatar_url : null,
+    bio: p.bio ?? null,
+    verificationLevel: Number(p.verification_level ?? 0),
+    isBanned: Boolean(p.is_banned),
+    university: (verdict as { university?: string | null } | null)?.university ?? null,
+    email: session.user.email ?? null,
+  };
+}
+
+export async function signOut(): Promise<void> {
+  const db = await webAuthClient();
+  await db.auth.signOut({ scope: 'local' });
+}
+
+/** Sin cargar supabase-js: ¿hay una sesión guardada en este navegador? (solo UI, no seguridad). */
+export function hasStoredSession(): { initial: string } | null {
+  try {
+    const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+    if (!raw) return null;
+    const email: unknown = JSON.parse(raw)?.user?.email;
+    return { initial: typeof email === 'string' && email ? email.charAt(0).toUpperCase() : '·' };
+  } catch {
+    return null;
+  }
+}

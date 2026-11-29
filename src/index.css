@@ -966,3 +966,36 @@ nav[aria-label="Migas de pan"] a:hover { color: var(--primary); }
   .nav-search__label, .nav-search__kbd { display: none; }
   .nav-search { padding: 0.5rem; }
 }
+
+/* ── Cuenta (SPEC-0008) ──────────────────────────────────────────────── */
+.nav-account { display: inline-flex; align-items: center; justify-content: center; height: 34px; padding: 0 0.9rem;
+  border-radius: var(--radius-pill); background: var(--action); color: var(--on-action); text-decoration: none;
+  font: 500 0.85rem/1 var(--font-sans); }
+.nav-account--in { width: 34px; padding: 0; font-weight: 600; }
+.account__grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+.account__title { font-size: clamp(2.4rem, 5.5vw, 4.2rem); margin: 0.7rem 0 1rem; color: var(--text); }
+[data-theme='dark'] .account__title { color: var(--text); }
+.account__title em { color: var(--primary); }
+.account__unis { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin-top: 1.6rem; }
+.account__unis .chip { cursor: default; }
+.account__card { padding: clamp(1.4rem, 3vw, 2.2rem); border-radius: var(--radius-xl); display: grid; gap: 0.9rem; }
+.account__card-title { font-family: var(--font-serif); font-style: italic; font-weight: 400; font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.1; }
+.btn--google { background: var(--surface); color: var(--text); border-color: var(--border); width: 100%; min-height: 50px; font-weight: 600; }
+.btn--google:hover { border-color: var(--control-border); }
+.btn--google:disabled { opacity: 0.6; cursor: progress; }
+.account__notes { list-style: none; padding: 0; display: grid; gap: 0.45rem; font-size: 0.88rem; color: var(--text-dim); }
+.account__notes li::before { content: '·'; color: var(--primary); font-weight: 700; margin-right: 0.5rem; }
+.account__legal { font-size: 0.78rem; color: var(--text-dim); margin-top: 0.4rem; }
+.account__error { color: var(--error); font-size: 0.9rem; }
+.account__narrow { max-width: 620px; }
+.account__spinner { position: static; display: inline-block; width: 22px; height: 22px; }
+.profile { padding: clamp(1.4rem, 3vw, 2.2rem); border-radius: var(--radius-xl); }
+.profile__head { display: flex; gap: 1.1rem; align-items: center; }
+.profile__avatar { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.profile__avatar--initial { display: grid; place-items: center; background: var(--action); color: var(--on-action); font-size: 1.8rem; font-weight: 600; }
+.profile__name { font-size: clamp(2rem, 5vw, 3rem); color: var(--text); }
+[data-theme='dark'] .profile__name { color: var(--text); }
+.profile__real { color: var(--text-dim); }
+.profile__dd { font-size: 1rem !important; font-style: normal !important; font-family: var(--font-sans) !important; color: var(--text) !important; overflow-wrap: anywhere; }
+.profile__bio { margin-top: 1rem; }
+@media (max-width: 860px) { .account__grid { grid-template-columns: 1fr; } }

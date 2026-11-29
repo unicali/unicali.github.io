@@ -5,5 +5,8 @@ Disallow: /elements/
 # la URL interna /api/... sería contenido duplicado.
 Disallow: /api/
 Disallow: /dev
+Disallow: /perfil
+Disallow: /ingresar
+Disallow: /auth/
 
 Sitemap: https://www.unicali.app/sitemap.xml
