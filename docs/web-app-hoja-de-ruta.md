@@ -7,12 +7,12 @@ Se avanza por capas, cada una desplegable y útil por sí sola. Nunca se reescri
 Mallas (`/malla`), buscador (Ctrl/⌘+K), calculadoras, biblioteca, muro y fichas. Todo se renderiza en el
 servidor y es indexable. El avance de la malla se guarda en `localStorage`.
 
-## Capa 1 — Carcasa de app
+## Capa 1 — Carcasa de app (HECHA 2026-11-29)
 - Barra de módulos persistente (Mallas · Biblioteca · Muro · Calculadora), estilo app en móvil (barra inferior).
 - PWA instalable con el manifiesto actual. Sin conexión: las mallas ya visitadas (caché del SW **solo para
   datos públicos**; nunca para respuestas de usuario).
 
-## Capa 2 — Sesión, solo lectura
+## Capa 2 — Sesión, solo lectura (HECHA: perfil, mi malla, biblioteca de miembro, muro de miembro + me gusta)
 - Supabase Auth del **proyecto de la app** (`akxtzpcauoowumglbcdm`), con los mismos proveedores
   (Microsoft/Google) y **la misma verificación del emisor por universidad** (constitución §3, nOAuth).
   Prohibido aceptar un correo solo por su dominio.
