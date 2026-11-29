@@ -68,7 +68,8 @@ export default function WallHub() {
           ) : null
   );
   // Solo en la página de una universidad (/muro/<uni>) y con cuenta en este equipo.
-  const memberUni = page.kind === 'university' && hasStoredSession()
+  // También en un muro aún vacío (404 para Google): un miembro debe poder escribir lo primero.
+  const memberUni = (page.kind === 'university' || page.kind === 'not_found') && hasStoredSession()
     ? (/^\/muro\/([a-z0-9-]{2,40})\/?$/.exec(window.location.pathname)?.[1] ?? null)
     : null;
 

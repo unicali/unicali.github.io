@@ -72,7 +72,7 @@ function notFound(): WallHubPageData {
     canonical: null,
     breadcrumbs: [{ name: 'Inicio', path: '/' }, { name: 'Muro', path: '/muro' }],
     heading: 'Aún no hay publicaciones aquí',
-    intro: 'Sé el primero: publica desde la app UniCali.',
+    intro: 'Entra con tu cuenta y sé el primero en publicar.',
     posts: [],
     children: [],
     nextPath: null,
