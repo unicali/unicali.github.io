@@ -66,60 +66,47 @@ export default function LibraryHub() {
         {page.jsonLd ? <script type="application/ld+json">{JSON.stringify(page.jsonLd)}</script> : null}
       </Helmet>
 
-      <div className="container" style={{ maxWidth: '820px' }}>
-        <nav aria-label="Migas de pan" style={dim}>
+      <div className="container library">
+        <nav aria-label="Migas de pan">
           {page.breadcrumbs.map((crumb, i) => (
             <span key={`${crumb.name}-${i}`}>
               {i > 0 ? ' / ' : ''}
               {crumb.path && i < page.breadcrumbs.length - 1 ? (
                 <a href={crumb.path}>{crumb.name}</a>
               ) : (
-                <span>{crumb.name}</span>
+                <span aria-current={i === page.breadcrumbs.length - 1 ? 'page' : undefined}>{crumb.name}</span>
               )}
             </span>
           ))}
         </nav>
 
-        <h1>{page.heading}</h1>
-        <p style={{ fontSize: '1.05rem' }}>{page.intro}</p>
+        <p className="kicker">Biblioteca · exámenes y apuntes</p>
+        <h1 className="display library__title">{page.heading}</h1>
+        <p className="page-lead">{page.intro}</p>
 
         {page.facts.length ? (
-          <dl
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'auto 1fr',
-              gap: '0.4rem 1.2rem',
-              marginTop: '1.5rem',
-            }}
-          >
+          <dl className="stat-grid">
             {page.facts.map((fact) => (
-              <div key={fact.label} style={{ display: 'contents' }}>
-                <dt style={dim}>{fact.label}</dt>
-                <dd style={{ margin: 0 }}>{fact.value}</dd>
+              <div className="stat" key={fact.label}>
+                <dt>{fact.label}</dt>
+                <dd>{fact.value}</dd>
               </div>
             ))}
           </dl>
         ) : null}
 
         {page.materials.length ? (
-          <section style={{ marginTop: '2.5rem' }}>
-            <h2 style={{ fontSize: '1.3rem' }}>Materiales</h2>
-            <ul style={{ listStyle: 'none', padding: 0, display: 'grid', gap: '0.75rem' }}>
+          <section>
+            <h2>Materiales</h2>
+            <ul className="item-list">
               {page.materials.map((m) => (
-                <li
-                  key={m.path}
-                  style={{ border: '1px solid var(--border)', borderRadius: '12px', padding: '0.9rem 1rem' }}
-                >
-                  <span className="meta-label">
+                <li key={m.path} className="item-card">
+                  <span className="kicker">
                     {m.kindLabel}
                     {m.hasSolutions ? ' · Con solucionario' : ''}
                   </span>
-                  <div>
-                    <a href={m.path} style={{ fontWeight: 600 }}>
-                      {m.title}
-                    </a>
-                  </div>
-                  <small style={dim}>
+                  <a className="item-card__title" href={m.path}>{m.title}</a>
+                  <span className="item-card__meta">
                     {[
                       m.academicPeriod,
                       m.uploaderNickname ? `por ${m.uploaderNickname}` : null,
@@ -127,7 +114,7 @@ export default function LibraryHub() {
                     ]
                       .filter(Boolean)
                       .join(' · ')}
-                  </small>
+                  </span>
                 </li>
               ))}
             </ul>
@@ -135,45 +122,43 @@ export default function LibraryHub() {
         ) : null}
 
         {page.pagination ? (
-          <nav aria-label="Paginación" style={{ display: 'flex', gap: '1rem', marginTop: '1.5rem' }}>
-            {page.pagination.prevPath ? <a href={page.pagination.prevPath}>← Anterior</a> : null}
-            <span style={dim}>
+          <nav aria-label="Paginación" className="pager">
+            {page.pagination.prevPath ? <a className="chip" href={page.pagination.prevPath}>← Anterior</a> : null}
+            <span className="kicker">
               Página {page.pagination.page} de {page.pagination.pages}
             </span>
-            {page.pagination.nextPath ? <a href={page.pagination.nextPath}>Siguiente →</a> : null}
+            {page.pagination.nextPath ? <a className="chip" href={page.pagination.nextPath}>Siguiente →</a> : null}
           </nav>
         ) : null}
 
         {page.sections.map((section) => (
-          <section key={section.title} style={{ marginTop: '2.5rem' }}>
-            <h2 style={{ fontSize: '1.2rem' }}>{section.title}</h2>
-            <ul style={{ listStyle: 'none', padding: 0, display: 'grid', gap: '0.5rem' }}>
+          <section key={section.title}>
+            <h2>{section.title}</h2>
+            <ul className="link-grid">
               {section.links.map((link) => (
                 <li key={link.path}>
-                  <a href={link.path}>{link.label}</a>
-                  {link.meta ? <span style={dim}> · {link.meta}</span> : null}
+                  <a className="link-card" href={link.path}>
+                    <span className="link-card__label">{link.label}</span>
+                    {link.meta ? <span className="link-card__meta">{link.meta}</span> : null}
+                  </a>
                 </li>
               ))}
             </ul>
           </section>
         ))}
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '2.5rem' }}>
+        <div className="cta-row">
           {page.mallaPath ? (
-            <a className="btn-minimal" href={page.mallaPath}>
-              Malla curricular de esta escuela
-            </a>
+            <a className="btn btn--ghost" href={page.mallaPath}>Malla curricular de esta escuela</a>
           ) : null}
           {page.calculatorPath ? (
-            <a className="btn-minimal" href={page.calculatorPath}>
-              Calculadora de notas de esta escuela
-            </a>
+            <a className="btn btn--ghost" href={page.calculatorPath}>Calculadora de notas de esta escuela</a>
           ) : null}
-          <a className="btn-minimal" href={page.playStoreUrl} rel="noopener">
+          <a className="btn btn--primary" href={page.playStoreUrl} rel="noopener">
             Descargar UniCali
           </a>
         </div>
-        <p style={{ ...dim, marginTop: '1rem', fontSize: '0.9rem' }}>
+        <p className="page-lead library__note">
           Los archivos se abren en la app. ¿Tienes exámenes o apuntes de tu curso? Súbelos desde UniCali.
         </p>
       </div>

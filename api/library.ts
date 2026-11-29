@@ -492,61 +492,58 @@ function buildHead(page: LibraryPageData) {
   return tags.join('\n    ');
 }
 
-/** HTML previo a React. Dice lo mismo que LibraryHub.tsx (Google renderiza ambos). */
+/** HTML previo a React. Mismo marcado y clases que LibraryHub.tsx (Google renderiza ambos). */
 function buildBody(page: LibraryPageData) {
+  const last = page.breadcrumbs.length - 1;
   const crumbs = page.breadcrumbs
-    .map((c) => (c.path ? `<a href="${escapeHtml(c.path)}">${escapeHtml(c.name)}</a>` : escapeHtml(c.name)))
+    .map((c, i) => (c.path && i < last
+      ? `<a href="${escapeHtml(c.path)}">${escapeHtml(c.name)}</a>`
+      : `<span${i === last ? ' aria-current="page"' : ''}>${escapeHtml(c.name)}</span>`))
     .join(' / ');
   const facts = page.facts.length
-    ? `<dl>${page.facts.map((f) => `<dt>${escapeHtml(f.label)}</dt><dd>${escapeHtml(f.value)}</dd>`).join('')}</dl>`
+    ? `<dl class="stat-grid">${page.facts
+        .map((f) => `<div class="stat"><dt>${escapeHtml(f.label)}</dt><dd>${escapeHtml(f.value)}</dd></div>`)
+        .join('')}</dl>`
     : '';
   const materials = page.materials.length
-    ? `<h2>Materiales</h2><ul>${page.materials
-        .map(
-          (m) =>
-            `<li><a href="${escapeHtml(m.path)}">${escapeHtml(m.title)}</a> · ${escapeHtml(m.kindLabel)}` +
-            (m.academicPeriod ? ` · ${escapeHtml(m.academicPeriod)}` : '') +
-            (m.hasSolutions ? ' · con solucionario' : '') +
-            `</li>`,
-        )
-        .join('')}</ul>`
+    ? `<section><h2>Materiales</h2><ul class="item-list">${page.materials
+        .map((m) => {
+          const meta = [m.academicPeriod, m.uploaderNickname ? `por ${m.uploaderNickname}` : null, `${m.downloads} descargas`]
+            .filter(Boolean).join(' · ');
+          return `<li class="item-card"><span class="kicker">${escapeHtml(m.kindLabel)}${m.hasSolutions ? ' · Con solucionario' : ''}</span>` +
+            `<a class="item-card__title" href="${escapeHtml(m.path)}">${escapeHtml(m.title)}</a>` +
+            `<span class="item-card__meta">${escapeHtml(meta)}</span></li>`;
+        })
+        .join('')}</ul></section>`
     : '';
   const sections = page.sections
-    .map(
-      (s) =>
-        `<h2>${escapeHtml(s.title)}</h2><ul>${s.links
-          .map(
-            (l) =>
-              `<li><a href="${escapeHtml(l.path)}">${escapeHtml(l.label)}</a>` +
-              (l.meta ? ` · ${escapeHtml(l.meta)}` : '') +
-              `</li>`,
-          )
-          .join('')}</ul>`,
-    )
+    .map((s) =>
+      `<section><h2>${escapeHtml(s.title)}</h2><ul class="link-grid">${s.links
+        .map((l) =>
+          `<li><a class="link-card" href="${escapeHtml(l.path)}"><span class="link-card__label">${escapeHtml(l.label)}</span>` +
+          (l.meta ? `<span class="link-card__meta">${escapeHtml(l.meta)}</span>` : '') +
+          `</a></li>`)
+        .join('')}</ul></section>`)
     .join('');
   const pager = page.pagination
-    ? `<nav aria-label="Paginación">` +
-      (page.pagination.prevPath ? `<a href="${escapeHtml(page.pagination.prevPath)}">Anterior</a> ` : '') +
-      `Página ${page.pagination.page} de ${page.pagination.pages}` +
-      (page.pagination.nextPath ? ` <a href="${escapeHtml(page.pagination.nextPath)}">Siguiente</a>` : '') +
+    ? `<nav aria-label="Paginación" class="pager">` +
+      (page.pagination.prevPath ? `<a class="chip" href="${escapeHtml(page.pagination.prevPath)}">← Anterior</a>` : '') +
+      `<span class="kicker">Página ${page.pagination.page} de ${page.pagination.pages}</span>` +
+      (page.pagination.nextPath ? `<a class="chip" href="${escapeHtml(page.pagination.nextPath)}">Siguiente →</a>` : '') +
       `</nav>`
     : '';
-  const malla = page.mallaPath
-    ? `<p><a href="${escapeHtml(page.mallaPath)}">Malla curricular de esta escuela</a></p>`
-    : '';
-  const calculator = (page.calculatorPath
-    ? `<p><a href="${escapeHtml(page.calculatorPath)}">Calculadora de notas de esta escuela</a></p>`
-    : '') + malla;
+  const ctas =
+    `<div class="cta-row">` +
+    (page.mallaPath ? `<a class="btn btn--ghost" href="${escapeHtml(page.mallaPath)}">Malla curricular de esta escuela</a>` : '') +
+    (page.calculatorPath ? `<a class="btn btn--ghost" href="${escapeHtml(page.calculatorPath)}">Calculadora de notas de esta escuela</a>` : '') +
+    `<a class="btn btn--primary" href="${PLAY_STORE_URL}" rel="noopener">Descargar UniCali</a></div>`;
   return (
-    `<article class="section-hero"><div class="container">` +
+    `<article class="section-hero"><div class="container library">` +
     `<nav aria-label="Migas de pan">${crumbs}</nav>` +
-    `<h1>${escapeHtml(page.heading)}</h1><p>${escapeHtml(page.intro)}</p>` +
-    facts +
-    materials +
-    pager +
-    sections +
-    calculator +
-    `<p><a href="${PLAY_STORE_URL}" rel="noopener">Descarga UniCali</a> para abrir los materiales o subir los tuyos.</p>` +
+    `<p class="kicker">Biblioteca · exámenes y apuntes</p>` +
+    `<h1 class="display library__title">${escapeHtml(page.heading)}</h1><p class="page-lead">${escapeHtml(page.intro)}</p>` +
+    facts + materials + pager + sections + ctas +
+    `<p class="page-lead library__note">Los archivos se abren en la app. ¿Tienes exámenes o apuntes de tu curso? Súbelos desde UniCali.</p>` +
     `</div></article>`
   );
 }
