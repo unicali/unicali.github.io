@@ -5,6 +5,7 @@ import type { MyProfile } from '../../domain/Session';
 
 /** /perfil — perfil propio en SOLO lectura (SPEC-0008 fase 1). Editar sigue en la app. */
 export default function ProfilePage() {
+  const [avatarFailed, setAvatarFailed] = useState(false);
   const [state, setState] = useState<{ kind: 'loading' } | { kind: 'out' } | { kind: 'error' } | { kind: 'ok'; p: MyProfile }>({ kind: 'loading' });
 
   useEffect(() => {
@@ -42,8 +43,9 @@ export default function ProfilePage() {
           <>
             <section className="profile card card--glass">
               <div className="profile__head">
-                {state.p.avatarUrl ? (
-                  <img className="profile__avatar" src={state.p.avatarUrl} alt="" width={72} height={72} referrerPolicy="no-referrer" />
+                {state.p.avatarUrl && !avatarFailed ? (
+                  <img className="profile__avatar" src={state.p.avatarUrl} alt="" width={72} height={72}
+                       referrerPolicy="no-referrer" onError={() => setAvatarFailed(true)} />
                 ) : (
                   <span className="profile__avatar profile__avatar--initial" aria-hidden="true">
                     {(state.p.nickname || '·').charAt(0).toUpperCase()}
@@ -67,7 +69,7 @@ export default function ProfilePage() {
                 <button type="button" className="btn btn--ghost" onClick={leave}>Cerrar sesión</button>
               </div>
             </section>
-            <p className="account__legal">Para editar tu perfil usa la app. Pronto: tu malla y tu biblioteca, sincronizadas aquí.</p>
+            <p className="account__legal">Para cambiar tu perfil usa la app. Muy pronto verás aquí también tu malla y tu biblioteca.</p>
           </>
         )}
       </div>

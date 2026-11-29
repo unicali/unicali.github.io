@@ -21,7 +21,7 @@ const NEXT_KEY = 'unicali-auth-next';
  * Supabase Auth: sin eso, Google devolvería al usuario a la Site URL de la app.
  * /ingresar sigue accesible por URL para la prueba de extremo a extremo.
  */
-export const WEB_LOGIN_ENABLED = false;
+export const WEB_LOGIN_ENABLED = true; // probado de extremo a extremo el 2026-11-29
 
 let clientPromise: Promise<SupabaseClient> | null = null;
 
@@ -117,13 +117,23 @@ export async function loadMyProfile(): Promise<MyProfile | null> {
     nickname: String(p.nickname ?? ''),
     realName: p.real_name ?? null, // es su propio perfil: show_real_name rige lo que ven OTROS
     career: p.career ?? null,
-    avatarUrl: typeof p.avatar_url === 'string' && p.avatar_url.startsWith('https://') ? p.avatar_url : null,
+    avatarUrl: safeAvatar(p.avatar_url),
     bio: p.bio ?? null,
     verificationLevel: Number(p.verification_level ?? 0),
     isBanned: Boolean(p.is_banned),
     university: (verdict as { university?: string | null } | null)?.university ?? null,
     email: session.user.email ?? null,
   };
+}
+
+/** Fotos solo de orígenes que la CSP permite; cualquier otra cosa → inicial. */
+const AVATAR_ORIGINS = [
+  `${APP_SUPABASE_URL}/storage/v1/object/public/`,
+  'https://media.unicali.app/',
+  'https://lh3.googleusercontent.com/',
+];
+function safeAvatar(raw: unknown): string | null {
+  return typeof raw === 'string' && AVATAR_ORIGINS.some((o) => raw.startsWith(o)) ? raw : null;
 }
 
 export async function signOut(): Promise<void> {

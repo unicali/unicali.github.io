@@ -193,7 +193,7 @@ function PlanView({ v }: { v: MallaPlanView }) {
 
       <div className="malla-toolbar card card--glass">
         <div className="malla-progress">
-          <span className="kicker">Tu avance · se guarda solo en este navegador</span>
+          <span className="kicker">Tu avance · se guarda en este equipo</span>
           <div className="malla-progress__bar" role="progressbar" aria-valuemin={0} aria-valuemax={100}
                aria-valuenow={Math.round(pct)} aria-label="Créditos obligatorios aprobados">
             <span style={{ width: `${pct}%` }} />
