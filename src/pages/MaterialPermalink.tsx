@@ -7,6 +7,7 @@ import MemberMaterialActions from './library/MemberMaterialActions';
 import GuestMaterialActions from './library/GuestMaterialActions';
 import { kindGlyph, kindPath } from '../lib/icons';
 import Icon from '../ui/Icon';
+import { recordRecent } from '../data/recentlyViewed';
 
 const dim = { color: 'var(--text-dim)' };
 
@@ -45,6 +46,12 @@ export default function MaterialPermalink() {
     }
     window.location.replace(pathname);
   }, [page, gaveUp, reloadKey, pathname]);
+
+  // «Visto recientemente» (solo este equipo, ver recentlyViewed.ts).
+  useEffect(() => {
+    const m = page?.material;
+    if (m) recordRecent({ path: pathname, title: m.title, kind: m.kind ?? null, course: m.courseName });
+  }, [page, pathname]);
 
   if (!page) {
     return gaveUp ? (

@@ -40,6 +40,8 @@ export interface MaterialCard {
   hasSolutions: boolean;
   downloads: number;
   uploaderNickname: string | null;
+  /** Curso (solo en listas que mezclan cursos, como «Lo más descargado»). */
+  course?: string | null;
 }
 
 export interface LibraryPageData {
@@ -51,6 +53,10 @@ export interface LibraryPageData {
   intro: string;
   facts: Array<{ label: string; value: string }>;
   materials: MaterialCard[];
+  /** Título de la lista de materiales (por defecto «Materiales»). */
+  materialsTitle?: string;
+  /** Universidad de la página: el buscador de la biblioteca busca dentro de ella. */
+  universitySlug?: string | null;
   sections: HubSection[];
   pagination: { page: number; pages: number; prevPath: string | null; nextPath: string | null } | null;
   calculatorPath: string | null;

@@ -4,6 +4,8 @@ import { useLocation } from 'react-router-dom';
 import { readEmbeddedLibrary, type LibraryPageData } from '../lib/libraryData';
 import { areaPath, kindGlyph, kindPath, type KindGlyph } from '../lib/icons';
 import Icon from '../ui/Icon';
+import LibrarySearch from './library/LibrarySearch';
+import RecentMaterials from './library/RecentMaterials';
 
 const GLYPH_FILTERS: Array<{ id: KindGlyph; label: string }> = [
   { id: 'exam', label: 'Exámenes' },
@@ -27,6 +29,7 @@ export default function LibraryHub() {
   const { pathname, search } = useLocation();
   const [page] = useState<LibraryPageData | null>(() => readEmbeddedLibrary());
   const [only, setOnly] = useState<KindGlyph | null>(null);
+  const [searching, setSearching] = useState(false);
 
   const target = pathname + search;
   const reloadKey = `library-reload:${target}`;
@@ -95,7 +98,10 @@ export default function LibraryHub() {
         <h1 className="display library__title">{page.heading}</h1>
         <p className="page-lead">{page.intro}</p>
 
-        {page.facts.length ? (
+        {page.universitySlug ? <LibrarySearch universitySlug={page.universitySlug} onActive={setSearching} /> : null}
+        {page.kind === 'university' && !searching ? <RecentMaterials /> : null}
+
+        {page.facts.length && !searching ? (
           <ul className="facts">
             {page.facts.map((fact) => (
               <li key={fact.label}><strong>{fact.value}</strong> {fact.label.toLowerCase()}</li>
@@ -103,12 +109,12 @@ export default function LibraryHub() {
           </ul>
         ) : null}
 
-        {page.materials.length ? (() => {
+        {page.materials.length && !searching ? (() => {
           const present = GLYPH_FILTERS.filter((f) => page.materials.some((m) => kindGlyph(m.kind) === f.id));
           const shown = only ? page.materials.filter((m) => kindGlyph(m.kind) === only) : page.materials;
           return (
             <section>
-              <h2>Materiales</h2>
+              <h2>{page.materialsTitle ?? 'Materiales'}</h2>
               {present.length > 1 ? (
                 <div className="filter-chips" role="group" aria-label="Filtrar por tipo">
                   <button type="button" className={`chip chip--s${only === null ? ' chip--active' : ''}`} aria-pressed={only === null} onClick={() => setOnly(null)}>Todos</button>
@@ -126,7 +132,7 @@ export default function LibraryHub() {
                       <span className="file-row__body">
                         <a className="file-row__title" href={m.path}>{m.title}</a>
                         <span className="file-row__meta">
-                          {[m.kindLabel + (m.hasSolutions ? ' con solucionario' : ''), m.academicPeriod, m.uploaderNickname ? `por ${m.uploaderNickname}` : null]
+                          {[m.kindLabel + (m.hasSolutions ? ' con solucionario' : ''), m.course, m.academicPeriod, m.uploaderNickname ? `por ${m.uploaderNickname}` : null]
                             .filter(Boolean).join(' · ')}
                         </span>
                       </span>

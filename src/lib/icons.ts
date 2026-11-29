@@ -86,4 +86,7 @@ export const UI_PATHS = {
   comment: 'M4 5h16v11H9l-5 4z',
   mask: 'M4 7c2.5-1.5 5.2-2 8-2s5.5.5 8 2c0 6-3 10-8 12C7 17 4 13 4 7zM8.5 11h2M13.5 11h2M10 15c1.3.7 2.7.7 4 0',
   pen: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',
+  search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
+  upload: 'M12 16V4M7 9l5-5 5 5M5 20h14',
+  image: 'M4 5h16v14H4zM4 15l4-4 4 4 3-3 5 5M15 9h.01',
 } as const;

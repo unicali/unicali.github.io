@@ -16,7 +16,8 @@ import {
   termLabel,
   truncate,
 } from '../src/lib/libraryText.js';
-import { areaFor, areaPath, kindGlyph, kindPath, svgIcon } from '../src/lib/icons.js';
+import { areaFor, areaPath, kindGlyph, kindPath, svgIcon, UI_PATHS } from '../src/lib/icons.js';
+import { toLibraryHits, type LibrarySearchRow } from '../src/usecases/SearchLibrary.js';
 
 /**
  * Biblioteca pública (arquitectura de hubs tipo Studocu):
@@ -187,7 +188,7 @@ function notFound(): LibraryPageData {
   };
 }
 
-function buildUniversity(rows: IndexRow[], uni: string): LibraryPageData | null {
+function buildUniversity(rows: IndexRow[], uni: string, top: LibrarySearchRow[] = []): LibraryPageData | null {
   const programs = rows.filter((r) => r.university_slug === uni);
   if (!programs.length) return null;
   const shortName = programs[0].university_short_name;
@@ -217,7 +218,14 @@ function buildUniversity(rows: IndexRow[], uni: string): LibraryPageData | null 
       { label: 'Materiales', value: String(total) },
       { label: 'Escuelas', value: String(programs.length) },
     ],
-    materials: [],
+    // Lo más descargado de la universidad, en el HTML: un clic hasta el archivo
+    // y enlaces internos hacia las fichas que más interesan.
+    materials: toLibraryHits(top).map((h) => ({
+      path: h.path, title: h.title, kindLabel: h.kindLabel, kind: h.kind, academicPeriod: h.period,
+      hasSolutions: h.hasSolutions, downloads: h.downloads, uploaderNickname: null, course: h.course,
+    })),
+    materialsTitle: 'Lo más descargado',
+    universitySlug: uni,
     sections: [
       {
         title: 'Escuelas profesionales',
@@ -310,6 +318,7 @@ function buildProgram(rows: ProgramRow[], calculator: boolean, mallaPath: string
     pagination: null,
     calculatorPath: calculator ? `/calculadora/${program}` : null,
     mallaPath,
+    universitySlug: uni,
     playStoreUrl: PLAY_STORE_URL,
     jsonLd: {
       '@context': 'https://schema.org',
@@ -447,6 +456,7 @@ function buildCourse(
           }
         : null,
     calculatorPath: calculator ? `/calculadora/${c.program_slug}` : null,
+    universitySlug: c.university_slug,
     playStoreUrl: PLAY_STORE_URL,
     jsonLd: {
       '@context': 'https://schema.org',
@@ -514,10 +524,10 @@ function buildBody(page: LibraryPageData) {
         .join('')}</ul>`
     : '';
   const materials = page.materials.length
-    ? `<section><h2>Materiales</h2><ul class="file-list">${page.materials
+    ? `<section><h2>${escapeHtml(page.materialsTitle ?? 'Materiales')}</h2><ul class="file-list">${page.materials
         .map((m) => {
           const g = kindGlyph(m.kind);
-          const meta = [m.kindLabel + (m.hasSolutions ? ' con solucionario' : ''), m.academicPeriod, m.uploaderNickname ? `por ${m.uploaderNickname}` : null]
+          const meta = [m.kindLabel + (m.hasSolutions ? ' con solucionario' : ''), m.course, m.academicPeriod, m.uploaderNickname ? `por ${m.uploaderNickname}` : null]
             .filter(Boolean).join(' · ');
           return `<li class="file-row"><span class="file-glyph file-glyph--${g}">${svgIcon(kindPath(g))}</span>` +
             `<span class="file-row__body"><a class="file-row__title" href="${escapeHtml(m.path)}">${escapeHtml(m.title)}</a>` +
@@ -560,6 +570,11 @@ function buildBody(page: LibraryPageData) {
     `<nav aria-label="Migas de pan">${crumbs}</nav>` +
     `<p class="kicker">Biblioteca · exámenes y apuntes</p>` +
     `<h1 class="display library__title">${escapeHtml(page.heading)}</h1><p class="page-lead">${escapeHtml(page.intro)}</p>` +
+    (page.universitySlug
+      ? `<div class="library-search"><div class="search search--hero" role="search"><div class="search__field">${svgIcon(UI_PATHS.search, 18)}` +
+        `<input class="search__input" type="search" aria-label="Buscar en la biblioteca" ` +
+        `placeholder="Busca un curso, examen o tema…" disabled></div></div></div>`
+      : '') +
     facts + materials + pager + sections + ctas +
     `<p class="library__note">¿Tienes exámenes o apuntes de tu curso? Compártelos desde la app UniCali. UniCali es un proyecto independiente y no está afiliado a ninguna universidad.</p>` +
     `</div></article>`
@@ -635,8 +650,12 @@ export default async function handler(request: VercelRequest, response: VercelRe
     }
 
     if (!program) {
-      const rows = await rpc<IndexRow>(db, 'get_public_library_index', {});
-      const pageData = buildUniversity(rows, uni);
+      const [rows, top] = await Promise.all([
+        rpc<IndexRow>(db, 'get_public_library_index', {}),
+        rpc<LibrarySearchRow>(db, 'search_public_materials', { p_university_slug: uni, p_query: '', p_limit: 8 })
+          .catch(() => [] as LibrarySearchRow[]), // sin la lista, la página sigue siendo útil
+      ]);
+      const pageData = buildUniversity(rows, uni, top);
       return pageData ? send(response, pageData, 200) : send(response, notFound(), 404);
     }
 

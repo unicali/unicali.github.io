@@ -1275,3 +1275,10 @@ body::after { opacity: 0.02; }
 .post-media--n2 .post-media__item, .post-media--n3 .post-media__item, .post-media--n4 .post-media__item { aspect-ratio: 1; max-height: 300px; }
 .post-media--compact .post-media__item { max-height: 360px; }
 .post-media__gone { display: grid; place-items: center; min-height: 160px; color: #ddd; font-size: 0.85rem; }
+
+/* ── Buscador y recientes de la biblioteca ─────────────────────────────── */
+.library .search--hero { margin: 1.3rem 0 0.4rem; max-width: 40rem; }
+.library-search .search__field { gap: 0.6rem; }
+.library-search .search__field > .ico { color: var(--text-dim); margin-left: 0.2rem; }
+.recent h2, .library-search h2 { font-size: clamp(1.3rem, 2.4vw, 1.7rem); margin: 2rem 0 0.8rem; }
+.app-home .recent { margin-top: 1rem; }

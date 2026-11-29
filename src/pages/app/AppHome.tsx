@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import SearchBox from '../../ui/SearchBox';
+import RecentMaterials from '../library/RecentMaterials';
 import { hasStoredSession } from '../../data/webAuth';
 import type { MyPlanProgress } from '../../domain/Session';
 
@@ -52,7 +53,7 @@ export default function AppHome() {
         ) : !signedIn ? (
           <a className="app-home__plan card card--glass" href="/ingresar?next=/inicio">
             <span className="kicker">Tu cuenta</span>
-            <span className="app-home__plan-title">Entra con tu cuenta de la app</span>
+            <span className="app-home__plan-title">Entra o crea tu cuenta</span>
             <span className="page-lead">Verás tu malla con tus cursos aprobados, tu biblioteca y el muro completo.</span>
           </a>
         ) : null}
@@ -67,6 +68,8 @@ export default function AppHome() {
             </li>
           ))}
         </ul>
+
+        <RecentMaterials title="Seguir donde lo dejaste" limit={4} />
       </div>
     </article>
   );
