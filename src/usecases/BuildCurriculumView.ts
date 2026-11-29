@@ -1,0 +1,394 @@
+import type {
+  PublicCurriculumCourse,
+  PublicCurriculumPlan,
+  PublicCurriculumProgramRow,
+  PublicCurriculumUniversityRow,
+} from '../domain/Curriculum.js';
+import { displayCourseName, truncate } from '../lib/libraryText.js';
+
+/**
+ * Vista de /malla — lógica PURA, sin red ni DOM.
+ *
+ * La usan api/malla.ts (HTML del servidor) y MallaPage.tsx (React). Que sea la
+ * MISMA función es lo que garantiza la regla 3 de docs/seo-programatico.md: todo
+ * lo relevante para SEO existe igual en el HTML del servidor y en el árbol de
+ * React, porque `createRoot` vacía #root y Googlebot renderiza JavaScript.
+ *
+ * El resultado es serializable (viaja incrustado como JSON en la página).
+ */
+
+export const SITE_URL = 'https://www.unicali.app';
+export const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.mantra.unsap';
+
+export interface MallaCrumb { name: string; path: string }
+
+export interface MallaHead {
+  title: string;
+  description: string;
+  /** Solo `index, follow` o `noindex, follow`. Las versiones casi iguales al vigente
+   *  NO llevan noindex: llevan canonical al vigente (no mezclar señales). */
+  robots: string;
+  canonical: string;
+}
+
+export interface MallaCourseView {
+  code: string;
+  name: string;
+  credits: number | null;
+  isElective: boolean;
+  /** Códigos que este curso exige. */
+  prereqs: string[];
+  /** Códigos que este curso desbloquea (inverso de prereqs, dentro del plan). */
+  unlocks: string[];
+  requiredCreditsPrereq: number | null;
+  hours: string | null;
+  libraryPath: string | null;
+  materialCount: number;
+}
+
+export interface MallaTermView {
+  key: string;
+  label: string;
+  sublabel: string;
+  credits: number;
+  courses: MallaCourseView[];
+}
+
+export interface MallaFaq { q: string; a: string }
+
+export interface MallaPlanView {
+  kind: 'plan';
+  head: MallaHead;
+  breadcrumbs: MallaCrumb[];
+  university: { slug: string; shortName: string; name: string; passingGrade: number };
+  program: { slug: string; name: string; faculty: string | null };
+  plan: {
+    year: number;
+    isCurrent: boolean;
+    requiredCredits: number;
+    electiveCredits: number | null;
+    durationYears: number | null;
+    sourceUrl: string;
+    sourceFetchedAt: string | null;
+  };
+  stats: { courses: number; required: number; electives: number; prerequisites: number; terms: number };
+  terms: MallaTermView[];
+  versions: { year: number; isCurrent: boolean; path: string }[];
+  currentPath: string;
+  faq: MallaFaq[];
+  libraryPath: string;
+  jsonLd: unknown;
+}
+
+export interface MallaListView {
+  kind: 'index' | 'university';
+  head: MallaHead;
+  breadcrumbs: MallaCrumb[];
+  heading: string;
+  intro: string;
+  groups: { title: string; items: { path: string; label: string; meta: string }[] }[];
+  jsonLd: unknown;
+}
+
+export interface MallaNotFoundView {
+  kind: 'not_found';
+  head: MallaHead;
+  breadcrumbs: MallaCrumb[];
+}
+
+export type MallaPageData = MallaPlanView | MallaListView | MallaNotFoundView;
+
+/* ── Rutas ───────────────────────────────────────────────────────────────── */
+export const mallaPath = (uni?: string, program?: string, planYear?: number | null) =>
+  ['/malla', uni, program, planYear ? `plan-${planYear}` : null].filter(Boolean).join('/');
+
+/* ── Utilidades ──────────────────────────────────────────────────────────── */
+const ORDINAL_YEAR = ['', '1.er', '2.º', '3.er', '4.º', '5.º', '6.º', '7.º'];
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV'];
+
+const yearLabel = (y: number) => `${ORDINAL_YEAR[y] ?? `${y}.º`} año`;
+const num = (n: number | null | undefined) => (n == null ? 0 : Number(n));
+const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
+
+function breadcrumbLd(crumbs: MallaCrumb[]) {
+  return {
+    '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map((c, i) => ({
+      '@type': 'ListItem', position: i + 1, name: c.name, item: SITE_URL + c.path,
+    })),
+  };
+}
+
+function hoursLabel(c: PublicCurriculumCourse): string | null {
+  const parts = [
+    c.hours_theory ? `${fmt(num(c.hours_theory))} T` : null,
+    c.hours_practice ? `${fmt(num(c.hours_practice))} P` : null,
+    c.hours_lab ? `${fmt(num(c.hours_lab))} L` : null,
+  ].filter(Boolean);
+  return parts.length ? `${parts.join(' · ')} h` : null;
+}
+
+/* ── Malla de un plan ────────────────────────────────────────────────────── */
+export function buildPlanView(data: PublicCurriculumPlan): MallaPlanView {
+  const { university: u, program: p, plan } = data;
+  const programName = displayCourseName(p.name);
+  const uni = u.short_name;
+  const path = mallaPath(u.slug, p.slug, plan.is_current ? null : plan.year);
+  const currentPath = mallaPath(u.slug, p.slug);
+
+  // Inverso de prerrequisitos: qué abre cada curso. Es lo que más pregunta un
+  // estudiante al decidir qué no puede jalar.
+  const unlocks = new Map<string, string[]>();
+  for (const c of data.courses) {
+    for (const r of c.prereqs) unlocks.set(r, [...(unlocks.get(r) ?? []), c.code]);
+  }
+
+  // Agrupación: semestre global (año, semestre) o "anuales" del año (term 0).
+  const groups = new Map<string, MallaTermView>();
+  let semesterIndex = 0;
+  const sorted = [...data.courses].sort(
+    (a, b) => num(a.year) - num(b.year) || num(a.term) - num(b.term),
+  );
+  for (const c of sorted) {
+    const year = num(c.year);
+    const annual = c.is_annual || num(c.term) === 0;
+    const key = annual ? `y${year}-anual` : `y${year}-s${num(c.term)}`;
+    if (!groups.has(key)) {
+      if (!annual) semesterIndex += 1;
+      groups.set(key, {
+        key,
+        label: annual ? 'Asignaturas anuales' : `Semestre ${ROMAN[semesterIndex] ?? semesterIndex}`,
+        sublabel: year ? yearLabel(year) : 'Sin ubicación en el plan',
+        credits: 0,
+        courses: [],
+      });
+    }
+    const g = groups.get(key)!;
+    if (!c.is_elective) g.credits += num(c.credits);
+    g.courses.push({
+      code: c.code,
+      name: displayCourseName(c.name),
+      credits: c.credits == null ? null : Number(c.credits),
+      isElective: c.is_elective,
+      prereqs: c.prereqs ?? [],
+      unlocks: unlocks.get(c.code) ?? [],
+      requiredCreditsPrereq: c.required_credits_prereq == null ? null : Number(c.required_credits_prereq),
+      hours: hoursLabel(c),
+      libraryPath: c.material_count > 0 && c.library_slug
+        ? `/biblioteca/${u.slug}/${p.slug}/${c.library_slug}` : null,
+      materialCount: Number(c.material_count) || 0,
+    });
+  }
+  const terms = [...groups.values()];
+
+  const electives = data.courses.filter((c) => c.is_elective).length;
+  const required = data.courses.length - electives;
+  const prerequisites = data.courses.reduce((n, c) => n + (c.prereqs?.length ?? 0), 0);
+  const requiredCredits = num(plan.required_credits);
+  const years = plan.duration_years ?? Math.max(...data.courses.map((c) => num(c.year)), 0);
+  const semesters = terms.filter((t) => !t.key.endsWith('anual')).length;
+
+  // El curso que más abre: dato propio de cada malla (no plantilla vacía).
+  const keystone = [...data.courses]
+    .map((c) => ({ c, n: unlocks.get(c.code)?.length ?? 0 }))
+    .sort((a, b) => b.n - a.n)[0];
+
+  const versionLabel = plan.is_current ? `${plan.year}` : `plan ${plan.year}`;
+  const title = truncate(`Malla curricular de ${programName} ${uni} ${plan.year}`, 52) + ' | UniCali';
+  const description = truncate(
+    `Malla ${versionLabel} de ${programName} (${uni}): ${required} cursos obligatorios en ` +
+      `${years ? `${years} años` : `${semesters} semestres`}, ${fmt(requiredCredits)} créditos y ` +
+      `${prerequisites} prerrequisitos, según el plan oficial.`,
+    158,
+  );
+
+  const crumbs: MallaCrumb[] = [
+    { name: 'Inicio', path: '/' },
+    { name: 'Mallas', path: '/malla' },
+    { name: uni, path: mallaPath(u.slug) },
+    { name: programName, path: currentPath },
+    ...(plan.is_current ? [] : [{ name: `Plan ${plan.year}`, path }]),
+  ];
+
+  const faq: MallaFaq[] = [
+    {
+      q: `¿Cuántos créditos tiene ${programName} en la ${uni}?`,
+      a: `El plan ${plan.year} exige ${fmt(requiredCredits)} créditos en asignaturas obligatorias` +
+        (electives ? `, además de las electivas que elijas de una oferta de ${electives} cursos.` : '.') +
+        ' Es la cifra del recorrido real: el plan publica también toda la oferta electiva, que nadie cursa entera.',
+    },
+    {
+      q: `¿Cuánto dura ${programName} en la ${uni}?`,
+      a: years
+        ? `${years} años${semesters ? `, organizados en ${semesters} semestres` : ''}, según el plan ${plan.year}.`
+        : `${semesters} semestres según el plan ${plan.year}.`,
+    },
+  ];
+  if (keystone && keystone.n > 0) {
+    faq.push({
+      q: '¿Qué curso conviene no jalar?',
+      a: `${displayCourseName(keystone.c.name)} es requisito directo de ${keystone.n} ` +
+        `${keystone.n === 1 ? 'curso' : 'cursos'}: jalarlo retrasa más asignaturas que cualquier otro del plan.`,
+    });
+  }
+  faq.push({
+    q: `¿Con qué nota se aprueba en la ${uni}?`,
+    a: `Con ${fmt(num(u.passing_grade))} sobre ${fmt(num(u.grading_max))}.`,
+  });
+
+  const canonical = SITE_URL + (plan.indexable ? path : currentPath);
+
+  return {
+    kind: 'plan',
+    head: { title, description, robots: 'index, follow', canonical },
+    breadcrumbs: crumbs,
+    university: { slug: u.slug, shortName: uni, name: u.name, passingGrade: num(u.passing_grade) },
+    program: { slug: p.slug, name: programName, faculty: p.faculty ? displayCourseName(p.faculty) : null },
+    plan: {
+      year: plan.year,
+      isCurrent: plan.is_current,
+      requiredCredits,
+      electiveCredits: plan.elective_credits == null ? null : Number(plan.elective_credits),
+      durationYears: plan.duration_years,
+      sourceUrl: plan.source_url,
+      sourceFetchedAt: plan.source_fetched_at,
+    },
+    stats: { courses: data.courses.length, required, electives, prerequisites, terms: semesters },
+    terms,
+    versions: data.versions.map((v) => ({
+      year: v.year, isCurrent: v.is_current, path: mallaPath(u.slug, p.slug, v.is_current ? null : v.year),
+    })),
+    currentPath,
+    faq,
+    libraryPath: `/biblioteca/${u.slug}/${p.slug}`,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'EducationalOccupationalProgram',
+          name: programName,
+          url: canonical,
+          inLanguage: 'es-PE',
+          educationalProgramMode: 'onsite',
+          numberOfCredits: requiredCredits,
+          ...(years ? { timeToComplete: `P${years}Y` } : {}),
+          provider: { '@type': 'CollegeOrUniversity', name: u.name, alternateName: uni },
+          hasCourse: data.courses
+            .filter((c) => !c.is_elective)
+            .map((c) => ({
+              '@type': 'Course',
+              name: displayCourseName(c.name),
+              courseCode: c.code,
+              ...(c.credits != null ? { numberOfCredits: Number(c.credits) } : {}),
+              provider: { '@type': 'CollegeOrUniversity', name: u.name },
+            })),
+        },
+        breadcrumbLd(crumbs),
+      ],
+    },
+  };
+}
+
+/* ── Universidad: carreras por facultad ──────────────────────────────────── */
+export function buildUniversityView(rows: PublicCurriculumProgramRow[]): MallaListView | null {
+  if (!rows.length) return null;
+  const { university_slug: slug, university_short_name: uni, university_name: name } = rows[0];
+  const path = mallaPath(slug);
+  const byFaculty = new Map<string, PublicCurriculumProgramRow[]>();
+  for (const r of rows) {
+    const f = r.faculty_name ? displayCourseName(r.faculty_name) : 'Otras carreras';
+    byFaculty.set(f, [...(byFaculty.get(f) ?? []), r]);
+  }
+  const crumbs: MallaCrumb[] = [
+    { name: 'Inicio', path: '/' }, { name: 'Mallas', path: '/malla' }, { name: uni, path },
+  ];
+  return {
+    kind: 'university',
+    head: {
+      title: `Mallas curriculares de la ${uni} por carrera | UniCali`,
+      description: truncate(
+        `Mallas curriculares oficiales de ${rows.length} carreras de la ${name}: cursos por semestre, ` +
+          'créditos y prerrequisitos de cada plan de estudios.',
+        158,
+      ),
+      robots: 'index, follow',
+      canonical: SITE_URL + path,
+    },
+    breadcrumbs: crumbs,
+    heading: `Mallas curriculares de la ${uni}`,
+    intro: `${rows.length} carreras de la ${name}, con sus cursos por semestre, créditos y prerrequisitos tomados del plan de estudios oficial.`,
+    groups: [...byFaculty.entries()].map(([title, items]) => ({
+      title,
+      items: items.map((r) => ({
+        path: mallaPath(slug, r.program_slug),
+        label: displayCourseName(r.program_name),
+        meta: `Plan ${r.plan_year} · ${fmt(num(r.required_credits))} créditos · ${r.course_count} cursos`,
+      })),
+    })),
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        { '@type': 'CollectionPage', name: `Mallas curriculares de la ${uni}`, url: SITE_URL + path, inLanguage: 'es-PE',
+          about: { '@type': 'CollegeOrUniversity', name } },
+        breadcrumbLd(crumbs),
+      ],
+    },
+  };
+}
+
+/* ── Índice: universidades ───────────────────────────────────────────────── */
+export function buildIndexView(rows: PublicCurriculumUniversityRow[]): MallaListView {
+  const crumbs: MallaCrumb[] = [{ name: 'Inicio', path: '/' }, { name: 'Mallas', path: '/malla' }];
+  return {
+    kind: 'index',
+    head: {
+      title: 'Mallas curriculares de universidades del Perú | UniCali',
+      description: 'Mallas curriculares oficiales por universidad y carrera: cursos por semestre, créditos y prerrequisitos de cada plan de estudios.',
+      robots: 'index, follow',
+      canonical: `${SITE_URL}/malla`,
+    },
+    breadcrumbs: crumbs,
+    heading: 'Mallas curriculares',
+    intro: 'Elige tu universidad y encuentra la malla de tu carrera, con los prerrequisitos de cada curso.',
+    groups: [{
+      title: 'Universidades',
+      items: rows.map((r) => ({
+        path: mallaPath(r.university_slug),
+        label: r.university_name,
+        meta: `${r.university_short_name} · ${r.program_count} carreras`,
+      })),
+    }],
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        { '@type': 'CollectionPage', name: 'Mallas curriculares', url: `${SITE_URL}/malla`, inLanguage: 'es-PE' },
+        breadcrumbLd(crumbs),
+      ],
+    },
+  };
+}
+
+export function buildNotFoundView(): MallaNotFoundView {
+  return {
+    kind: 'not_found',
+    head: {
+      title: 'Malla no encontrada | UniCali',
+      description: 'Esta malla curricular no existe o todavía no está publicada.',
+      robots: 'noindex, follow',
+      canonical: `${SITE_URL}/malla`,
+    },
+    breadcrumbs: [{ name: 'Inicio', path: '/' }, { name: 'Mallas', path: '/malla' }],
+  };
+}
+
+/** Lee la vista que incrustó api/malla.ts. */
+export function readEmbeddedMalla(): MallaPageData | null {
+  if (typeof document === 'undefined') return null;
+  const el = document.getElementById('__MALLA_DATA__');
+  if (!el?.textContent) return null;
+  try {
+    return JSON.parse(el.textContent) as MallaPageData;
+  } catch {
+    return null;
+  }
+}

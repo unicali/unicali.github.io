@@ -1,0 +1,252 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Helmet } from 'react-helmet-async';
+import { useServerRendered } from '../../lib/useServerRendered';
+import {
+  PLAY_STORE_URL,
+  readEmbeddedMalla,
+  type MallaCourseView,
+  type MallaListView,
+  type MallaPageData,
+  type MallaPlanView,
+} from '../../usecases/BuildCurriculumView';
+
+/**
+ * /malla/* — pinta la vista que construyó api/malla.ts (no consulta nada).
+ * El marcado sigue al HTML del servidor clase por clase: lo que Google indexa
+ * es lo mismo con o sin JavaScript. Los enlaces entre niveles son <a> porque
+ * cada nivel lo renderiza la función.
+ */
+export default function MallaPage() {
+  const { data, gaveUp } = useServerRendered<MallaPageData>(readEmbeddedMalla);
+
+  if (!data) {
+    return gaveUp ? (
+      <article className="section-hero malla">
+        <Helmet><meta name="robots" content="noindex, follow" /></Helmet>
+        <div className="container">
+          <h1 className="display malla__title">No pudimos cargar la malla</h1>
+          <p className="malla__lead">Inténtalo de nuevo en unos minutos.</p>
+        </div>
+      </article>
+    ) : null;
+  }
+
+  return (
+    <article className="section-hero malla">
+      <Helmet>
+        <title>{data.head.title}</title>
+        <meta name="description" content={data.head.description} />
+        <meta name="robots" content={data.head.robots} />
+        {data.kind !== 'not_found' && <link rel="canonical" href={data.head.canonical} />}
+        {data.kind !== 'not_found' && (
+          <script type="application/ld+json">{JSON.stringify(data.jsonLd)}</script>
+        )}
+      </Helmet>
+      <div className="container">
+        <nav className="crumbs" aria-label="Migas de pan">
+          {data.breadcrumbs.map((c, i) => (
+            <span key={c.path + i}>
+              {i > 0 && <span aria-hidden="true">/</span>}
+              {i === data.breadcrumbs.length - 1
+                ? <span aria-current="page">{c.name}</span>
+                : <a href={c.path}>{c.name}</a>}
+            </span>
+          ))}
+        </nav>
+        {data.kind === 'plan' && <PlanView v={data} />}
+        {(data.kind === 'index' || data.kind === 'university') && <ListView v={data} />}
+        {data.kind === 'not_found' && (
+          <>
+            <h1 className="display malla__title">Esta malla no está publicada</h1>
+            <p className="malla__lead"><a href="/malla">Ver todas las mallas</a></p>
+          </>
+        )}
+      </div>
+    </article>
+  );
+}
+
+function ListView({ v }: { v: MallaListView }) {
+  return (
+    <>
+      <p className="kicker">Mallas curriculares</p>
+      <h1 className="display malla__title">{v.heading}</h1>
+      <p className="malla__lead">{v.intro}</p>
+      {v.groups.map((g) => (
+        <section className="malla-list" key={g.title}>
+          <h2>{g.title}</h2>
+          <ul>
+            {g.items.map((i) => (
+              <li key={i.path}>
+                <a className="malla-list__item minimal-card" href={i.path}>
+                  <span className="malla-list__label">{i.label}</span>
+                  <span className="kicker">{i.meta}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </>
+  );
+}
+
+/** Progreso local: sin cuenta y sin PII. Clave por plan (los códigos solo
+ *  significan algo dentro de un plan). */
+function useApproved(key: string) {
+  const [approved, setApproved] = useState<Set<string>>(() => {
+    try {
+      const raw = localStorage.getItem(key);
+      const arr: unknown = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(arr) ? arr.filter((x): x is string => typeof x === 'string').slice(0, 500) : []);
+    } catch {
+      return new Set();
+    }
+  });
+  useEffect(() => {
+    try { localStorage.setItem(key, JSON.stringify([...approved])); } catch { /* sin storage: solo sesión */ }
+  }, [key, approved]);
+  const toggle = (code: string) => setApproved((prev) => {
+    const next = new Set(prev);
+    if (next.has(code)) next.delete(code); else next.add(code);
+    return next;
+  });
+  return { approved, toggle, clear: () => setApproved(new Set()) };
+}
+
+function PlanView({ v }: { v: MallaPlanView }) {
+  const [focus, setFocus] = useState<string | null>(null);
+  const [showElectives, setShowElectives] = useState(true);
+  const { approved, toggle, clear } = useApproved(`malla:${v.university.slug}/${v.program.slug}/${v.plan.year}`);
+
+  const byCode = useMemo(() => {
+    const m = new Map<string, MallaCourseView>();
+    for (const t of v.terms) for (const c of t.courses) m.set(c.code, c);
+    return m;
+  }, [v.terms]);
+
+  const focused = focus ? byCode.get(focus) : undefined;
+  const reqSet = new Set(focused?.prereqs ?? []);
+  const unlockSet = new Set(focused?.unlocks ?? []);
+
+  const approvedCredits = [...approved].reduce((n, code) => {
+    const c = byCode.get(code);
+    return n + (c && !c.isElective ? c.credits ?? 0 : 0);
+  }, 0);
+  const pct = v.plan.requiredCredits ? Math.min(100, (approvedCredits / v.plan.requiredCredits) * 100) : 0;
+
+  const stateOf = (c: MallaCourseView) => {
+    if (approved.has(c.code)) return 'approved';
+    if (c.prereqs.length && c.prereqs.every((r) => approved.has(r))) return 'available';
+    if (!c.prereqs.length) return 'available';
+    return 'locked';
+  };
+
+  return (
+    <>
+      <p className="kicker">
+        {v.university.shortName}{v.program.faculty ? ` · ${v.program.faculty}` : ''} · Plan {v.plan.year}{v.plan.isCurrent ? ' vigente' : ''}
+      </p>
+      <h1 className="display malla__title">Malla curricular de {v.program.name}</h1>
+      <p className="malla__lead">
+        Cursos por semestre, créditos y prerrequisitos del plan de estudios {v.plan.year} de {v.program.name} en la {v.university.name}.
+      </p>
+
+      {v.versions.length > 1 && (
+        <nav className="malla-versions" aria-label="Versiones del plan">
+          <span className="kicker">Planes</span>
+          {v.versions.map((x) => (
+            <a key={x.year} href={x.path} className={`chip chip--s${x.year === v.plan.year ? ' chip--active' : ''}`}>
+              {x.year}{x.isCurrent ? ' · vigente' : ''}
+            </a>
+          ))}
+        </nav>
+      )}
+
+      <dl className="malla-stats">
+        {[
+          [v.plan.requiredCredits, 'créditos obligatorios'],
+          [v.stats.required, 'cursos obligatorios'],
+          [v.stats.electives, 'electivas ofertadas'],
+          [v.stats.prerequisites, 'prerrequisitos'],
+        ].map(([n, l]) => (
+          <div className="malla-stat" key={l}><dt>{l}</dt><dd className="display">{n}</dd></div>
+        ))}
+      </dl>
+
+      <div className="malla-toolbar card card--glass">
+        <div className="malla-progress">
+          <span className="kicker">Tu avance · se guarda solo en este navegador</span>
+          <div className="malla-progress__bar" role="progressbar" aria-valuemin={0} aria-valuemax={100}
+               aria-valuenow={Math.round(pct)} aria-label="Créditos obligatorios aprobados">
+            <span style={{ width: `${pct}%` }} />
+          </div>
+          <span className="mono malla-progress__num">{approvedCredits} / {v.plan.requiredCredits} cr.</span>
+        </div>
+        <div className="malla-toolbar__actions">
+          <button type="button" className="chip chip--s" aria-pressed={showElectives}
+                  onClick={() => setShowElectives((s) => !s)}>Electivas</button>
+          {approved.size > 0 && <button type="button" className="chip chip--s" onClick={clear}>Reiniciar</button>}
+        </div>
+      </div>
+      <p className="malla-hint">Toca un curso para ver qué necesita y qué desbloquea. Marca ✓ los que ya aprobaste.</p>
+
+      <div className={`malla-grid${focus ? ' malla-grid--focus' : ''}`}>
+        {v.terms.map((t) => (
+          <section className="malla-term" key={t.key} aria-labelledby={`t-${t.key}`}>
+            <header className="malla-term__head">
+              <h2 id={`t-${t.key}`}>{t.label}</h2>
+              <p className="kicker">{t.sublabel} · {t.credits} cr.</p>
+            </header>
+            <ul className="malla-term__list">
+              {t.courses.filter((c) => showElectives || !c.isElective).map((c) => {
+                const rel = focus === c.code ? 'self' : reqSet.has(c.code) ? 'req' : unlockSet.has(c.code) ? 'unlock' : '';
+                return (
+                  <li key={c.code} data-code={c.code} data-rel={rel || undefined} data-state={stateOf(c)}
+                      className={`malla-course${c.isElective ? ' malla-course--elective' : ''}`}
+                      tabIndex={0}
+                      onMouseEnter={() => setFocus(c.code)} onMouseLeave={() => setFocus(null)}
+                      onFocus={() => setFocus(c.code)} onBlur={() => setFocus(null)}>
+                    <span className="malla-course__code mono">{c.code}</span>
+                    <button type="button" className="malla-course__check" aria-pressed={approved.has(c.code)}
+                            aria-label={`${approved.has(c.code) ? 'Desmarcar' : 'Marcar'} ${c.name} como aprobado`}
+                            onClick={() => toggle(c.code)}>✓</button>
+                    <h3 className="malla-course__name">{c.name}</h3>
+                    <p className="malla-course__meta">
+                      {c.credits != null ? `${c.credits} créditos` : ''}{c.isElective ? ' · electiva' : ''}{c.hours ? ` · ${c.hours}` : ''}
+                    </p>
+                    {c.prereqs.length > 0 && (
+                      <p className="malla-course__req">
+                        Requiere: {c.prereqs.map((r, i) => (
+                          <span key={r}>{i > 0 && ', '}<span className="mono">{r}</span></span>
+                        ))}
+                      </p>
+                    )}
+                    {c.requiredCreditsPrereq ? <p className="malla-course__req">Requiere {c.requiredCreditsPrereq} créditos aprobados</p> : null}
+                    {c.libraryPath && <a className="malla-course__lib" href={c.libraryPath}>{c.materialCount} materiales</a>}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+      </div>
+
+      <section className="malla-faq">
+        <h2>Preguntas frecuentes</h2>
+        {v.faq.map((f) => (
+          <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>
+        ))}
+      </section>
+
+      <p className="malla-source">
+        Fuente: <a href={v.plan.sourceUrl} rel="nofollow noopener">plan de estudios oficial</a>.{' '}
+        UniCali es un proyecto independiente, sin afiliación con la {v.university.shortName}.
+      </p>
+      <p>
+        <a href={v.libraryPath}>Exámenes y apuntes de {v.program.name}</a> ·{' '}
+        <a href={PLAY_STORE_URL} rel="noopener">Lleva tu avance en la app UniCali</a>
+      </p>
+    </>
+  );
+}
