@@ -27,6 +27,7 @@ const WallPost = React.lazy(() => import('./pages/WallPost'));
 const WallHub = React.lazy(() => import('./pages/WallHub'));
 
 import BlurBackdrop from './ui/BlurBackdrop';
+import SearchPalette from './ui/SearchPalette';
 
 const App: React.FC = () => {
   const { pathname } = useLocation();
@@ -111,6 +112,7 @@ const App: React.FC = () => {
             UniCali
           </Link>
           <div className="nav-links-group" style={{ display: 'flex', gap: '3rem', alignItems: 'center' }}>
+            <SearchPalette />
             <a href="/malla" className="nav-link">Mallas</a>
             <a href="/#features" className="nav-link">Funciones</a>
             <Link to="/descargar" className="nav-link" style={{ color: 'var(--primary)', fontWeight: 600 }}>Instalar</Link>

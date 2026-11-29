@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import SearchBox from '../../ui/SearchBox';
 import { Helmet } from 'react-helmet-async';
 import { useServerRendered } from '../../lib/useServerRendered';
 import {
@@ -75,6 +76,7 @@ function ListView({ v }: { v: MallaListView }) {
       </p>
       <h1 className="display malla__title">{v.heading}</h1>
       <p className="malla__lead">{v.intro}</p>
+      <SearchBox variant="hero" />
       {v.groups.map((g) => (
         <section className="malla-list" key={g.title}>
           <h2>{g.title}</h2>
@@ -120,6 +122,16 @@ function useApproved(key: string) {
 
 function PlanView({ v }: { v: MallaPlanView }) {
   const [focus, setFocus] = useState<string | null>(null);
+  const [target] = useState<string | null>(() => {
+    try { return new URLSearchParams(window.location.search).get('curso'); } catch { return null; }
+  });
+  useEffect(() => {
+    if (!target) return;
+    const el = document.querySelector<HTMLElement>(`.malla-course[data-code="${CSS.escape(target)}"]`);
+    if (!el) return;
+    el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' });
+    el.focus({ preventScroll: true });
+  }, [target]);
   const [showElectives, setShowElectives] = useState(true);
   const { approved, toggle, clear } = useApproved(`malla:${v.university.slug}/${v.program.slug}/${v.plan.year}`);
 
@@ -208,6 +220,7 @@ function PlanView({ v }: { v: MallaPlanView }) {
                 const rel = focus === c.code ? 'self' : reqSet.has(c.code) ? 'req' : unlockSet.has(c.code) ? 'unlock' : '';
                 return (
                   <li key={c.code} data-code={c.code} data-rel={rel || undefined} data-state={stateOf(c)}
+                      data-target={target === c.code ? 'true' : undefined}
                       className={`malla-course${c.isElective ? ' malla-course--elective' : ''}`}
                       tabIndex={0}
                       onMouseEnter={() => setFocus(c.code)} onMouseLeave={() => setFocus(null)}

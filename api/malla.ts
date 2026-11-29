@@ -106,6 +106,10 @@ function listBody(v: MallaListView) {
     crumbsHtml(v) +
     `<p class="kicker kicker--logo">${v.logo ? `<img class="uni-logo uni-logo--m" src="${e(v.logo)}" alt="" width="40" height="40">` : ''}Mallas curriculares</p>` +
     `<h1 class="display malla__title">${e(v.heading)}</h1><p class="malla__lead">${e(v.intro)}</p>` +
+    // Misma caja que SearchBox (inerte hasta que monta React): sin salto de diseño.
+    `<div class="search search--hero" role="search"><div class="search__field">` +
+    `<input class="search__input" type="search" aria-label="Buscar universidad, carrera o curso" ` +
+    `placeholder="Busca tu carrera o un curso: «sistemas», «cálculo 2», «UCSM»…" disabled></div></div>` +
     v.groups.map((g) => (
       `<section class="malla-list"><h2>${e(g.title)}</h2><ul>${g.items
         .map((i) => `<li><a class="malla-list__item minimal-card${i.logo ? ' malla-list__item--logo' : ''}" href="${e(i.path)}">` +
