@@ -24,8 +24,9 @@ servidor y es indexable. El avance de la malla se guarda en `localStorage`.
 
 ## Capa 3 — Escritura
 **Hecho (2026-11-29):** registro desde la web (CAMBIO-0067), publicar, comentar y borrar lo propio en el
-muro (CAMBIO-0068); la cuenta se pide al interactuar. **Pendiente:** fotos y menciones en publicaciones,
-subir materiales y reseñas.
+muro (CAMBIO-0068) con fotos y videos; buscar en la biblioteca (CAMBIO-0069), lo más descargado, visto
+recientemente y subir materiales (`/subir`); la cuenta se pide al interactuar. **Pendiente:** menciones,
+recortar/convertir videos en el navegador (hoy solo MP4 H.264 ≤ 720p ≤ 30 s) y reseñas.
 
 Publicar en el muro, subir materiales y reseñas. Cada una reutiliza las RPCs de la app (un solo escritor;
 ver INV-33 como patrón) y sus topes, moderación y telemetría. La web no duplica reglas de negocio.
