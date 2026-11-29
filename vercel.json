@@ -22,15 +22,15 @@
   "rewrites": [
     {
       "source": "/auth/callback",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/perfil",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/ingresar",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/p/:pid",
@@ -110,7 +110,7 @@
     },
     {
       "source": "/dev",
-      "destination": "/index.html"
+      "destination": "/"
     }
   ],
   "headers": [
