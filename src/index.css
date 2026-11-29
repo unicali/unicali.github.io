@@ -1002,3 +1002,9 @@ nav[aria-label="Migas de pan"] a:hover { color: var(--primary); }
 
 .malla-course__grade { color: var(--primary); font-weight: 600; }
 .malla-course__check:disabled { cursor: default; }
+
+/* ── Acciones de miembro en la ficha de material ─────────────────────── */
+.member-actions { margin-top: 2rem; padding: 1.1rem 1.2rem; border-radius: var(--radius-l); display: grid; gap: 0.6rem; max-width: 36rem; }
+.member-actions__row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.member-actions__note { font-size: 0.88rem; color: var(--text-dim); }
+.member-actions .btn:disabled { opacity: 0.55; cursor: not-allowed; }

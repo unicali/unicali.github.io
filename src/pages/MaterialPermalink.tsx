@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useLocation } from 'react-router-dom';
 import { readEmbeddedMaterial, type MaterialPageData } from '../lib/materialData';
+import { hasStoredSession } from '../data/webAuth';
+import MemberMaterialActions from './library/MemberMaterialActions';
 
 const dim = { color: 'var(--text-dim)' };
 
@@ -56,6 +58,18 @@ export default function MaterialPermalink() {
   }
 
   const { head, material } = page;
+  // El id público sale de la URL (/d/<id>/<slug>): la ficha nunca expone el uuid.
+  const publicId = /^\/d\/([A-Za-z0-9]{8,16})(?:\/|$)/.exec(pathname)?.[1] ?? null;
+  const appButtons = (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '2rem' }}>
+      <a className="btn-minimal" href={page.openInAppUrl ?? page.playStoreUrl}>
+        Abrir en UniCali
+      </a>
+      <a className="btn-minimal" href={page.playStoreUrl} rel="noopener">
+        Descargar la app
+      </a>
+    </div>
+  );
 
   return (
     <article className="section-hero">
@@ -123,17 +137,19 @@ export default function MaterialPermalink() {
               <dd>{material.downloads}</dd>
             </dl>
 
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '2rem' }}>
-              <a className="btn-minimal" href={page.openInAppUrl ?? page.playStoreUrl}>
-                Abrir en UniCali
-              </a>
-              <a className="btn-minimal" href={page.playStoreUrl} rel="noopener">
-                Descargar la app
-              </a>
-            </div>
-            <p style={{ ...dim, marginTop: '1rem', fontSize: '0.9rem' }}>
-              El archivo se abre dentro de la app, en la Biblioteca de UniCali.
-            </p>
+            {/* Con cuenta: guardar y descargar aquí (SPEC-0008 fase 3). Sin cuenta: lo de siempre. */}
+            {publicId && hasStoredSession() ? (
+              <MemberMaterialActions publicId={publicId} title={material.title} fallback={appButtons} />
+            ) : (
+              <>
+                {appButtons}
+                <p style={{ ...dim, marginTop: '1rem', fontSize: '0.9rem' }}>
+                  El archivo se abre en la app.{' '}
+                  {publicId ? <a href={`/ingresar?next=${encodeURIComponent(pathname)}`}>Entra con tu cuenta</a> : null}
+                  {publicId ? ' para descargarlo también aquí.' : null}
+                </p>
+              </>
+            )}
             {page.related?.length ? (
               <section style={{ marginTop: '2.5rem' }}>
                 <h2 style={{ fontSize: '1.2rem' }}>Más materiales de {material.courseName}</h2>
