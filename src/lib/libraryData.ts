@@ -44,6 +44,8 @@ export interface LibraryPageData {
   sections: HubSection[];
   pagination: { page: number; pages: number; prevPath: string | null; nextPath: string | null } | null;
   calculatorPath: string | null;
+  /** Malla pública de la escuela (/malla/<uni>/<programa>), si está publicada. */
+  mallaPath?: string | null;
   playStoreUrl: string;
   jsonLd: object | null;
 }

@@ -159,6 +159,11 @@ export default function LibraryHub() {
         ))}
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '2.5rem' }}>
+          {page.mallaPath ? (
+            <a className="btn-minimal" href={page.mallaPath}>
+              Malla curricular de esta escuela
+            </a>
+          ) : null}
           {page.calculatorPath ? (
             <a className="btn-minimal" href={page.calculatorPath}>
               Calculadora de notas de esta escuela

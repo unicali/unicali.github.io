@@ -122,6 +122,18 @@ async function rpc<T>(db: SupabaseClient, fn: string, args: Record<string, unkno
   return (data as T[] | null) ?? [];
 }
 
+/** ¿La escuela tiene malla publicada? Enlazar a un 404 resta; por eso se pregunta
+ *  a la base en vez de suponerlo. El enlace es un extra: si falla, no se pinta. */
+async function mallaPathFor(db: SupabaseClient, uni: string, program: string): Promise<string | null> {
+  try {
+    const { data, error } = await db.rpc('get_public_curriculum_university', { p_university_slug: uni });
+    if (error || !Array.isArray(data)) return null;
+    return data.some((r: { program_slug: string }) => r.program_slug === program) ? `/malla/${uni}/${program}` : null;
+  } catch {
+    return null;
+  }
+}
+
 async function hasCalculator(programSlug: string): Promise<boolean> {
   if (!WEB_SUPABASE_URL || !WEB_SUPABASE_KEY) return false;
   try {
@@ -234,7 +246,7 @@ function buildUniversity(rows: IndexRow[], uni: string): LibraryPageData | null 
   };
 }
 
-function buildProgram(rows: ProgramRow[], calculator: boolean): LibraryPageData {
+function buildProgram(rows: ProgramRow[], calculator: boolean, mallaPath: string | null = null): LibraryPageData {
   const first = rows[0];
   const { university_slug: uni, university_short_name: shortName, program_slug: program, program_name: name } = first;
   const path = `/biblioteca/${uni}/${program}`;
@@ -292,6 +304,7 @@ function buildProgram(rows: ProgramRow[], calculator: boolean): LibraryPageData 
     sections,
     pagination: null,
     calculatorPath: calculator ? `/calculadora/${program}` : null,
+    mallaPath,
     playStoreUrl: PLAY_STORE_URL,
     jsonLd: {
       '@context': 'https://schema.org',
@@ -518,9 +531,12 @@ function buildBody(page: LibraryPageData) {
       (page.pagination.nextPath ? ` <a href="${escapeHtml(page.pagination.nextPath)}">Siguiente</a>` : '') +
       `</nav>`
     : '';
-  const calculator = page.calculatorPath
-    ? `<p><a href="${escapeHtml(page.calculatorPath)}">Calculadora de notas de esta escuela</a></p>`
+  const malla = page.mallaPath
+    ? `<p><a href="${escapeHtml(page.mallaPath)}">Malla curricular de esta escuela</a></p>`
     : '';
+  const calculator = (page.calculatorPath
+    ? `<p><a href="${escapeHtml(page.calculatorPath)}">Calculadora de notas de esta escuela</a></p>`
+    : '') + malla;
   return (
     `<article class="section-hero"><div class="container">` +
     `<nav aria-label="Migas de pan">${crumbs}</nav>` +
@@ -610,12 +626,13 @@ export default async function handler(request: VercelRequest, response: VercelRe
     }
 
     if (!course) {
-      const [rows, calculator] = await Promise.all([
+      const [rows, calculator, malla] = await Promise.all([
         rpc<ProgramRow>(db, 'get_public_library_program', { p_university_slug: uni, p_program_slug: program }),
         hasCalculator(program),
+        mallaPathFor(db, uni, program),
       ]);
       if (!rows.length) return send(response, notFound(), 404);
-      return send(response, buildProgram(rows, calculator), 200);
+      return send(response, buildProgram(rows, calculator, malla), 200);
     }
 
     // /…/[nombre-del-curso]-[código]: el código decide, el nombre es decorativo.
