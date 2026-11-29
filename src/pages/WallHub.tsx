@@ -2,6 +2,8 @@ import { Helmet } from 'react-helmet-async';
 import { readEmbeddedWallHub } from '../lib/wallData';
 import { useServerRendered } from '../lib/useServerRendered';
 import { excerpt, formatDateEs } from '../lib/wallView';
+import { hasStoredSession } from '../data/webAuth';
+import MemberTimeline from './wall/MemberTimeline';
 
 const dim = { color: 'var(--text-dim)' };
 
@@ -28,6 +30,39 @@ export default function WallHub() {
       </article>
     ) : null;
   }
+
+  const publicTimeline = (
+    page.posts.length ? (
+            <ul className="timeline">
+              {page.posts.map((p) => (
+                <li key={p.path}>
+                  <a className="tweet" href={p.path}>
+                    <span className="tweet__avatar" aria-hidden="true">{initial(p.authorName)}</span>
+                    <span className="tweet__body">
+                      <span className="tweet__head">
+                        <span className="tweet__author">{p.authorName}{p.verified ? ' ✓' : ''}</span>
+                        <span className="tweet__dot" aria-hidden="true">·</span>
+                        <time className="tweet__date" dateTime={p.publishedAt}>{formatDateEs(p.publishedAt)}</time>
+                      </span>
+                      <span className="tweet__text">{excerpt(p.text, 280)}</span>
+                      {p.media[0] ? (
+                        <img className="tweet__media" src={p.media[0].thumb} alt={p.media[0].alt ?? ''} loading="lazy" />
+                      ) : null}
+                      <span className="tweet__meta">
+                        <span>♡ {p.likes}</span>
+                        <span>💬 {p.comments}</span>
+                      </span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : null
+  );
+  // Solo en la página de una universidad (/muro/<uni>) y con cuenta en este equipo.
+  const memberUni = page.kind === 'university' && hasStoredSession()
+    ? (/^\/muro\/([a-z0-9-]{2,40})\/?$/.exec(window.location.pathname)?.[1] ?? null)
+    : null;
 
   return (
     <article className="wall-page">
@@ -60,32 +95,9 @@ export default function WallHub() {
           ) : null}
         </header>
 
-        {page.posts.length ? (
-          <ul className="timeline">
-            {page.posts.map((p) => (
-              <li key={p.path}>
-                <a className="tweet" href={p.path}>
-                  <span className="tweet__avatar" aria-hidden="true">{initial(p.authorName)}</span>
-                  <span className="tweet__body">
-                    <span className="tweet__head">
-                      <span className="tweet__author">{p.authorName}{p.verified ? ' ✓' : ''}</span>
-                      <span className="tweet__dot" aria-hidden="true">·</span>
-                      <time className="tweet__date" dateTime={p.publishedAt}>{formatDateEs(p.publishedAt)}</time>
-                    </span>
-                    <span className="tweet__text">{excerpt(p.text, 280)}</span>
-                    {p.media[0] ? (
-                      <img className="tweet__media" src={p.media[0].thumb} alt={p.media[0].alt ?? ''} loading="lazy" />
-                    ) : null}
-                    <span className="tweet__meta">
-                      <span>♡ {p.likes}</span>
-                      <span>💬 {p.comments}</span>
-                    </span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        ) : null}
+        {/* Con cuenta en /muro/<uni>: el muro completo de miembros (SPEC-0008 fase 4a).
+            Google y los visitantes ven el muro público que pintó el servidor. */}
+        {memberUni ? <MemberTimeline universitySlug={memberUni} fallback={publicTimeline} /> : publicTimeline}
 
         <footer className="wall-x__foot">
           {page.nextPath ? (

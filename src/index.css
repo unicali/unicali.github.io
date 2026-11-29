@@ -1008,3 +1008,13 @@ nav[aria-label="Migas de pan"] a:hover { color: var(--primary); }
 .member-actions__row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 .member-actions__note { font-size: 0.88rem; color: var(--text-dim); }
 .member-actions .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* Muro de miembro */
+.wall-x__member { padding: 0.7rem 1.1rem; border-bottom: 1px solid var(--border); color: var(--primary); }
+.tweet--member { cursor: default; }
+.tweet--member:hover { background: transparent; }
+.tweet__text--full { white-space: pre-wrap; }
+.tweet__like { background: none; border: 0; padding: 0.2rem 0.4rem; margin-left: -0.4rem; border-radius: var(--radius-pill);
+  color: var(--text-dim); font: inherit; cursor: pointer; }
+.tweet__like:hover { background: var(--primary-soft); color: var(--primary); }
+.tweet__like.is-on { color: var(--primary); }
