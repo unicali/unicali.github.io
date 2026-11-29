@@ -4,6 +4,7 @@ import Icon from '../../ui/Icon';
 import { areaPath } from '../../lib/icons';
 import { hasStoredSession } from '../../data/webAuth';
 import { Helmet } from 'react-helmet-async';
+import { renderDocumentalPlan } from '../../lib/documentalCurriculum';
 import { useServerRendered } from '../../lib/useServerRendered';
 import {
   PLAY_STORE_URL,
@@ -35,6 +36,16 @@ export default function MallaPage() {
     ) : null;
   }
 
+  if (data.kind === 'document') {
+    return <>
+      <Helmet>
+        <title>{data.head.title}</title><meta name="description" content={data.head.description} />
+        <meta name="robots" content={data.head.robots} /><link rel="canonical" href={data.head.canonical} />
+        <script type="application/ld+json">{JSON.stringify(data.jsonLd)}</script>
+      </Helmet>
+      <div dangerouslySetInnerHTML={{__html:renderDocumentalPlan(data.university,data.plan)}} />
+    </>;
+  }
   return (
     <article className="section-hero malla">
       <Helmet>

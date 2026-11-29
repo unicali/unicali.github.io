@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { createClient } from '@supabase/supabase-js';
+import { documentEditions } from './_lib/curriculumDocuments.js';
 
 /**
  * Sitemap servido desde la base, no desde el build.
@@ -138,7 +139,8 @@ interface MallaRow {
 // Solo lo que la base marca indexable: vigentes + versiones que difieren del
 // vigente. Las casi iguales no se listan (llevan canonical al vigente).
 async function mallaPages() {
-  const { data, error } = await appDb().rpc('list_public_curriculum_sitemap');
+  const db = appDb();
+  const [{ data,error }, editions] = await Promise.all([db.rpc('list_public_curriculum_sitemap'),documentEditions(db)]);
   if (error) throw new SitemapFailure('malla');
   const rows = (data as MallaRow[] | null) ?? [];
   const urls = rows.map((r) => ({
@@ -150,6 +152,15 @@ async function mallaPages() {
       path: `/malla/${uni}`,
       lastmod: maxDate(rows.filter((r) => r.university_slug === uni).map((r) => String(r.lastmod).slice(0, 10))) ?? '',
     });
+  }
+  for (const row of editions) {
+    const base = '/malla/'+row.university_slug;
+    const lastmod = row.updated_at.slice(0,10);
+    const hub = urls.find(item => item.path === base);
+    if (!hub) urls.push({path:base,lastmod});
+    else if (hub.lastmod < lastmod) hub.lastmod = lastmod;
+    const path = base+'/'+row.program_slug+'/plan-'+row.plan_year;
+    if (!urls.some(item => item.path === path)) urls.push({path,lastmod});
   }
   if (urls.length) urls.unshift({ path: '/malla', lastmod: maxDate(urls.map((u) => u.lastmod)) ?? '' });
   return urls;

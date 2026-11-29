@@ -6,6 +6,7 @@ import type {
 } from '../src/domain/Curriculum.js';
 import {
   buildIndexView,
+  addDocumentUniversities, withDocumentEditions, buildDocumentView,
   buildNotFoundView,
   buildPlanView,
   buildUniversityView,
@@ -18,6 +19,8 @@ import {
 import { appDb, one, rpc, RpcFailure, SLUG } from './_lib/appDb.js';
 import { escapeHtml as e, sendPage, type CachePolicy } from './_lib/render.js';
 import { areaPath, svgIcon } from '../src/lib/icons.js';
+import { documentEditions, documentEdition } from './_lib/curriculumDocuments.js';
+import { renderDocumentalPlan } from '../src/lib/documentalCurriculum.js';
 
 /**
  * Mallas públicas:
@@ -125,6 +128,7 @@ function listBody(v: MallaListView) {
 
 function send(response: VercelResponse, page: MallaPageData, status: number, cache: CachePolicy) {
   const body = page.kind === 'plan' ? planBody(page)
+    : page.kind === 'document' ? renderDocumentalPlan(page.university,page.plan)
     : page.kind === 'not_found'
       ? `<article class="section-hero malla"><div class="container">${crumbsHtml(page)}<h1 class="display malla__title">Esta malla no está publicada</h1><p class="malla__lead"><a href="/malla">Ver todas las mallas</a></p></div></article>`
       : listBody(page);
@@ -153,15 +157,15 @@ export default async function handler(request: VercelRequest, response: VercelRe
   const db = appDb();
   try {
     if (!uni) {
-      const rows = await rpc<PublicCurriculumUniversityRow[]>(db, 'get_public_curriculum_index', {});
-      if (!rows?.length) return send(response, buildNotFoundView(), 404, 'error');
-      return send(response, buildIndexView(rows), 200, 'short');
+      const [rows, editions] = await Promise.all([rpc<PublicCurriculumUniversityRow[]>(db, 'get_public_curriculum_index', {}),documentEditions(db)]);
+      if (!rows?.length && !editions.length) return send(response, buildNotFoundView(), 404, 'error');
+      return send(response, addDocumentUniversities(buildIndexView(rows ?? []),editions), 200, 'short');
     }
     if (!program) {
-      const rows = await rpc<PublicCurriculumProgramRow[]>(db, 'get_public_curriculum_university', {
+      const [rows, editions] = await Promise.all([rpc<PublicCurriculumProgramRow[]>(db, 'get_public_curriculum_university', {
         p_university_slug: uni,
-      });
-      const view = buildUniversityView(rows ?? []);
+      }),documentEditions(db,uni)]);
+      const view = withDocumentEditions(uni, buildUniversityView(rows ?? []), editions);
       return view ? send(response, view, 200, 'page') : send(response, buildNotFoundView(), 404, 'error');
     }
     const [data, siblings] = await Promise.all([
@@ -172,7 +176,16 @@ export default async function handler(request: VercelRequest, response: VercelRe
       rpc<PublicCurriculumProgramRow[]>(db, 'get_public_curriculum_university', { p_university_slug: uni })
         .catch(() => [] as PublicCurriculumProgramRow[]),
     ]);
-    if (!data || data.v !== 1) return send(response, buildNotFoundView(), 404, 'error');
+    if (!data || data.v !== 1) {
+      if (planYear !== null) {
+        const doc = await documentEdition(db,uni,program,planYear);
+        if (doc) return send(response,buildDocumentView(uni,doc),200,'page');
+      } else {
+        const [latest] = await documentEditions(db,uni,program);
+        if (latest) return response.redirect(307,mallaPath(uni,program,latest.plan_year));
+      }
+      return send(response, buildNotFoundView(), 404, 'error');
+    }
 
     // /plan-<año> del vigente duplica la URL estable: 308 a la canonical.
     if (planYear !== null && data.plan.is_current) {

@@ -7,6 +7,7 @@ import type {
 import { displayCourseName, truncate } from '../lib/libraryText.js';
 import { universityLogoPath } from '../data/universityLogos.js';
 import { areaFor, type AreaId } from '../lib/icons.js';
+import { documentalPlanMeta, type DocumentalPlan } from '../lib/documentalCurriculum.js';
 
 /**
  * Vista de /malla — lógica PURA, sin red ni DOM.
@@ -103,7 +104,74 @@ export interface MallaNotFoundView {
   breadcrumbs: MallaCrumb[];
 }
 
-export type MallaPageData = MallaPlanView | MallaListView | MallaNotFoundView;
+export interface DocumentEdition {
+  university_slug: string;
+  program_slug: string;
+  program_name: string;
+  plan_year: number;
+  period: string;
+  updated_at: string;
+}
+
+export interface MallaDocumentView {
+  kind: 'document';
+  head: MallaHead;
+  breadcrumbs: MallaCrumb[];
+  jsonLd: unknown;
+  university: {slug: string; name: string};
+  plan: DocumentalPlan;
+}
+
+export type MallaPageData = MallaPlanView | MallaDocumentView | MallaListView | MallaNotFoundView;
+
+const documentUniversities: Record<string, [string, string]> = {
+  ucsp: ['Universidad Católica San Pablo', 'UCSP'],
+  ulima: ['Universidad de Lima', 'Universidad de Lima'],
+  usmp: ['Universidad de San Martín de Porres', 'USMP'],
+  ulasalle: ['Universidad La Salle', 'La Salle'],
+};
+
+export function buildDocumentView(slug: string, plan: DocumentalPlan): MallaDocumentView {
+  const university = { slug, name: documentUniversities[slug][0] };
+  const meta = documentalPlanMeta(university, plan);
+  const breadcrumbs = [{name:'Mallas curriculares',path:mallaPath()}, {name:university.name,path:mallaPath(slug)},
+    {name:plan.name,path:meta.path}];
+  return {kind:'document', university, plan, breadcrumbs, head:{title:meta.title, description:meta.description,
+    canonical:SITE_URL+meta.path, robots:'index, follow'}, jsonLd:{'@context':'https://schema.org', ...breadcrumbLd(breadcrumbs)}};
+}
+
+export function addDocumentUniversities(view: MallaListView, editions: DocumentEdition[]) {
+  const items = view.groups[0].items;
+  for (const slug of new Set(editions.map(row => row.university_slug))) {
+    const docs = editions.filter(row => row.university_slug === slug);
+    const existing = items.find(item => item.path === mallaPath(slug));
+    if (existing) {
+      existing.meta += ` · ${docs.length} ediciones documentadas`;
+      continue;
+    }
+    const [name, short] = documentUniversities[slug];
+    items.push({path:mallaPath(slug), label:name, logo:universityLogoPath(slug),
+      meta:`${short} · ${new Set(docs.map(r => r.program_slug)).size} carreras`});
+  }
+  items.sort((a,b) => a.label.localeCompare(b.label,'es'));
+  return view;
+}
+
+export function withDocumentEditions(slug: string, view: MallaListView | null, editions: DocumentEdition[]) {
+  if (!editions.length) return view;
+  const [name, short] = documentUniversities[slug];
+  const path = mallaPath(slug);
+  const title = `Mallas curriculares de la ${name}`;
+  const intro = 'Consulta los cursos, los créditos y los requisitos de cada edición del plan de estudios.';
+  const breadcrumbs = [{name:'Inicio',path:'/'},{name:'Mallas',path:'/malla'},{name:short,path}];
+  const result: MallaListView = view ?? { kind:'university', heading:title, intro, logo:universityLogoPath(slug), breadcrumbs,
+    head:{title:title+' | UniCali',description:intro,canonical:SITE_URL+path,robots:'index, follow'}, groups:[],
+    jsonLd:{'@context':'https://schema.org',...breadcrumbLd(breadcrumbs)} };
+  result.intro = intro;
+  result.groups.push({title:'Planes por edición',items:editions.map(r => ({path:mallaPath(slug,r.program_slug,r.plan_year),
+    label:r.program_name,meta:'Plan '+r.period, icon:areaFor(r.program_name)}))});
+  return result;
+}
 
 /* ── Rutas ───────────────────────────────────────────────────────────────── */
 export const mallaPath = (uni?: string, program?: string, planYear?: number | null) =>

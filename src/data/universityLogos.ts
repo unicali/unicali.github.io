@@ -8,7 +8,7 @@
  *
  * Esta tabla es también la LISTA BLANCA de la función: un slug que no está aquí
  * es 404, así la función no puede usarse como proxy abierto hacia logo.dev.
- * Revisados a ojo el 2026-11-29 (los 8 corresponden a su universidad).
+ * Los iconos del directorio se contrastaron visualmente el 2026-11-29.
  */
 export const UNIVERSITY_LOGO_DOMAINS: Readonly<Record<string, string>> = {
   unsa: 'unsa.edu.pe',
@@ -19,6 +19,7 @@ export const UNIVERSITY_LOGO_DOMAINS: Readonly<Record<string, string>> = {
   continental: 'ucontinental.edu.pe',
   usmp: 'usmp.edu.pe',
   usil: 'usil.edu.pe',
+  ulima: 'ulima.edu.pe',
 };
 
 /** Ruta pública del logo, o null si la universidad no tiene uno revisado. */

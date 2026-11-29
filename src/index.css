@@ -1296,3 +1296,13 @@ body::after { opacity: 0.02; }
   color: var(--primary); cursor: pointer; }
 .composer__tool:hover:not(:disabled) { background: var(--primary-soft); }
 .composer__tool:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.malla-doc__jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-block: 1.5rem;
+}
+.malla-doc__notes { margin-block: 1.5rem; }
+.malla-doc__notes ul { padding-inline-start: 1.3rem; }
+.malla-doc__sources a { text-decoration: underline; }
