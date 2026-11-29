@@ -156,6 +156,8 @@ export interface UploadInput {
   academicPeriod: string | null;
   groupCode: string | null;
   topic: string | null;
+  details: string | null;
+  professor: { id: string } | { name: string } | null;
   course: { planCourseId: string } | { freeName: string };
 }
 
@@ -187,9 +189,90 @@ export async function uploadMaterial(input: UploadInput, onProgress: (stage: 'ha
     p_topic: input.topic?.trim() ? input.topic.trim().slice(0, 80) : null,
     p_plan_course_id: 'planCourseId' in input.course ? input.course.planCourseId : null,
     p_course_name_free: 'freeName' in input.course ? input.course.freeName.trim().slice(0, 120) : null,
-    p_professor_id: null,
-    p_professor_name: null,
-    p_details: null,
+    p_professor_id: input.professor && 'id' in input.professor ? input.professor.id : null,
+    p_professor_name: input.professor && 'name' in input.professor ? input.professor.name.trim().slice(0, 120) || null : null,
+    p_details: input.details?.trim() ? input.details.trim() : null,
   });
   return { title: done.title ?? null };
 }
+
+/* ── Atajos y datos que ya tenemos (como la app) ──────────────────────────── */
+
+/** Tarjeta «curso + docente» del historial académico (get_upload_quick_picks).
+ *  Vacío en universidades sin historial importado: la sección no se muestra. */
+export interface QuickPick {
+  semester: string;
+  isCurrent: boolean;
+  groupCode: string | null;
+  professorId: string | null;
+  professorName: string;
+  planCourseId: string | null;
+  courseName: string;
+  programName: string | null;
+}
+
+export async function loadQuickPicks(): Promise<QuickPick[]> {
+  const db = await webAuthClient();
+  const { data, error } = await db.rpc('get_upload_quick_picks');
+  if (error || !Array.isArray(data)) return [];
+  return data.flatMap((r: Record<string, unknown>) => {
+    const courseName = String(r.course_name ?? '').trim();
+    if (!courseName) return [];
+    const group = typeof r.group_code === 'string' ? r.group_code.trim().toUpperCase() : '';
+    return [{
+      semester: String(r.semester ?? ''),
+      isCurrent: Boolean(r.is_current),
+      groupCode: GROUP_RULE.test(group) ? group : null,
+      professorId: typeof r.professor_id === 'string' ? r.professor_id : null,
+      professorName: String(r.professor_name ?? '').trim(),
+      planCourseId: typeof r.plan_course_id === 'string' ? r.plan_course_id : null,
+      courseName,
+      programName: typeof r.program_name === 'string' ? r.program_name : null,
+    }];
+  });
+}
+
+export interface ProfessorOption { id: string; name: string }
+
+/** Directorio de docentes de TU universidad (la RPC filtra por ella). */
+export async function searchProfessors(query: string): Promise<ProfessorOption[]> {
+  const q = query.trim().slice(0, 80);
+  if (q.length < 2) return [];
+  const db = await webAuthClient();
+  const { data, error } = await db.rpc('search_professors_directory', { p_query: q, p_limit: 8, p_offset: 0 });
+  if (error || !Array.isArray(data)) return [];
+  return data.flatMap((r: Record<string, unknown>) =>
+    typeof r.id === 'string' && r.name ? [{ id: r.id, name: String(r.name) }] : []);
+}
+
+/** Periodo vigente según TU universidad (current_academic_period: mes de corte propio). */
+export async function loadCurrentPeriod(): Promise<string | null> {
+  const db = await webAuthClient();
+  const { data, error } = await db.rpc('current_academic_period');
+  return !error && typeof data === 'string' && PERIOD_RULE.test(data) ? data : null;
+}
+
+/** El vigente y los anteriores, del más nuevo al más viejo (A ↔ B; verano aparte). */
+export function recentPeriods(current: string, count = 6): string[] {
+  const m = /^(\d{4})-(A|B|V)$/.exec(current);
+  if (!m) return [];
+  let year = Number(m[1]);
+  let isB = m[2] === 'B';
+  const out: string[] = [];
+  for (let i = 0; i < count; i++) {
+    out.push(`${year}-${isB ? 'B' : 'A'}`);
+    if (isB) isB = false; else { isB = true; year--; }
+  }
+  return out;
+}
+
+/** «2025-B» → «2025 · 2.º semestre». */
+export function periodLabel(p: string): string {
+  const m = /^(\d{4})-(A|B|V)$/.exec(p);
+  if (!m) return p;
+  return `${m[1]} · ${m[2] === 'A' ? '1.er semestre' : m[2] === 'B' ? '2.º semestre' : 'verano'}`;
+}
+
+/** Mismos límites que normalize_material_details (la app: 280 caracteres, 4 líneas). */
+export const DETAILS_MAX_CHARS = 280;
+export const DETAILS_MAX_LINES = 4;

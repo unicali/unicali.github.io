@@ -71,6 +71,20 @@ export async function completeSignIn(search: string): Promise<SignInOutcome> {
     const { error } = await db.auth.exchangeCodeForSession(code);
     if (error) return { kind: 'provider_error', message: 'El enlace de inicio de sesión caducó. Inténtalo de nuevo.' };
 
+    return await decideAfterSession();
+  } catch {
+    return { kind: 'network' };
+  }
+}
+
+/**
+ * Con una sesión ya abierta (Google, o correo + contraseña/código): veredicto de
+ * identidad del servidor y perfil. La MISMA decisión para todos los caminos.
+ * Cualquier «no» cierra la sesión de ESTE navegador (scope 'local').
+ */
+export async function decideAfterSession(nextHint?: string | null): Promise<SignInOutcome> {
+  const db = await webAuthClient();
+  try {
     const { data: verdict, error: vErr } = await db.rpc('check_my_identity');
     if (vErr) {
       await db.auth.signOut({ scope: 'local' });
@@ -87,8 +101,8 @@ export async function completeSignIn(search: string): Promise<SignInOutcome> {
       await db.auth.signOut({ scope: 'local' });
       return { kind: 'network' };
     }
-    let next = '/perfil';
-    try { next = safeNextPath(sessionStorage.getItem(NEXT_KEY)); sessionStorage.removeItem(NEXT_KEY); } catch { /* defecto */ }
+    let next = safeNextPath(nextHint ?? '/perfil');
+    try { const saved = sessionStorage.getItem(NEXT_KEY); if (saved) next = safeNextPath(saved); sessionStorage.removeItem(NEXT_KEY); } catch { /* defecto */ }
 
     if (!Array.isArray(rows) || rows.length === 0) {
       // Cuenta válida (el servidor ya dijo «ok») sin perfil: se completa el registro
@@ -177,7 +191,10 @@ export function hasStoredSession(): { initial: string } | null {
   try {
     const raw = localStorage.getItem(SESSION_STORAGE_KEY);
     if (!raw) return null;
-    const email: unknown = JSON.parse(raw)?.user?.email;
+    const user = JSON.parse(raw)?.user;
+    // Una sesión de INVITADO (registro a medias) no es una cuenta: la web no la trata como tal.
+    if (!user || user.is_anonymous === true) return null;
+    const email: unknown = user.email;
     return { initial: typeof email === 'string' && email ? email.charAt(0).toUpperCase() : '·' };
   } catch {
     return null;

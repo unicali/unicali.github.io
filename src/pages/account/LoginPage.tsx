@@ -3,8 +3,9 @@ import { Helmet } from 'react-helmet-async';
 import { useSearchParams } from 'react-router-dom';
 import { signInWithGoogle } from '../../data/webAuth';
 import { HOME_UNIVERSITIES, universityLogoPath } from '../../data/universityLogos';
+import EmailAccess from './EmailAccess';
 
-/** /ingresar — inicio de sesión con la cuenta de la app (SPEC-0008, fase 1: solo Google). */
+/** /ingresar — entrar o crear la cuenta: Google o correo de la universidad (como la app). */
 export default function LoginPage() {
   const [params] = useSearchParams();
   const [busy, setBusy] = useState(false);
@@ -32,7 +33,7 @@ export default function LoginPage() {
           <p className="kicker">Tu cuenta UniCali</p>
           <h1 className="display account__title">Tu carrera, también <em>en la web</em>.</h1>
           <p className="page-lead">
-            Entra con la misma cuenta de la app. Tu perfil, tu malla y tu biblioteca te esperan aquí,
+            Es la misma cuenta de la app. Tu perfil, tu malla y tu biblioteca te esperan aquí,
             sin instalar nada.
           </p>
           <ul className="account__unis" aria-label="Universidades">
@@ -58,10 +59,11 @@ export default function LoginPage() {
             {busy ? 'Abriendo Google…' : 'Continuar con Google'}
           </button>
           {error ? <p className="account__error" role="alert">{error}</p> : null}
+          <div className="or-divider" role="separator"><span>o con tu correo</span></div>
+          <EmailAccess next={params.get('next')} />
           <ul className="account__notes">
-            <li>Usa la cuenta institucional de tu universidad.</li>
-            <li>¿Primera vez? Te pediremos tu apodo y tu carrera, y listo.</li>
-            <li>Nunca vemos tu contraseña: la verifica Google.</li>
+            <li>Usa el correo de tu universidad: así sabemos de qué campus eres.</li>
+            <li>¿Primera vez? Después te pediremos tu apodo y tu carrera, y listo.</li>
           </ul>
           <p className="account__legal">
             Al continuar aceptas los <a href="/terminos">Términos</a> y la <a href="/privacidad">Política de privacidad</a>.
