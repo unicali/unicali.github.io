@@ -159,7 +159,8 @@ export default function LibraryHub() {
           </a>
         </div>
         <p className="page-lead library__note">
-          Los archivos se abren en la app. ¿Tienes exámenes o apuntes de tu curso? Súbelos desde UniCali.
+          Los archivos se abren en la app. ¿Tienes exámenes o apuntes de tu curso? Súbelos desde UniCali.{' '}
+          UniCali es un proyecto independiente y no está afiliado a ninguna universidad.
         </p>
       </div>
     </article>

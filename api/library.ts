@@ -543,7 +543,7 @@ function buildBody(page: LibraryPageData) {
     `<p class="kicker">Biblioteca · exámenes y apuntes</p>` +
     `<h1 class="display library__title">${escapeHtml(page.heading)}</h1><p class="page-lead">${escapeHtml(page.intro)}</p>` +
     facts + materials + pager + sections + ctas +
-    `<p class="page-lead library__note">Los archivos se abren en la app. ¿Tienes exámenes o apuntes de tu curso? Súbelos desde UniCali.</p>` +
+    `<p class="page-lead library__note">Los archivos se abren en la app. ¿Tienes exámenes o apuntes de tu curso? Súbelos desde UniCali. UniCali es un proyecto independiente y no está afiliado a ninguna universidad.</p>` +
     `</div></article>`
   );
 }
