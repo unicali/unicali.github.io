@@ -30,8 +30,7 @@ const WallPost = React.lazy(() => import('./pages/WallPost'));
 const WallHub = React.lazy(() => import('./pages/WallHub'));
 
 import BlurBackdrop from './ui/BlurBackdrop';
-import SearchPalette from './ui/SearchPalette';
-import AccountButton from './ui/AccountButton';
+import AppShell from './ui/AppShell';
 
 const App: React.FC = () => {
   const { pathname } = useLocation();
@@ -109,24 +108,11 @@ const App: React.FC = () => {
       
       <BlurBackdrop />
 
-      <nav className="nav-float" style={{ position: 'sticky', top: 0, zIndex: 1000 }}>
-        <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Link to="/" className="nav-logo" style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.85rem', fontWeight: 500, color: 'var(--primary)', textDecoration: 'none', letterSpacing: '0.4em', textTransform: 'uppercase' }}>
-            <img src="/screenshots/logo-unicali.png" alt="Logo de UniCali" title="Logo Oficial de UniCali" width="24" height="24" style={{ borderRadius: '4px' }} />
-            UniCali
-          </Link>
-          <div className="nav-links-group" style={{ display: 'flex', gap: '3rem', alignItems: 'center' }}>
-            <SearchPalette />
-            <a href="/malla" className="nav-link">Mallas</a>
-            <a href="/#features" className="nav-link">Funciones</a>
-            <Link to="/descargar" className="nav-link" style={{ color: 'var(--primary)', fontWeight: 600 }}>Instalar</Link>
-            <AccountButton />
-            <button onClick={toggleTheme} className="theme-toggle" aria-label={theme === 'dark' ? 'Activar tema claro' : 'Activar tema oscuro'}>
-              <ThemeIcon isDark={theme === 'dark'} />
-            </button>
-          </div>
-        </div>
-      </nav>
+      <AppShell themeToggle={
+        <button onClick={toggleTheme} className="theme-toggle" aria-label={theme === 'dark' ? 'Activar tema claro' : 'Activar tema oscuro'}>
+          <ThemeIcon isDark={theme === 'dark'} />
+        </button>
+      }>
 
       {/* 
           LAYOUT-LAYERS:
@@ -254,6 +240,7 @@ const App: React.FC = () => {
           </div>
         </div>
       </footer>
+      </AppShell>
     </div>
   );
 };
