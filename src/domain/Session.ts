@@ -52,3 +52,14 @@ export function safeNextPath(raw: string | null | undefined): string {
   if (/[\r\n\t]/.test(raw) || raw.toLowerCase().startsWith('/auth/')) return '/perfil';
   return raw;
 }
+
+/** Avance del estudiante en SU plan (get_my_study_plan + get_my_plan_progress). */
+export interface MyPlanProgress {
+  /** Ruta pública de su malla, si la carrera tiene malla publicada. */
+  mallaPath: string | null;
+  planYear: number;
+  /** Códigos de los cursos del plan (para saber si la página que se mira es su plan). */
+  courseCodes: string[];
+  /** Cursos aprobados según su récord: código → nota (null si no hay nota). */
+  approved: Record<string, number | null>;
+}

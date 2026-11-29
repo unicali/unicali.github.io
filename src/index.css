@@ -999,3 +999,6 @@ nav[aria-label="Migas de pan"] a:hover { color: var(--primary); }
 .profile__dd { font-size: 1rem !important; font-style: normal !important; font-family: var(--font-sans) !important; color: var(--text) !important; overflow-wrap: anywhere; }
 .profile__bio { margin-top: 1rem; }
 @media (max-width: 860px) { .account__grid { grid-template-columns: 1fr; } }
+
+.malla-course__grade { color: var(--primary); font-weight: 600; }
+.malla-course__check:disabled { cursor: default; }

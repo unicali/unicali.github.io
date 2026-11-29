@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import SearchBox from '../../ui/SearchBox';
+import { hasStoredSession } from '../../data/webAuth';
 import { Helmet } from 'react-helmet-async';
 import { useServerRendered } from '../../lib/useServerRendered';
 import {
@@ -120,6 +121,34 @@ function useApproved(key: string) {
   return { approved, toggle, clear: () => setApproved(new Set()) };
 }
 
+/**
+ * Récord real del estudiante para ESTE plan (fase 2, SPEC-0008). Solo se pide si
+ * hay cuenta en este equipo, y solo se usa si el plan del servidor tiene
+ * EXACTAMENTE los mismos cursos que la página (Derecho UNSA ≠ Derecho La Salle).
+ */
+type Record_ = { status: 'none' | 'loading' | 'other' | 'error' } | { status: 'mine'; approved: Record<string, number | null> };
+function useMyRecord(pageCodes: string[]): Record_ {
+  const [rec, setRec] = useState<Record_>(() => (hasStoredSession() ? { status: 'loading' } : { status: 'none' }));
+  const key = pageCodes.join('|');
+  useEffect(() => {
+    if (!hasStoredSession()) return;
+    let alive = true;
+    import('../../data/webAuth')
+      .then((m) => m.loadMyPlanProgress())
+      .then((p) => {
+        if (!alive) return;
+        if (!p) return setRec({ status: 'none' });
+        const mine = new Set(p.courseCodes);
+        const page = key.split('|');
+        const same = mine.size === page.length && page.every((c) => mine.has(c));
+        setRec(same ? { status: 'mine', approved: p.approved } : { status: 'other' });
+      })
+      .catch(() => alive && setRec({ status: 'error' }));
+    return () => { alive = false; };
+  }, [key]);
+  return rec;
+}
+
 function PlanView({ v }: { v: MallaPlanView }) {
   const [focus, setFocus] = useState<string | null>(null);
   const [target] = useState<string | null>(() => {
@@ -133,7 +162,18 @@ function PlanView({ v }: { v: MallaPlanView }) {
     el.focus({ preventScroll: true });
   }, [target]);
   const [showElectives, setShowElectives] = useState(true);
-  const { approved, toggle, clear } = useApproved(`malla:${v.university.slug}/${v.program.slug}/${v.plan.year}`);
+  const local = useApproved(`malla:${v.university.slug}/${v.program.slug}/${v.plan.year}`);
+  const pageCodes = useMemo(() => v.terms.flatMap((t) => t.courses.map((c) => c.code)), [v.terms]);
+  const record = useMyRecord(pageCodes);
+  const fromRecord = record.status === 'mine';
+  // Con récord, los aprobados vienen de la app y no se marcan a mano.
+  const approved = useMemo(
+    () => (record.status === 'mine' ? new Set(Object.keys(record.approved)) : local.approved),
+    [record, local.approved],
+  );
+  const grades = record.status === 'mine' ? record.approved : {};
+  const toggle = fromRecord ? () => {} : local.toggle;
+  const clear = local.clear;
 
   const byCode = useMemo(() => {
     const m = new Map<string, MallaCourseView>();
@@ -193,7 +233,9 @@ function PlanView({ v }: { v: MallaPlanView }) {
 
       <div className="malla-toolbar card card--glass">
         <div className="malla-progress">
-          <span className="kicker">Tu avance · se guarda en este equipo</span>
+          <span className="kicker">
+            {fromRecord ? 'Tu avance real · según tu récord en la app' : 'Tu avance · se guarda en este equipo'}
+          </span>
           <div className="malla-progress__bar" role="progressbar" aria-valuemin={0} aria-valuemax={100}
                aria-valuenow={Math.round(pct)} aria-label="Créditos obligatorios aprobados">
             <span style={{ width: `${pct}%` }} />
@@ -203,10 +245,15 @@ function PlanView({ v }: { v: MallaPlanView }) {
         <div className="malla-toolbar__actions">
           <button type="button" className="chip chip--s" aria-pressed={showElectives}
                   onClick={() => setShowElectives((s) => !s)}>Electivas</button>
-          {approved.size > 0 && <button type="button" className="chip chip--s" onClick={clear}>Reiniciar</button>}
+          {!fromRecord && approved.size > 0 && <button type="button" className="chip chip--s" onClick={clear}>Reiniciar</button>}
         </div>
       </div>
-      <p className="malla-hint">Toca un curso para ver qué necesita y qué desbloquea. Marca ✓ los que ya aprobaste.</p>
+      <p className="malla-hint">
+        {fromRecord
+          ? 'Toca un curso para ver qué necesita y qué desbloquea. Tus cursos aprobados se actualizan solos desde la app.'
+          : 'Toca un curso para ver qué necesita y qué desbloquea. Marca ✓ los que ya aprobaste.'}
+        {record.status === 'none' ? <> <a href={`/ingresar?next=${encodeURIComponent(v.currentPath)}`}>Entra con tu cuenta</a> para ver tu avance real.</> : null}
+      </p>
 
       <div className={`malla-grid${focus ? ' malla-grid--focus' : ''}`}>
         {v.terms.map((t) => (
@@ -226,12 +273,13 @@ function PlanView({ v }: { v: MallaPlanView }) {
                       onMouseEnter={() => setFocus(c.code)} onMouseLeave={() => setFocus(null)}
                       onFocus={() => setFocus(c.code)} onBlur={() => setFocus(null)}>
                     <span className="malla-course__code mono">{c.code}</span>
-                    <button type="button" className="malla-course__check" aria-pressed={approved.has(c.code)}
+                    <button type="button" className="malla-course__check" aria-pressed={approved.has(c.code)} disabled={fromRecord}
                             aria-label={`${approved.has(c.code) ? 'Desmarcar' : 'Marcar'} ${c.name} como aprobado`}
                             onClick={() => toggle(c.code)}>✓</button>
                     <h3 className="malla-course__name">{c.name}</h3>
                     <p className="malla-course__meta">
                       {c.credits != null ? `${c.credits} créditos` : ''}{c.isElective ? ' · electiva' : ''}{c.hours ? ` · ${c.hours}` : ''}
+                      {grades[c.code] != null ? <strong className="malla-course__grade"> · nota {grades[c.code]}</strong> : null}
                     </p>
                     {c.prereqs.length > 0 && (
                       <p className="malla-course__req">

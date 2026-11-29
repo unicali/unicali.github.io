@@ -1,11 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { loadMyProfile, signOut } from '../../data/webAuth';
+import { loadMyPlanProgress, loadMyProfile, signOut } from '../../data/webAuth';
 import type { MyProfile } from '../../domain/Session';
 
 /** /perfil — perfil propio en SOLO lectura (SPEC-0008 fase 1). Editar sigue en la app. */
 export default function ProfilePage() {
   const [avatarFailed, setAvatarFailed] = useState(false);
+  const [mallaPath, setMallaPath] = useState<string | null>(null);
+  useEffect(() => {
+    loadMyPlanProgress().then((p) => setMallaPath(p?.mallaPath ?? null)).catch(() => {});
+  }, []);
   const [state, setState] = useState<{ kind: 'loading' } | { kind: 'out' } | { kind: 'error' } | { kind: 'ok'; p: MyProfile }>({ kind: 'loading' });
 
   useEffect(() => {
@@ -65,11 +69,11 @@ export default function ProfilePage() {
               </dl>
               {state.p.bio ? <p className="page-lead profile__bio">{state.p.bio}</p> : null}
               <div className="cta-row">
-                <a className="btn btn--primary" href="/malla">Ver mallas</a>
+                <a className="btn btn--primary" href={mallaPath ?? '/malla'}>{mallaPath ? 'Mi malla' : 'Ver mallas'}</a>
                 <button type="button" className="btn btn--ghost" onClick={leave}>Cerrar sesión</button>
               </div>
             </section>
-            <p className="account__legal">Para cambiar tu perfil usa la app. Muy pronto verás aquí también tu malla y tu biblioteca.</p>
+            <p className="account__legal">Para cambiar tu perfil usa la app. En «Mi malla» ves tus cursos aprobados con tu nota. Muy pronto, también tu biblioteca.</p>
           </>
         )}
       </div>

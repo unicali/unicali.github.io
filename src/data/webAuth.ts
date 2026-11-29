@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { safeNextPath, toIdentityReason, type MyProfile, type SignInOutcome } from '../domain/Session';
+import { safeNextPath, toIdentityReason, type MyPlanProgress, type MyProfile, type SignInOutcome } from '../domain/Session';
 
 /**
  * Infraestructura de la sesión web (SPEC-0008). Habla con el proyecto Supabase de
@@ -134,6 +134,37 @@ const AVATAR_ORIGINS = [
 ];
 function safeAvatar(raw: unknown): string | null {
   return typeof raw === 'string' && AVATAR_ORIGINS.some((o) => raw.startsWith(o)) ? raw : null;
+}
+
+/**
+ * Avance en su plan. Solo lectura: get_my_study_plan (su plan) y
+ * get_my_plan_progress(plan, NULL): con NULL el servidor usa SU matrícula activa;
+ * la web nunca envía ids de matrícula (CAMBIO-0063). null = sin cuenta o sin plan.
+ */
+export async function loadMyPlanProgress(): Promise<MyPlanProgress | null> {
+  const db = await webAuthClient();
+  const { data: { session } } = await db.auth.getSession();
+  if (!session) return null;
+  const { data: plans, error } = await db.rpc('get_my_study_plan');
+  if (error) throw new Error('PLAN_UNAVAILABLE');
+  const plan = Array.isArray(plans) ? plans[0] : null;
+  if (!plan?.plan_id) return null;
+  const [{ data: rows, error: pErr }, { data: prog }] = await Promise.all([
+    db.rpc('get_my_plan_progress', { p_plan_id: plan.plan_id, p_student_program_id: null }),
+    db.from('programs').select('slug, universities(slug)').eq('id', plan.program_id).maybeSingle(),
+  ]);
+  if (pErr) throw new Error('PROGRESS_UNAVAILABLE');
+  const list = Array.isArray(rows) ? rows : [];
+  const approved: Record<string, number | null> = {};
+  for (const r of list) if (r.is_approved) approved[String(r.code)] = r.grade == null ? null : Number(r.grade);
+  const uni = (prog as { universities?: { slug?: string } | null } | null)?.universities?.slug;
+  const slug = (prog as { slug?: string } | null)?.slug;
+  return {
+    mallaPath: uni && slug ? `/malla/${uni}/${slug}` : null,
+    planYear: Number(plan.plan_year),
+    courseCodes: list.map((r) => String(r.code)),
+    approved,
+  };
 }
 
 export async function signOut(): Promise<void> {
