@@ -1,3 +1,5 @@
+import type { AreaId } from './icons.js';
+
 /**
  * Contrato entre api/library.ts (render en servidor) y LibraryHub.tsx.
  *
@@ -15,17 +17,25 @@ export interface HubLink {
   path: string;
   label: string;
   meta?: string;
+  /** Área de la carrera (ícono), solo en enlaces a escuelas. */
+  icon?: AreaId;
+  /** Número destacado a la derecha (materiales del curso). */
+  count?: number;
 }
 
 export interface HubSection {
   title: string;
   links: HubLink[];
+  /** grid = tarjetas con ícono (escuelas); list = filas compactas (cursos). */
+  layout?: 'grid' | 'list';
 }
 
 export interface MaterialCard {
   path: string;
   title: string;
   kindLabel: string;
+  /** Código del tipo (exam, lab, notes…) para el glifo y el filtro. */
+  kind?: string | null;
   academicPeriod: string | null;
   hasSolutions: boolean;
   downloads: number;

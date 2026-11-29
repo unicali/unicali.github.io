@@ -2,6 +2,16 @@ import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useLocation } from 'react-router-dom';
 import { readEmbeddedLibrary, type LibraryPageData } from '../lib/libraryData';
+import { areaPath, kindGlyph, kindPath, type KindGlyph } from '../lib/icons';
+import Icon from '../ui/Icon';
+
+const GLYPH_FILTERS: Array<{ id: KindGlyph; label: string }> = [
+  { id: 'exam', label: 'Exámenes' },
+  { id: 'practice', label: 'Prácticas y trabajos' },
+  { id: 'notes', label: 'Apuntes' },
+  { id: 'slides', label: 'Diapositivas' },
+  { id: 'file', label: 'Otros' },
+];
 
 const dim = { color: 'var(--text-dim)' };
 
@@ -16,6 +26,7 @@ const dim = { color: 'var(--text-dim)' };
 export default function LibraryHub() {
   const { pathname, search } = useLocation();
   const [page] = useState<LibraryPageData | null>(() => readEmbeddedLibrary());
+  const [only, setOnly] = useState<KindGlyph | null>(null);
 
   const target = pathname + search;
   const reloadKey = `library-reload:${target}`;
@@ -85,41 +96,48 @@ export default function LibraryHub() {
         <p className="page-lead">{page.intro}</p>
 
         {page.facts.length ? (
-          <dl className="stat-grid">
+          <ul className="facts">
             {page.facts.map((fact) => (
-              <div className="stat" key={fact.label}>
-                <dt>{fact.label}</dt>
-                <dd>{fact.value}</dd>
-              </div>
+              <li key={fact.label}><strong>{fact.value}</strong> {fact.label.toLowerCase()}</li>
             ))}
-          </dl>
+          </ul>
         ) : null}
 
-        {page.materials.length ? (
-          <section>
-            <h2>Materiales</h2>
-            <ul className="item-list">
-              {page.materials.map((m) => (
-                <li key={m.path} className="item-card">
-                  <span className="kicker">
-                    {m.kindLabel}
-                    {m.hasSolutions ? ' · Con solucionario' : ''}
-                  </span>
-                  <a className="item-card__title" href={m.path}>{m.title}</a>
-                  <span className="item-card__meta">
-                    {[
-                      m.academicPeriod,
-                      m.uploaderNickname ? `por ${m.uploaderNickname}` : null,
-                      `${m.downloads} descargas`,
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
+        {page.materials.length ? (() => {
+          const present = GLYPH_FILTERS.filter((f) => page.materials.some((m) => kindGlyph(m.kind) === f.id));
+          const shown = only ? page.materials.filter((m) => kindGlyph(m.kind) === only) : page.materials;
+          return (
+            <section>
+              <h2>Materiales</h2>
+              {present.length > 1 ? (
+                <div className="filter-chips" role="group" aria-label="Filtrar por tipo">
+                  <button type="button" className={`chip chip--s${only === null ? ' chip--active' : ''}`} aria-pressed={only === null} onClick={() => setOnly(null)}>Todos</button>
+                  {present.map((f) => (
+                    <button key={f.id} type="button" className={`chip chip--s${only === f.id ? ' chip--active' : ''}`} aria-pressed={only === f.id} onClick={() => setOnly(f.id)}>{f.label}</button>
+                  ))}
+                </div>
+              ) : null}
+              <ul className="file-list">
+                {shown.map((m) => {
+                  const g = kindGlyph(m.kind);
+                  return (
+                    <li key={m.path} className="file-row">
+                      <span className={`file-glyph file-glyph--${g}`}><Icon d={kindPath(g)} /></span>
+                      <span className="file-row__body">
+                        <a className="file-row__title" href={m.path}>{m.title}</a>
+                        <span className="file-row__meta">
+                          {[m.kindLabel + (m.hasSolutions ? ' con solucionario' : ''), m.academicPeriod, m.uploaderNickname ? `por ${m.uploaderNickname}` : null]
+                            .filter(Boolean).join(' · ')}
+                        </span>
+                      </span>
+                      <span className="file-row__dl">{m.downloads}<small> descargas</small></span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          );
+        })() : null}
 
         {page.pagination ? (
           <nav aria-label="Paginación" className="pager">
@@ -134,32 +152,43 @@ export default function LibraryHub() {
         {page.sections.map((section) => (
           <section key={section.title}>
             <h2>{section.title}</h2>
-            <ul className="link-grid">
-              {section.links.map((link) => (
-                <li key={link.path}>
-                  <a className="link-card" href={link.path}>
-                    <span className="link-card__label">{link.label}</span>
-                    {link.meta ? <span className="link-card__meta">{link.meta}</span> : null}
-                  </a>
-                </li>
-              ))}
-            </ul>
+            {section.layout === 'list' ? (
+              <ul className="row-list">
+                {section.links.map((link) => (
+                  <li key={link.path}>
+                    <a className="row-link" href={link.path}>
+                      <span className="row-link__label">{link.label}</span>
+                      {link.count != null ? <span className="row-link__count" title={link.meta}>{link.count}</span> : null}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <ul className="link-grid">
+                {section.links.map((link) => (
+                  <li key={link.path}>
+                    <a className={`link-card${link.icon ? ' link-card--icon' : ''}`} href={link.path}>
+                      {link.icon ? <span className={`area-ico area-ico--${link.icon}`}><Icon d={areaPath(link.icon)} size={22} /></span> : null}
+                      <span className="link-card__text">
+                        <span className="link-card__label">{link.label}</span>
+                        {link.meta ? <span className="link-card__meta">{link.meta}</span> : null}
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
         ))}
 
-        <div className="cta-row">
-          {page.mallaPath ? (
-            <a className="btn btn--ghost" href={page.mallaPath}>Malla curricular de esta escuela</a>
-          ) : null}
-          {page.calculatorPath ? (
-            <a className="btn btn--ghost" href={page.calculatorPath}>Calculadora de notas de esta escuela</a>
-          ) : null}
-          <a className="btn btn--primary" href={page.playStoreUrl} rel="noopener">
-            Descargar UniCali
-          </a>
-        </div>
-        <p className="page-lead library__note">
-          Los archivos se abren en la app. ¿Tienes exámenes o apuntes de tu curso? Súbelos desde UniCali.{' '}
+        {page.mallaPath || page.calculatorPath ? (
+          <div className="cta-row">
+            {page.mallaPath ? <a className="btn btn--ghost" href={page.mallaPath}>Ver la malla de esta carrera</a> : null}
+            {page.calculatorPath ? <a className="btn btn--ghost" href={page.calculatorPath}>Calcular mis notas</a> : null}
+          </div>
+        ) : null}
+        <p className="library__note">
+          ¿Tienes exámenes o apuntes de tu curso? Compártelos desde la app UniCali.{' '}
           UniCali es un proyecto independiente y no está afiliado a ninguna universidad.
         </p>
       </div>

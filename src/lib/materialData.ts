@@ -15,6 +15,8 @@ export interface MaterialPageData {
   material: null | {
     title: string;
     kindLabel: string;
+    /** Código del tipo (exam, lab…) para el glifo. */
+    kind?: string | null;
     courseName: string;
     programName: string | null;
     academicPeriod: string | null;
@@ -32,7 +34,7 @@ export interface MaterialPageData {
   /** Hub del curso, si el material está vinculado a la malla. */
   coursePath: string | null;
   /** Otros materiales del mismo curso (enlazado lateral). */
-  related: Array<{ path: string; title: string; meta: string }>;
+  related: Array<{ path: string; title: string; meta: string; kind?: string | null }>;
 }
 
 

@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import shell from './_shell.json' with { type: 'json' };
 // Solo tipos (se borran al compilar): el contrato vive junto a quien lo lee.
 import type { MaterialPageData } from '../src/lib/materialData.js';
+import { kindGlyph, kindPath, svgIcon } from '../src/lib/icons.js';
 import {
   displayCourseName,
   escapeHtml,
@@ -226,6 +227,7 @@ function buildPage(
     material: {
       title,
       kindLabel,
+      kind: row.kind,
       courseName,
       programName: row.program_name,
       academicPeriod: row.academic_period,
@@ -246,6 +248,7 @@ function buildPage(
       .map((r) => ({
         path: `/d/${r.public_id}${r.slug ? `/${r.slug}` : ''}`,
         title: r.title,
+        kind: r.kind,
         meta: [labelForKind(r.kind), r.academic_period, r.has_solutions ? 'con solucionario' : null]
           .filter(Boolean)
           .join(' · '),
@@ -296,31 +299,38 @@ function buildBody(page: MaterialPageData) {
     );
   }
   const facts = [
-    m.academicPeriod ? `<dt>Periodo</dt><dd>${escapeHtml(m.academicPeriod)}</dd>` : '',
-    m.programName ? `<dt>Escuela</dt><dd>${escapeHtml(m.programName)}</dd>` : '',
-    m.topic ? `<dt>Tema</dt><dd>${escapeHtml(m.topic)}</dd>` : '',
-    m.uploaderNickname ? `<dt>Compartido por</dt><dd>${escapeHtml(m.uploaderNickname)}</dd>` : '',
-    `<dt>Descargas</dt><dd>${m.downloads}</dd>`,
-  ].join('');
+    m.academicPeriod ? ['Periodo', m.academicPeriod] : null,
+    m.programName ? ['Escuela', m.programName] : null,
+    m.topic ? ['Tema', m.topic] : null,
+    m.uploaderNickname ? ['Compartido por', m.uploaderNickname] : null,
+    ['Descargas', String(m.downloads)],
+  ].filter((f): f is string[] => f !== null)
+    .map(([k, v]) => `<div><dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd></div>`).join('');
+  const g = kindGlyph(m.kind);
   return (
-    `<article class="section-hero"><div class="container">` +
+    `<article class="section-hero"><div class="container material">` +
     `<nav aria-label="Migas de pan">${page.breadcrumbs
       .map((c) => (c.path ? `<a href="${escapeHtml(c.path)}">${escapeHtml(c.name)}</a>` : escapeHtml(c.name)))
       .join(' / ')}</nav>` +
-    `<span class="meta-label">${escapeHtml(m.kindLabel)}${m.hasSolutions ? ' · Con solucionario' : ''}</span>` +
-    `<h1>${escapeHtml(m.title)}</h1>` +
-    `<p>${escapeHtml(m.courseName)}</p>` +
-    (m.description ? `<p>${escapeHtml(m.description)}</p>` : '') +
-    `<dl>${facts}</dl>` +
-    `<p><a href="${escapeHtml(page.openInAppUrl ?? PLAY_STORE_URL)}">Abrir en UniCali</a> · ` +
-    `<a href="${PLAY_STORE_URL}" rel="noopener">Descargar la app</a></p>` +
+    `<header class="material__head"><span class="file-glyph file-glyph--l file-glyph--${g}">${svgIcon(kindPath(g), 28)}</span>` +
+    `<div><p class="kicker">${escapeHtml(m.kindLabel)}${m.hasSolutions ? ' · Con solucionario' : ''}</p>` +
+    `<h1 class="display material__title">${escapeHtml(m.title)}</h1>` +
+    `<p class="material__course">${escapeHtml(m.courseName)}</p></div></header>` +
+    (m.description ? `<p class="page-lead">${escapeHtml(m.description)}</p>` : '') +
+    `<dl class="material__facts">${facts}</dl>` +
+    `<p class="material__app">¿En el teléfono? <a href="${escapeHtml(page.openInAppUrl ?? PLAY_STORE_URL)}">Ábrelo en la app UniCali</a></p>` +
     (page.related.length
-      ? `<h2>Más materiales de ${escapeHtml(m.courseName)}</h2><ul>${page.related
-          .map((r) => `<li><a href="${escapeHtml(r.path)}">${escapeHtml(r.title)}</a> · ${escapeHtml(r.meta)}</li>`)
-          .join('')}</ul>`
+      ? `<section><h2>Más materiales de ${escapeHtml(m.courseName)}</h2><ul class="file-list">${page.related
+          .map((r) => {
+            const rg = kindGlyph(r.kind);
+            return `<li class="file-row"><span class="file-glyph file-glyph--${rg}">${svgIcon(kindPath(rg))}</span>` +
+              `<span class="file-row__body"><a class="file-row__title" href="${escapeHtml(r.path)}">${escapeHtml(r.title)}</a>` +
+              `<span class="file-row__meta">${escapeHtml(r.meta)}</span></span></li>`;
+          })
+          .join('')}</ul></section>`
       : '') +
     (page.coursePath
-      ? `<p><a href="${escapeHtml(page.coursePath)}">Ver todos los materiales de ${escapeHtml(m.courseName)}</a></p>`
+      ? `<p class="material__more"><a href="${escapeHtml(page.coursePath)}">Ver todos los materiales de ${escapeHtml(m.courseName)} →</a></p>`
       : '') +
     `</div></article>`
   );

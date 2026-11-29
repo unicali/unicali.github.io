@@ -1,7 +1,10 @@
 import { Helmet } from 'react-helmet-async';
 import { readEmbeddedWallHub } from '../lib/wallData';
 import { useServerRendered } from '../lib/useServerRendered';
-import { excerpt, formatDateEs } from '../lib/wallView';
+import { avatarTone, excerpt, formatDateEs } from '../lib/wallView';
+import { UI_PATHS } from '../lib/icons';
+import Icon from '../ui/Icon';
+import WallRail from './wall/WallRail';
 import { hasStoredSession } from '../data/webAuth';
 import MemberTimeline from './wall/MemberTimeline';
 import GuestWallBanner from './wall/GuestWallBanner';
@@ -38,7 +41,11 @@ export default function WallHub() {
               {page.posts.map((p) => (
                 <li key={p.path}>
                   <a className="tweet" href={p.path}>
-                    <span className="tweet__avatar" aria-hidden="true">{initial(p.authorName)}</span>
+                    {p.isAnonymous ? (
+                      <span className="tweet__avatar tweet__avatar--anon" aria-hidden="true"><Icon d={UI_PATHS.mask} size={22} /></span>
+                    ) : (
+                      <span className={`tweet__avatar tweet__avatar--t${avatarTone(p.authorName)}`} aria-hidden="true">{initial(p.authorName)}</span>
+                    )}
                     <span className="tweet__body">
                       <span className="tweet__head">
                         <span className="tweet__author">{p.authorName}{p.verified ? ' ✓' : ''}</span>
@@ -50,8 +57,8 @@ export default function WallHub() {
                         <img className="tweet__media" src={p.media[0].thumb} alt={p.media[0].alt ?? ''} loading="lazy" />
                       ) : null}
                       <span className="tweet__meta">
-                        <span>♡ {p.likes}</span>
-                        <span>💬 {p.comments}</span>
+                        <span className="tweet__stat"><Icon d={UI_PATHS.heart} size={17} />{p.likes}</span>
+                        <span className="tweet__stat"><Icon d={UI_PATHS.comment} size={17} />{p.comments}</span>
                       </span>
                     </span>
                   </a>
@@ -75,6 +82,7 @@ export default function WallHub() {
         {page.jsonLd ? <script type="application/ld+json">{JSON.stringify(page.jsonLd)}</script> : null}
       </Helmet>
 
+      <div className="wall-layout">
       <div className="wall-x">
         <header className="wall-x__bar">
           <nav aria-label="Migas de pan">
@@ -106,10 +114,9 @@ export default function WallHub() {
           {page.nextPath ? (
             <a className="chip" href={page.nextPath}>Publicaciones anteriores →</a>
           ) : null}
-          <a className="btn btn--primary" href={page.playStoreUrl} rel="noopener">
-            Descarga UniCali para comentar y publicar
-          </a>
         </footer>
+      </div>
+      <WallRail member={Boolean(hasStoredSession())} />
       </div>
     </article>
   );

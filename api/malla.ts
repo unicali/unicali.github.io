@@ -17,6 +17,7 @@ import {
 } from '../src/usecases/BuildCurriculumView.js';
 import { appDb, one, rpc, RpcFailure, SLUG } from './_lib/appDb.js';
 import { escapeHtml as e, sendPage, type CachePolicy } from './_lib/render.js';
+import { areaPath, svgIcon } from '../src/lib/icons.js';
 
 /**
  * Mallas públicas:
@@ -112,8 +113,9 @@ function listBody(v: MallaListView) {
     `placeholder="Busca tu carrera o un curso: «sistemas», «cálculo 2», «UCSM»…" disabled></div></div>` +
     v.groups.map((g) => (
       `<section class="malla-list"><h2>${e(g.title)}</h2><ul>${g.items
-        .map((i) => `<li><a class="malla-list__item minimal-card${i.logo ? ' malla-list__item--logo' : ''}" href="${e(i.path)}">` +
+        .map((i) => `<li><a class="malla-list__item minimal-card${i.logo || i.icon ? ' malla-list__item--logo' : ''}" href="${e(i.path)}">` +
           (i.logo ? `<img class="uni-logo uni-logo--l" src="${e(i.logo)}" alt="" width="48" height="48" loading="lazy">` : '') +
+          (!i.logo && i.icon ? `<span class="area-ico area-ico--${i.icon}">${svgIcon(areaPath(i.icon), 22)}</span>` : '') +
           `<span class="malla-list__label">${e(i.label)}</span><span class="kicker">${e(i.meta)}</span></a></li>`)
         .join('')}</ul></section>`
     )).join('') +

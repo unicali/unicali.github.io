@@ -5,12 +5,14 @@ import type { WallCrumb, WallHubPageData } from '../src/lib/wallData.js';
 import { escapeHtml, escapeJson, truncate } from '../src/lib/libraryText.js';
 import {
   PLAY_STORE_URL,
+  avatarTone,
   SITE_URL,
   excerpt,
   formatDateEs,
   toWallCard,
   type PublicPostRow,
 } from '../src/lib/wallView.js';
+import { UI_PATHS, svgIcon } from '../src/lib/icons.js';
 
 /**
  * Hubs del Muro público: /muro, /muro/[uni], /muro/[uni]/[comunidad].
@@ -267,6 +269,20 @@ function buildHead(page: WallHubPageData) {
   return tags.join('\n    ');
 }
 
+/** Columna lateral (escritorio). Mismo marcado que WallRail.tsx. */
+function wallRailHtml(canonical: string | null) {
+  const next = canonical ? encodeURIComponent(new URL(canonical).pathname) : '%2Fmuro';
+  return `<aside class="wall-rail" aria-label="Sobre el muro">` +
+    `<div class="rail-card"><h2 class="rail-card__title">¿Algo que contar?</h2>` +
+    `<p>Publica en el muro de tu universidad, con tu nombre o como anónimo.</p>` +
+    `<a class="btn btn--primary rail-card__cta" href="/ingresar?next=${next}">${svgIcon(UI_PATHS.pen, 18)}Publicar</a></div>` +
+    `<div class="rail-card"><h2 class="rail-card__title">Cómo funciona</h2><ul class="rail-card__list">` +
+    `<li>Solo publican estudiantes con cuenta UniCali.</li>` +
+    `<li>Si publicas como anónimo, los demás no ven tu nombre.</li>` +
+    `<li>Se retira lo que incumple las <a href="/terminos">normas</a>.</li></ul></div>` +
+    `</aside>`;
+}
+
 /** HTML previo a React: mismo marcado y clases que WallHub.tsx (Google renderiza ambos). */
 function buildBody(page: WallHubPageData) {
   const last = page.breadcrumbs.length - 1;
@@ -276,6 +292,9 @@ function buildBody(page: WallHubPageData) {
       : `<span>${escapeHtml(c.name)}</span>`))
     .join(' / ');
   const initial = (name: string) => (name.trim().charAt(0) || '·').toUpperCase();
+  const avatar = (name: string, anon: boolean) => anon
+    ? `<span class="tweet__avatar tweet__avatar--anon" aria-hidden="true">${svgIcon(UI_PATHS.mask, 22)}</span>`
+    : `<span class="tweet__avatar tweet__avatar--t${avatarTone(name)}" aria-hidden="true">${escapeHtml(initial(name))}</span>`;
   const tabs = page.children.length
     ? `<nav class="wall-x__tabs" aria-label="${escapeHtml(page.childrenHeading ?? 'Escuelas')}">${page.children
         .map((c) => `<a class="chip chip--s" href="${escapeHtml(c.path)}" title="${escapeHtml(c.meta)}">${escapeHtml(c.label)}</a>`)
@@ -288,27 +307,26 @@ function buildBody(page: WallHubPageData) {
         : '';
       return (
         `<li><a class="tweet" href="${escapeHtml(p.path)}">` +
-        `<span class="tweet__avatar" aria-hidden="true">${escapeHtml(initial(p.authorName))}</span>` +
+        avatar(p.authorName, p.isAnonymous) +
         `<span class="tweet__body"><span class="tweet__head">` +
         `<span class="tweet__author">${escapeHtml(p.authorName)}${p.verified ? ' ✓' : ''}</span>` +
         `<span class="tweet__dot" aria-hidden="true">·</span>` +
         `<time class="tweet__date" datetime="${escapeHtml(p.publishedAt)}">${escapeHtml(formatDateEs(p.publishedAt))}</time></span>` +
         `<span class="tweet__text">${escapeHtml(excerpt(p.text, 280))}</span>` + media +
-        `<span class="tweet__meta"><span>♡ ${p.likes}</span><span>💬 ${p.comments}</span></span>` +
+        `<span class="tweet__meta"><span class="tweet__stat">${svgIcon(UI_PATHS.heart, 17)}${p.likes}</span><span class="tweet__stat">${svgIcon(UI_PATHS.comment, 17)}${p.comments}</span></span>` +
         `</span></a></li>`
       );
     })
     .join('');
   return (
-    `<article class="wall-page"><div class="wall-x">` +
+    `<article class="wall-page"><div class="wall-layout"><div class="wall-x">` +
     `<header class="wall-x__bar"><nav aria-label="Migas de pan">${crumbs}</nav>` +
     `<h1 class="display wall-x__title">${escapeHtml(page.heading)}</h1>` +
     `<p class="wall-x__lead">${escapeHtml(page.intro)}</p>${tabs}</header>` +
     (posts ? `<ul class="timeline">${posts}</ul>` : '') +
     `<footer class="wall-x__foot">` +
     (page.nextPath ? `<a class="chip" href="${escapeHtml(page.nextPath)}">Publicaciones anteriores →</a>` : '') +
-    `<a class="btn btn--primary" href="${PLAY_STORE_URL}" rel="noopener">Descarga UniCali para comentar y publicar</a>` +
-    `</footer></div></article>`
+    `</footer></div>` + wallRailHtml(page.kind === 'university' ? page.canonical : null) + `</div></article>`
   );
 }
 

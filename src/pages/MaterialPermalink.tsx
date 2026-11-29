@@ -5,6 +5,8 @@ import { readEmbeddedMaterial, type MaterialPageData } from '../lib/materialData
 import { hasStoredSession } from '../data/webAuth';
 import MemberMaterialActions from './library/MemberMaterialActions';
 import GuestMaterialActions from './library/GuestMaterialActions';
+import { kindGlyph, kindPath } from '../lib/icons';
+import Icon from '../ui/Icon';
 
 const dim = { color: 'var(--text-dim)' };
 
@@ -61,15 +63,10 @@ export default function MaterialPermalink() {
   const { head, material } = page;
   // El id público sale de la URL (/d/<id>/<slug>): la ficha nunca expone el uuid.
   const publicId = /^\/d\/([A-Za-z0-9]{8,16})(?:\/|$)/.exec(pathname)?.[1] ?? null;
-  const appButtons = (
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '2rem' }}>
-      <a className="btn-minimal" href={page.openInAppUrl ?? page.playStoreUrl}>
-        Abrir en UniCali
-      </a>
-      <a className="btn-minimal" href={page.playStoreUrl} rel="noopener">
-        Descargar la app
-      </a>
-    </div>
+  const appLink = (
+    <p className="material__app">
+      ¿En el teléfono? <a href={page.openInAppUrl ?? page.playStoreUrl}>Ábrelo en la app UniCali</a>
+    </p>
   );
 
   return (
@@ -88,12 +85,12 @@ export default function MaterialPermalink() {
         ) : null}
       </Helmet>
 
-      <div className="container" style={{ maxWidth: '760px' }}>
+      <div className="container material">
         {material ? (
           <>
             {/* <a> y no <Link>: los hubs los renderiza una función; una navegación
                 completa trae su HTML con datos en vez de un SPA vacío. */}
-            <nav aria-label="Migas de pan" style={dim}>
+            <nav aria-label="Migas de pan">
               {(page.breadcrumbs ?? []).map((crumb, i) => (
                 <span key={`${crumb.name}-${i}`}>
                   {i > 0 ? ' / ' : ''}
@@ -101,67 +98,57 @@ export default function MaterialPermalink() {
                 </span>
               ))}
             </nav>
-            <span className="meta-label">
-              {material.kindLabel}
-              {material.hasSolutions ? ' · Con solucionario' : ''}
-            </span>
-            <h1>{material.title}</h1>
-            <p style={{ fontSize: '1.15rem' }}>{material.courseName}</p>
-            {material.description ? <p style={dim}>{material.description}</p> : null}
+            <header className="material__head">
+              <span className={`file-glyph file-glyph--l file-glyph--${kindGlyph(material.kind)}`}>
+                <Icon d={kindPath(kindGlyph(material.kind))} size={28} />
+              </span>
+              <div>
+                <p className="kicker">{material.kindLabel}{material.hasSolutions ? ' · Con solucionario' : ''}</p>
+                <h1 className="display material__title">{material.title}</h1>
+                <p className="material__course">{material.courseName}</p>
+              </div>
+            </header>
+            {material.description ? <p className="page-lead">{material.description}</p> : null}
 
-            <dl style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '0.4rem 1.2rem', marginTop: '1.5rem' }}>
-              {material.academicPeriod ? (
-                <>
-                  <dt style={dim}>Periodo</dt>
-                  <dd>{material.academicPeriod}</dd>
-                </>
-              ) : null}
-              {material.programName ? (
-                <>
-                  <dt style={dim}>Escuela</dt>
-                  <dd>{material.programName}</dd>
-                </>
-              ) : null}
-              {material.topic ? (
-                <>
-                  <dt style={dim}>Tema</dt>
-                  <dd>{material.topic}</dd>
-                </>
-              ) : null}
-              {material.uploaderNickname ? (
-                <>
-                  <dt style={dim}>Compartido por</dt>
-                  <dd>{material.uploaderNickname}</dd>
-                </>
-              ) : null}
-              <dt style={dim}>Descargas</dt>
-              <dd>{material.downloads}</dd>
+            <dl className="material__facts">
+              {([
+                material.academicPeriod ? ['Periodo', material.academicPeriod] : null,
+                material.programName ? ['Escuela', material.programName] : null,
+                material.topic ? ['Tema', material.topic] : null,
+                material.uploaderNickname ? ['Compartido por', material.uploaderNickname] : null,
+                ['Descargas', String(material.downloads)],
+              ].filter(Boolean) as string[][]).map(([k, v]) => (
+                <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
+              ))}
             </dl>
 
-            {/* Con cuenta: guardar y descargar aquí (SPEC-0008 fase 3). Sin cuenta: lo de siempre. */}
+            {/* Con cuenta: guardar y descargar aquí. Sin cuenta: los mismos botones piden la cuenta. */}
             {publicId && hasStoredSession() ? (
-              <MemberMaterialActions publicId={publicId} title={material.title} fallback={appButtons} />
-            ) : (
-              <>
-                {publicId ? <GuestMaterialActions /> : null}
-                {appButtons}
-              </>
-            )}
+              <MemberMaterialActions publicId={publicId} title={material.title} fallback={appLink} />
+            ) : publicId ? <GuestMaterialActions /> : null}
+            {appLink}
+
             {page.related?.length ? (
-              <section style={{ marginTop: '2.5rem' }}>
-                <h2 style={{ fontSize: '1.2rem' }}>Más materiales de {material.courseName}</h2>
-                <ul style={{ listStyle: 'none', padding: 0, display: 'grid', gap: '0.6rem' }}>
-                  {page.related.map((r) => (
-                    <li key={r.path}>
-                      <a href={r.path}>{r.title}</a>
-                      <span style={dim}> · {r.meta}</span>
-                    </li>
-                  ))}
+              <section>
+                <h2>Más materiales de {material.courseName}</h2>
+                <ul className="file-list">
+                  {page.related.map((r) => {
+                    const g = kindGlyph(r.kind);
+                    return (
+                      <li key={r.path} className="file-row">
+                        <span className={`file-glyph file-glyph--${g}`}><Icon d={kindPath(g)} /></span>
+                        <span className="file-row__body">
+                          <a className="file-row__title" href={r.path}>{r.title}</a>
+                          <span className="file-row__meta">{r.meta}</span>
+                        </span>
+                      </li>
+                    );
+                  })}
                 </ul>
               </section>
             ) : null}
             {page.coursePath ? (
-              <p style={{ marginTop: '1rem' }}>
+              <p className="material__more">
                 <a href={page.coursePath}>Ver todos los materiales de {material.courseName} →</a>
               </p>
             ) : null}

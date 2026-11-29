@@ -6,6 +6,7 @@ import type {
 } from '../domain/Curriculum.js';
 import { displayCourseName, truncate } from '../lib/libraryText.js';
 import { universityLogoPath } from '../data/universityLogos.js';
+import { areaFor, type AreaId } from '../lib/icons.js';
 
 /**
  * Vista de /malla — lógica PURA, sin red ni DOM.
@@ -92,7 +93,7 @@ export interface MallaListView {
   intro: string;
   /** Logo de la universidad (solo en el nivel universidad). */
   logo?: string | null;
-  groups: { title: string; items: { path: string; label: string; meta: string; logo?: string | null }[] }[];
+  groups: { title: string; items: { path: string; label: string; meta: string; logo?: string | null; icon?: AreaId }[] }[];
   jsonLd: unknown;
 }
 
@@ -335,6 +336,7 @@ export function buildUniversityView(rows: PublicCurriculumProgramRow[]): MallaLi
         path: mallaPath(slug, r.program_slug),
         label: displayCourseName(r.program_name),
         meta: `Plan ${r.plan_year} · ${fmt(num(r.required_credits))} créditos · ${r.course_count} cursos`,
+        icon: areaFor(r.program_name),
       })),
     })),
     jsonLd: {

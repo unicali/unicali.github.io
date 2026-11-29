@@ -16,6 +16,7 @@ import {
   termLabel,
   truncate,
 } from '../src/lib/libraryText.js';
+import { areaFor, areaPath, kindGlyph, kindPath, svgIcon } from '../src/lib/icons.js';
 
 /**
  * Biblioteca pública (arquitectura de hubs tipo Studocu):
@@ -220,10 +221,12 @@ function buildUniversity(rows: IndexRow[], uni: string): LibraryPageData | null 
     sections: [
       {
         title: 'Escuelas profesionales',
-        links: programs.map((p) => ({
+        layout: 'grid',
+        links: [...programs].sort((a, b) => Number(b.material_count) - Number(a.material_count)).map((p) => ({
           path: `${path}/${p.program_slug}`,
           label: p.program_name,
-          meta: `${p.material_count} materiales · ${p.course_count} cursos`,
+          meta: `${p.material_count} ${Number(p.material_count) === 1 ? 'material' : 'materiales'} · ${p.course_count} ${Number(p.course_count) === 1 ? 'curso' : 'cursos'}`,
+          icon: areaFor(p.program_name),
         })),
       },
     ],
@@ -271,10 +274,12 @@ function buildProgram(rows: ProgramRow[], calculator: boolean, mallaPath: string
       const label = key === 'otros' ? 'Otros cursos' : termLabel(y, t || null);
       return {
         title: label.charAt(0).toUpperCase() + label.slice(1),
+        layout: 'list' as const,
         links: courses.map((c) => ({
           path: `${path}/${c.course_slug}`,
           label: displayCourseName(c.course_name) + (c.is_elective ? ' (electivo)' : ''),
           meta: `${c.material_count} ${Number(c.material_count) === 1 ? 'material' : 'materiales'}`,
+          count: Number(c.material_count),
         })),
       };
     });
@@ -366,6 +371,7 @@ function buildCourse(
     path: materialPath(r.public_id, r.slug),
     title: r.title,
     kindLabel: kindLabel(r.kind),
+    kind: r.kind,
     academicPeriod: r.academic_period,
     hasSolutions: r.has_solutions,
     downloads: Number(r.download_count),
@@ -374,7 +380,7 @@ function buildCourse(
 
   const facts = [
     { label: 'Materiales', value: String(total) },
-    ...(where ? [{ label: 'Ubicación en la malla', value: where.charAt(0).toUpperCase() + where.slice(1) }] : []),
+    ...(where ? [{ label: 'de la malla', value: where.charAt(0).toUpperCase() + where.slice(1) }] : []),
     ...(c.course_credits ? [{ label: 'Créditos', value: String(Number(c.course_credits)) }] : []),
     ...(c.is_elective ? [{ label: 'Tipo', value: 'Electivo' }] : []),
     ...(c.plan_year ? [{ label: 'Plan de estudios', value: String(c.plan_year) }] : []),
@@ -392,7 +398,7 @@ function buildCourse(
       `${shortName})` +
       (Object.keys(kinds).length ? `: ${describeKinds(kinds)}` : '') +
       (periodList.length ? `. Periodos ${periodList.slice(0, 3).join(', ')}` : '') +
-      '. Ábrelos en la app UniCali.',
+      '. Descárgalos gratis en UniCali.',
     158,
   );
 
@@ -421,10 +427,12 @@ function buildCourse(
       ? [
           {
             title: `Otros cursos de ${c.program_name}`,
+            layout: 'list' as const,
             links: others.map((s) => ({
               path: `${programPath}/${s.course_slug}`,
               label: displayCourseName(s.course_name),
               meta: `${s.material_count} ${Number(s.material_count) === 1 ? 'material' : 'materiales'}`,
+              count: Number(s.material_count),
             })),
           },
         ]
@@ -501,29 +509,38 @@ function buildBody(page: LibraryPageData) {
       : `<span${i === last ? ' aria-current="page"' : ''}>${escapeHtml(c.name)}</span>`))
     .join(' / ');
   const facts = page.facts.length
-    ? `<dl class="stat-grid">${page.facts
-        .map((f) => `<div class="stat"><dt>${escapeHtml(f.label)}</dt><dd>${escapeHtml(f.value)}</dd></div>`)
-        .join('')}</dl>`
+    ? `<ul class="facts">${page.facts
+        .map((f) => `<li><strong>${escapeHtml(f.value)}</strong> ${escapeHtml(f.label.toLowerCase())}</li>`)
+        .join('')}</ul>`
     : '';
   const materials = page.materials.length
-    ? `<section><h2>Materiales</h2><ul class="item-list">${page.materials
+    ? `<section><h2>Materiales</h2><ul class="file-list">${page.materials
         .map((m) => {
-          const meta = [m.academicPeriod, m.uploaderNickname ? `por ${m.uploaderNickname}` : null, `${m.downloads} descargas`]
+          const g = kindGlyph(m.kind);
+          const meta = [m.kindLabel + (m.hasSolutions ? ' con solucionario' : ''), m.academicPeriod, m.uploaderNickname ? `por ${m.uploaderNickname}` : null]
             .filter(Boolean).join(' · ');
-          return `<li class="item-card"><span class="kicker">${escapeHtml(m.kindLabel)}${m.hasSolutions ? ' · Con solucionario' : ''}</span>` +
-            `<a class="item-card__title" href="${escapeHtml(m.path)}">${escapeHtml(m.title)}</a>` +
-            `<span class="item-card__meta">${escapeHtml(meta)}</span></li>`;
+          return `<li class="file-row"><span class="file-glyph file-glyph--${g}">${svgIcon(kindPath(g))}</span>` +
+            `<span class="file-row__body"><a class="file-row__title" href="${escapeHtml(m.path)}">${escapeHtml(m.title)}</a>` +
+            `<span class="file-row__meta">${escapeHtml(meta)}</span></span>` +
+            `<span class="file-row__dl">${m.downloads}<small> descargas</small></span></li>`;
         })
         .join('')}</ul></section>`
     : '';
   const sections = page.sections
-    .map((s) =>
-      `<section><h2>${escapeHtml(s.title)}</h2><ul class="link-grid">${s.links
-        .map((l) =>
-          `<li><a class="link-card" href="${escapeHtml(l.path)}"><span class="link-card__label">${escapeHtml(l.label)}</span>` +
-          (l.meta ? `<span class="link-card__meta">${escapeHtml(l.meta)}</span>` : '') +
-          `</a></li>`)
-        .join('')}</ul></section>`)
+    .map((s) => {
+      const items = s.layout === 'list'
+        ? `<ul class="row-list">${s.links.map((l) =>
+            `<li><a class="row-link" href="${escapeHtml(l.path)}"><span class="row-link__label">${escapeHtml(l.label)}</span>` +
+            (l.count != null ? `<span class="row-link__count" title="${escapeHtml(l.meta ?? '')}">${l.count}</span>` : '') +
+            `</a></li>`).join('')}</ul>`
+        : `<ul class="link-grid">${s.links.map((l) =>
+            `<li><a class="link-card${l.icon ? ' link-card--icon' : ''}" href="${escapeHtml(l.path)}">` +
+            (l.icon ? `<span class="area-ico area-ico--${l.icon}">${svgIcon(areaPath(l.icon), 22)}</span>` : '') +
+            `<span class="link-card__text"><span class="link-card__label">${escapeHtml(l.label)}</span>` +
+            (l.meta ? `<span class="link-card__meta">${escapeHtml(l.meta)}</span>` : '') +
+            `</span></a></li>`).join('')}</ul>`;
+      return `<section><h2>${escapeHtml(s.title)}</h2>${items}</section>`;
+    })
     .join('');
   const pager = page.pagination
     ? `<nav aria-label="Paginación" class="pager">` +
@@ -532,18 +549,19 @@ function buildBody(page: LibraryPageData) {
       (page.pagination.nextPath ? `<a class="chip" href="${escapeHtml(page.pagination.nextPath)}">Siguiente →</a>` : '') +
       `</nav>`
     : '';
-  const ctas =
-    `<div class="cta-row">` +
-    (page.mallaPath ? `<a class="btn btn--ghost" href="${escapeHtml(page.mallaPath)}">Malla curricular de esta escuela</a>` : '') +
-    (page.calculatorPath ? `<a class="btn btn--ghost" href="${escapeHtml(page.calculatorPath)}">Calculadora de notas de esta escuela</a>` : '') +
-    `<a class="btn btn--primary" href="${PLAY_STORE_URL}" rel="noopener">Descargar UniCali</a></div>`;
+  const ctas = page.mallaPath || page.calculatorPath
+    ? `<div class="cta-row">` +
+      (page.mallaPath ? `<a class="btn btn--ghost" href="${escapeHtml(page.mallaPath)}">Ver la malla de esta carrera</a>` : '') +
+      (page.calculatorPath ? `<a class="btn btn--ghost" href="${escapeHtml(page.calculatorPath)}">Calcular mis notas</a>` : '') +
+      `</div>`
+    : '';
   return (
     `<article class="section-hero"><div class="container library">` +
     `<nav aria-label="Migas de pan">${crumbs}</nav>` +
     `<p class="kicker">Biblioteca · exámenes y apuntes</p>` +
     `<h1 class="display library__title">${escapeHtml(page.heading)}</h1><p class="page-lead">${escapeHtml(page.intro)}</p>` +
     facts + materials + pager + sections + ctas +
-    `<p class="page-lead library__note">Los archivos se abren en la app. ¿Tienes exámenes o apuntes de tu curso? Súbelos desde UniCali. UniCali es un proyecto independiente y no está afiliado a ninguna universidad.</p>` +
+    `<p class="library__note">¿Tienes exámenes o apuntes de tu curso? Compártelos desde la app UniCali. UniCali es un proyecto independiente y no está afiliado a ninguna universidad.</p>` +
     `</div></article>`
   );
 }

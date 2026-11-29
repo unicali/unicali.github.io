@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import SearchBox from '../../ui/SearchBox';
+import Icon from '../../ui/Icon';
+import { areaPath } from '../../lib/icons';
 import { hasStoredSession } from '../../data/webAuth';
 import { Helmet } from 'react-helmet-async';
 import { useServerRendered } from '../../lib/useServerRendered';
@@ -84,8 +86,9 @@ function ListView({ v }: { v: MallaListView }) {
           <ul>
             {g.items.map((i) => (
               <li key={i.path}>
-                <a className={`malla-list__item minimal-card${i.logo ? ' malla-list__item--logo' : ''}`} href={i.path}>
+                <a className={`malla-list__item minimal-card${i.logo || i.icon ? ' malla-list__item--logo' : ''}`} href={i.path}>
                   {i.logo ? <img className="uni-logo uni-logo--l" src={i.logo} alt="" width={48} height={48} loading="lazy" /> : null}
+                  {!i.logo && i.icon ? <span className={`area-ico area-ico--${i.icon}`}><Icon d={areaPath(i.icon)} size={22} /></span> : null}
                   <span className="malla-list__label">{i.label}</span>
                   <span className="kicker">{i.meta}</span>
                 </a>

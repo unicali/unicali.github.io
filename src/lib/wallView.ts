@@ -14,6 +14,13 @@ export const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com
 export const ANDROID_PACKAGE = 'com.mantra.unsap';
 export const ANONYMOUS_NAME = 'Anónimo';
 
+/** Tono estable del avatar (0–7) a partir del apodo: la misma persona, el mismo color. */
+export function avatarTone(name: string): number {
+  let h = 0;
+  for (const ch of name) h = (h * 31 + ch.codePointAt(0)!) >>> 0;
+  return h % 8;
+}
+
 /** Fila tal como la devuelven las RPCs públicas del Muro. */
 export interface PublicPostRow {
   public_id: string;

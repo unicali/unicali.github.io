@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { loadMemberFeed, setLike, type MemberPost } from '../../data/memberWall';
-import { formatDateEs } from '../../lib/wallView';
+import { avatarTone, formatDateEs } from '../../lib/wallView';
+import { UI_PATHS } from '../../lib/icons';
+import Icon from '../../ui/Icon';
 
 const initial = (name: string) => (name.trim().charAt(0) || '·').toUpperCase();
 
@@ -58,9 +60,11 @@ export default function MemberTimeline({ universitySlug, fallback }: {
         {posts.map((p) => (
           <li key={p.id}>
             <article className="tweet tweet--member">
-              <span className="tweet__avatar" aria-hidden="true">
-                {p.isAnonymous ? '?' : initial(p.author)}
-              </span>
+              {p.isAnonymous ? (
+                <span className="tweet__avatar tweet__avatar--anon" aria-hidden="true"><Icon d={UI_PATHS.mask} size={22} /></span>
+              ) : (
+                <span className={`tweet__avatar tweet__avatar--t${avatarTone(p.author)}`} aria-hidden="true">{initial(p.author)}</span>
+              )}
               <span className="tweet__body">
                 <span className="tweet__head">
                   <span className="tweet__author">{p.author}</span>
@@ -77,9 +81,9 @@ export default function MemberTimeline({ universitySlug, fallback }: {
                   <button type="button" className={`tweet__like${p.likedByMe ? ' is-on' : ''}`}
                           aria-pressed={p.likedByMe} onClick={() => toggle(p)}
                           aria-label={p.likedByMe ? 'Quitar me gusta' : 'Me gusta'}>
-                    {p.likedByMe ? '♥' : '♡'} {p.likes}
+                    <Icon d={UI_PATHS.heart} size={17} />{p.likes}
                   </button>
-                  <span>💬 {p.comments}</span>
+                  <span className="tweet__stat"><Icon d={UI_PATHS.comment} size={17} />{p.comments}</span>
                 </span>
               </span>
             </article>
