@@ -49,6 +49,10 @@
       "destination": "/api/post"
     },
     {
+      "source": "/r/:code",
+      "destination": "/api/ranking-invite"
+    },
+    {
       "source": "/muro",
       "destination": "/api/wall"
     },
