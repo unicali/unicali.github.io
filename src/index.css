@@ -1238,3 +1238,30 @@ body::after { opacity: 0.02; }
 .tweet__like.is-on .ico path { fill: currentColor; }
 
 .malla-list__item--logo .area-ico { grid-row: 1 / span 2; }
+
+/* ── Publicar y comentar en el muro ───────────────────────────────────── */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.composer { display: grid; grid-template-columns: 40px 1fr; gap: 0.75rem; padding: 0.95rem 1.1rem; border-bottom: 1px solid var(--border); }
+.composer__body { display: grid; gap: 0.5rem; min-width: 0; }
+.composer__input { width: 100%; resize: vertical; min-height: 2.6rem; border: 0; background: transparent; color: var(--text);
+  font: 400 1.05rem/1.45 var(--font-sans); outline: none; padding: 0.4rem 0; }
+.composer__input::placeholder { color: var(--text-dim); }
+.composer__bar { display: flex; align-items: center; gap: 0.75rem; border-top: 1px solid var(--border); padding-top: 0.55rem; }
+.composer__anon { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; color: var(--text-dim); cursor: pointer; margin-right: auto; }
+.composer__anon input { accent-color: var(--action); }
+.composer__count { font: 600 0.78rem/1 var(--font-mono); color: var(--text-dim); }
+.composer__count.is-over { color: var(--error); }
+.composer__error { margin: 0; color: var(--error); font-size: 0.85rem; }
+.composer__hint { margin: 0; font-size: 0.78rem; color: var(--text-dim); }
+.btn--s { min-height: 36px; padding: 0.4rem 1rem; font-size: 0.88rem; }
+.thread { margin-top: 0.6rem; padding-top: 0.6rem; border-top: 1px solid var(--border); display: grid; gap: 0.6rem; }
+.thread__state { margin: 0; font-size: 0.85rem; color: var(--text-dim); }
+.thread__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.7rem; }
+.thread__item { display: grid; grid-template-columns: 28px 1fr; gap: 0.55rem; }
+.thread__item--reply { margin-left: 1.8rem; }
+.thread__body { min-width: 0; }
+.thread__text { margin: 0.1rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.93rem; line-height: 1.45; }
+.thread__delete { margin-left: auto; background: none; border: 0; color: var(--text-dim); font-size: 0.78rem; cursor: pointer; padding: 0 0.2rem; }
+.thread__delete:hover { color: var(--error); }
+.thread__input { font-size: 0.95rem; min-height: 2.2rem; }
+.tweet__avatar--s { width: 28px; height: 28px; font-size: 0.8rem; }

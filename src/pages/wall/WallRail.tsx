@@ -2,12 +2,11 @@ import { useState } from 'react';
 import { UI_PATHS } from '../../lib/icons';
 import Icon from '../../ui/Icon';
 import JoinPrompt from '../../ui/JoinPrompt';
-import { PLAY_STORE_URL } from '../../lib/wallView';
 
 /**
  * Columna lateral del muro (escritorio, como X). Mismo marcado que wallRailHtml
- * en api/wall.ts. Sin cuenta, «Publicar» pide la cuenta; con cuenta, publicar
- * desde la web llega en la fase 4b: mientras tanto, la app.
+ * en api/wall.ts. Sin cuenta, «Publicar» pide la cuenta; con cuenta, lleva al
+ * cuadro de publicar (fase 4b).
  */
 export default function WallRail({ member }: { member: boolean }) {
   const [ask, setAsk] = useState(false);
@@ -17,9 +16,13 @@ export default function WallRail({ member }: { member: boolean }) {
         <h2 className="rail-card__title">¿Algo que contar?</h2>
         {member ? (
           <>
-            <p>Por ahora se publica desde la app. Muy pronto, también aquí.</p>
-            <a className="btn btn--primary rail-card__cta" href={PLAY_STORE_URL} rel="noopener">
-              <Icon d={UI_PATHS.pen} size={18} />Publicar en la app
+            <p>Escribe en el muro de tu universidad, con tu nombre o como anónimo.</p>
+            <a className="btn btn--primary rail-card__cta" href="/muro"
+               onClick={(e) => {
+                 const box = document.getElementById('composer-text');
+                 if (box) { e.preventDefault(); box.scrollIntoView({ block: 'center' }); box.focus(); }
+               }}>
+              <Icon d={UI_PATHS.pen} size={18} />Publicar
             </a>
           </>
         ) : (

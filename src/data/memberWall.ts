@@ -80,3 +80,119 @@ export async function setLike(postId: string, like: boolean): Promise<boolean> {
   }
   return like;
 }
+
+/* ── Fase 4b: publicar y comentar ──────────────────────────────────────────
+ * Mismo camino que la app (campus_repository.createPost / createComment):
+ * INSERT directo; el servidor decide todo lo demás. Comprobado con un cliente
+ * modificado (CAMBIO-0068): reescribe contadores, fechas, apodo, carrera, foto
+ * e identificador; exige ser miembro verificado; frena ráfagas; rechaza vacíos
+ * y comunidades de otra universidad. Aquí solo se envía lo que la persona escribe.
+ */
+
+export const MAX_TEXT = 2000;
+
+export type WallWriteProblem = 'rate_limited' | 'empty' | 'too_long' | 'not_allowed' | 'network';
+
+export class WallWriteError extends Error {
+  readonly problem: WallWriteProblem;
+  constructor(problem: WallWriteProblem) {
+    super(problem);
+    this.problem = problem;
+  }
+}
+
+function toWriteProblem(err: { code?: string; message?: string }): WallWriteProblem {
+  const msg = err.message ?? '';
+  if (msg.includes('RATE_LIMIT_EXCEEDED')) return 'rate_limited';
+  if (err.code === '23514') return msg.includes('max_len') ? 'too_long' : 'empty';
+  if (err.code === '42501' || msg.includes('COMMUNITY_FORBIDDEN')) return 'not_allowed';
+  return 'network';
+}
+
+/** Con quién publico y en qué muro: solo se publica en el de la propia universidad. */
+export interface WallIdentity { nickname: string; universitySlug: string | null; isBanned: boolean }
+
+export async function loadWallIdentity(): Promise<WallIdentity | null> {
+  const db = await webAuthClient();
+  const { data: { session } } = await db.auth.getSession();
+  if (!session) return null;
+  const [{ data: rows }, { data: verdict }] = await Promise.all([db.rpc('get_my_full_profile'), db.rpc('check_my_identity')]);
+  const p = Array.isArray(rows) ? rows[0] : null;
+  if (!p) return null;
+  const short = (verdict as { university?: string | null } | null)?.university ?? null;
+  let universitySlug: string | null = null;
+  if (short) {
+    const { data: u } = await db.from('universities').select('slug').eq('short_name', short).maybeSingle();
+    universitySlug = typeof u?.slug === 'string' ? u.slug : null;
+  }
+  return { nickname: String(p.nickname ?? ''), universitySlug, isBanned: Boolean(p.is_banned) };
+}
+
+function cleanText(text: string): string {
+  const t = text.trim();
+  if (!t) throw new WallWriteError('empty');
+  if (t.length > MAX_TEXT) throw new WallWriteError('too_long');
+  return t;
+}
+
+export async function createPost(text: string, nickname: string, anonymous: boolean): Promise<void> {
+  const content = cleanText(text);
+  const db = await webAuthClient();
+  const { data: { session } } = await db.auth.getSession();
+  if (!session) throw new WallWriteError('not_allowed');
+  const { error } = await db.from('posts').insert({
+    user_id: session.user.id,
+    content,
+    author_nickname: nickname, // el servidor lo reemplaza por el del perfil (o lo oculta si es anónimo)
+    is_anonymous: anonymous,
+  });
+  if (error) throw new WallWriteError(toWriteProblem(error));
+}
+
+export interface MemberComment {
+  id: string;
+  content: string;
+  author: string;
+  isAnonymous: boolean;
+  createdAt: string;
+  isMine: boolean;
+  isReply: boolean;
+}
+
+export async function loadComments(postId: string): Promise<MemberComment[] | null> {
+  const db = await webAuthClient();
+  const { data, error } = await db.rpc('get_post_comments', { p_post_id: postId });
+  if (error || !Array.isArray(data)) return null;
+  // Nunca se usa user_id (en los anónimos llega vacío; aun así, la web no lo lee).
+  return data.map((r: Record<string, unknown>) => ({
+    id: String(r.id),
+    content: String(r.content ?? ''),
+    author: String(r.author_nickname ?? (r.is_anonymous ? 'Anónimo' : 'Usuario')),
+    isAnonymous: Boolean(r.is_anonymous),
+    createdAt: String(r.created_at),
+    isMine: Boolean(r.is_mine),
+    isReply: r.root_comment_id != null,
+  }));
+}
+
+export async function createComment(postId: string, text: string, nickname: string, anonymous: boolean): Promise<void> {
+  const content = cleanText(text);
+  const db = await webAuthClient();
+  const { data: { session } } = await db.auth.getSession();
+  if (!session) throw new WallWriteError('not_allowed');
+  const { error } = await db.from('comments').insert({
+    user_id: session.user.id,
+    post_id: postId,
+    content,
+    author_nickname: nickname,
+    is_anonymous: anonymous,
+  });
+  if (error) throw new WallWriteError(toWriteProblem(error));
+}
+
+/** Borra lo propio. La política solo deja borrar filas cuyo user_id es el de la sesión. */
+export async function deleteOwn(table: 'posts' | 'comments', id: string): Promise<void> {
+  const db = await webAuthClient();
+  const { error } = await db.from(table).delete().eq('id', id);
+  if (error) throw new WallWriteError('network');
+}
