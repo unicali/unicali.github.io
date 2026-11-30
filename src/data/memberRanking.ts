@@ -1,15 +1,18 @@
 import { webAuthClient } from './webAuth';
-import { toInviteCode, toRankingView, type RankingScope, type RankingView } from '../domain/Ranking';
+import {
+  toHistogram, toHistory, toInviteCode, toMyCourses, toRankingView, toSectionRanking,
+  type Histogram, type HistoryPoint, type MyCourse, type RankingScope, type RankingView, type SectionRanking,
+} from '../domain/Ranking';
 
 /**
- * Ranking académico de miembro en la web (SPEC-0009). Solo lectura, mismos
- * contratos que la app:
+ * Ranking académico de miembro en la web (SPEC-0009). SOLO LECTURA, con las
+ * mismas funciones que la app y ninguna nueva:
  *   · get_career_ranking: el servidor decide cohorte, periodo, reciprocidad,
- *     quórum y desbloqueo. Los parámetros de carrera y periodo son pistas que el
- *     servidor ignora (se mandan vacíos); `p_scope` siempre explícito.
- *   · get_my_ranking_invite: el enlace de MI cohorte (no da acceso a nada).
- *   · report_ranking_invite_landed: mide si una invitación llegó a su cohorte o
- *     se reenvió a otra. Con tope por hora en el servidor.
+ *     quórum y desbloqueo. Carrera y periodo son pistas que ignora (van vacías);
+ *     `p_scope` siempre explícito.
+ *   · get_grade_histogram / get_course_ranking: agregados y alias, con quórum.
+ *   · get_my_period_grades / get_my_academic_history: SOLO lo propio (auth.uid()).
+ *   · get_my_ranking_invite / report_ranking_invite_landed: invitación de cohorte.
  * La web nunca escribe notas, libreta ni alias: eso exige la app (portal + App Check).
  */
 
@@ -18,16 +21,16 @@ export type RankingLoad =
   | { kind: 'view'; view: RankingView }
   | { kind: 'error' };
 
-export async function loadRanking(scope: 'unlock' | RankingScope = 'unlock'): Promise<RankingLoad> {
+async function signedInClient() {
   const db = await webAuthClient();
   const { data: { session } } = await db.auth.getSession();
-  if (!session || session.user.is_anonymous) return { kind: 'signed_out' };
-  const { data, error } = await db.rpc('get_career_ranking', {
-    p_career: '',
-    p_period: '',
-    p_limit: 50,
-    p_scope: scope,
-  });
+  return session && !session.user.is_anonymous ? db : null;
+}
+
+export async function loadRanking(scope: 'unlock' | RankingScope = 'unlock'): Promise<RankingLoad> {
+  const db = await signedInClient();
+  if (!db) return { kind: 'signed_out' };
+  const { data, error } = await db.rpc('get_career_ranking', { p_career: '', p_period: '', p_limit: 100, p_scope: scope });
   if (error) {
     // Sin perfil de campus o sin cuenta real: el servidor lo dice con 42501 / ACCOUNT_REQUIRED.
     if (error.code === '42501' || /ACCOUNT_REQUIRED|APP_CHECK_REQUIRED/.test(error.message ?? '')) {
@@ -38,20 +41,50 @@ export async function loadRanking(scope: 'unlock' | RankingScope = 'unlock'): Pr
   return { kind: 'view', view: toRankingView(data) };
 }
 
+export async function loadHistogram(period: string | null): Promise<Histogram | null> {
+  const db = await signedInClient();
+  if (!db) return null;
+  const { data, error } = await db.rpc('get_grade_histogram', { p_career: '', p_period: period ?? '' });
+  return error ? null : toHistogram(data);
+}
+
+export async function loadHistory(): Promise<HistoryPoint[]> {
+  const db = await signedInClient();
+  if (!db) return [];
+  const { data, error } = await db.rpc('get_my_academic_history');
+  return error ? [] : toHistory(data);
+}
+
+export async function loadMyCourses(period: string | null): Promise<MyCourse[]> {
+  const db = await signedInClient();
+  if (!db || !period) return [];
+  const { data, error } = await db.rpc('get_my_period_grades', { p_period: period });
+  return error ? [] : toMyCourses(data).courses;
+}
+
+export async function loadSectionRanking(course: MyCourse, period: string | null, limit = 30): Promise<SectionRanking | null> {
+  const db = await signedInClient();
+  if (!db || !period) return null;
+  const { data, error } = await db.rpc('get_course_ranking', {
+    p_course_name: course.name,
+    p_group_code: course.group ?? '',
+    p_period: period,
+    p_limit: Math.min(Math.max(limit, 1), 50),
+  });
+  return error ? null : toSectionRanking(data);
+}
+
 export async function getMyInviteUrl(): Promise<string | null> {
-  const db = await webAuthClient();
+  const db = await signedInClient();
+  if (!db) return null;
   const { data, error } = await db.rpc('get_my_ranking_invite');
   if (error || !data || typeof data !== 'object') return null;
   const url = (data as Record<string, unknown>).url;
-  // Solo un enlace propio: nunca se comparte una URL que el servidor no haya construido así.
+  // Solo un enlace propio: nunca se comparte una URL que el servidor no construyó así.
   return typeof url === 'string' && /^https:\/\/www\.unicali\.app\/r\/[1-9A-HJ-NP-Za-km-z]{10}$/.test(url) ? url : null;
 }
 
-export interface InviteSummary {
-  career: string | null;
-  admissionYear: number | null;
-  university: string | null;
-}
+export interface InviteSummary { career: string | null; admissionYear: number | null; university: string | null }
 
 /** Datos AGREGADOS de una invitación (los mismos de la vista previa pública). */
 export async function getInviteSummary(rawCode: string | null): Promise<InviteSummary | null> {
@@ -79,6 +112,6 @@ export async function reportInviteLanded(rawCode: string | null): Promise<void> 
   } catch {
     return;
   }
-  const db = await webAuthClient();
-  await db.rpc('report_ranking_invite_landed', { p_code: code });
+  const db = await signedInClient();
+  if (db) await db.rpc('report_ranking_invite_landed', { p_code: code });
 }

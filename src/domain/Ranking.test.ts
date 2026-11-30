@@ -1,12 +1,15 @@
-// node --test --experimental-strip-types src/domain/Ranking.test.ts
+// npm test  (node --test --experimental-strip-types)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cohortLabel, inviteIsForOthers, missingText, titleCaseEs, toInviteCode, toRankingView } from './Ranking.ts';
+import {
+  aliasAvatar, cohortLabel, inviteIsForOthers, missingText, tierCounts, tierOf, titleCaseEs,
+  toHistogram, toHistory, toInviteCode, toMyCourses, toRankingView, toSectionRanking, weightedAverage,
+} from './Ranking.ts';
 
 const open = {
   access: 'ok', quorum_met: true, quorum_required: 5, total_participants: 7, stale_count: 0, cohort_size: 7,
   scope: 'promotion', admission_year: 2025, career: 'ECONOMÍA', period: '2026-A', has_alias: true,
-  promotion_available: true, invite_enabled: true, user_rank: 3,
+  promotion_available: true, invite_enabled: true, user_rank: 3, prev_rank: 5, prev_period: '2025-B',
   top: [
     { rank: 1, user_id: 'random-uuid', nickname: 'Ascensius', avatar_url: 'https://x/a.png', is_current_user: false, ranking_average: 16.78, delta: null },
     { rank: 2, user_id: 'random-uuid-2', nickname: null, avatar_url: null, is_current_user: false, ranking_average: 15.1 },
@@ -14,39 +17,89 @@ const open = {
   user_entry: { rank: 3, user_id: 'my-real-uuid', nickname: null, avatar_url: 'https://lh3/me', is_current_user: true, ranking_average: 14.2, delta: 2 },
 };
 
-test('abierto: filas sin user_id ni avatar, alias o «Anónimo»', () => {
+test('abierto: filas sin user_id ni foto; alias o «Anónimo»', () => {
   const v = toRankingView(open);
   assert.equal(v.kind, 'open');
   if (v.kind !== 'open') return;
-  assert.equal(v.rows.length, 2);
   assert.equal(v.rows[1].alias, 'Anónimo');
   for (const r of [...v.rows, v.me!]) {
-    assert.ok(!('user_id' in r) && !('avatar_url' in r) && !('avatarUrl' in r), 'no se guardan identidades');
+    assert.deepEqual(Object.keys(r).sort(), ['alias', 'average', 'delta', 'isMe', 'rank']);
   }
   assert.equal(v.me?.rank, 3);
-  assert.equal(v.me?.isMe, true);
-  assert.equal(cohortLabel(v.base, titleCaseEs), 'Ingreso 2025 · Economía');
+  assert.equal(v.prevRank, 5);
+  assert.equal(cohortLabel(v.base, titleCaseEs), 'Economía · Ingreso 2025');
 });
 
-test('falta algo que solo se hace en la app', () => {
-  assert.deepEqual((toRankingView({ ...open, access: 'stale' }) as { pending: string[] }).pending, ['grades']);
-  assert.deepEqual((toRankingView({ ...open, access: 'needs_transcript' }) as { pending: string[] }).pending, ['transcript']);
-  assert.deepEqual((toRankingView({ ...open, access: 'needs_year' }) as { pending: string[] }).pending, ['year']);
-  assert.deepEqual((toRankingView({ ...open, has_alias: false }) as { pending: string[] }).pending, ['alias']);
+test('puerta: pasos hechos y pendientes, en el orden de la app', () => {
+  const s = toRankingView({ ...open, access: 'stale' });
+  assert.equal(s.kind, 'needs_app');
+  if (s.kind === 'needs_app') { assert.deepEqual(s.pending, ['grades']); assert.deepEqual(s.done, ['alias', 'transcript']); }
+  const a = toRankingView({ ...open, has_alias: false, access: 'needs_transcript' });
+  if (a.kind === 'needs_app') assert.deepEqual(a.pending, ['alias', 'transcript']);
+  assert.equal(toRankingView({ ...open, access: 'needs_year' }).kind, 'needs_app');
   assert.equal(toRankingView({ ...open, access: 'needs_account' }).kind, 'needs_account');
   assert.equal(toRankingView(null).kind, 'needs_account');
-  // Un acceso desconocido nunca se trata como «ok».
-  assert.equal(toRankingView({ ...open, access: 'locked' }).kind, 'needs_app');
+  assert.equal(toRankingView({ ...open, access: 'locked' }).kind, 'needs_app', 'un acceso desconocido nunca es «ok»');
 });
 
-test('en formación: solo lo que falta; en pausa si entraron suficientes', () => {
+test('formación y pausa: solo lo que falta, nunca el umbral', () => {
   const f = toRankingView({ ...open, quorum_met: false, total_participants: 2, stale_count: 0, cohort_size: 2 });
   assert.equal(f.kind, 'forming');
   if (f.kind === 'forming') { assert.equal(f.missing, 3); assert.equal(f.filled, 2); }
-  const p = toRankingView({ ...open, quorum_met: false, total_participants: 3, stale_count: 2, cohort_size: 5 });
-  assert.equal(p.kind, 'paused');
-  assert.equal(missingText(1), '¡Falta 1 compañero para activarlo!');
-  assert.ok(!missingText(3).includes('5'));
+  assert.equal(toRankingView({ ...open, quorum_met: false, total_participants: 3, stale_count: 2, cohort_size: 5 }).kind, 'paused');
+  assert.equal(missingText(1), 'Falta 1 compañero para activarlo');
+  assert.ok(!/\b5\b|de 5/.test(missingText(3)));
+});
+
+test('mis cursos: proyección como la app; cerrado = acumulado', () => {
+  const { courses } = toMyCourses({
+    period: '2026-B',
+    courses: [
+      { name: 'CÁLCULO FINANCIERO', group: 'C', credits: 3, accumulated: 6.79, graded_weight: 66,
+        evaluations: [{ name: 'EXAMEN 1', score: 0, weight: 13 }] },
+      { name: 'ÉTICA', group: 'A', credits: 2, accumulated: 15.4, graded_weight: 100, evaluations: [] },
+      { name: 'SIN NOTAS', group: 'B', credits: 4, accumulated: 0, graded_weight: 0, evaluations: [] },
+      { name: '', group: 'X' }, 'basura',
+    ],
+  });
+  assert.equal(courses.length, 3);
+  assert.equal(courses[0].grade, 10.29); // 6.79 × 100 / 66
+  assert.equal(courses[1].grade, 15.4);
+  assert.equal(courses[1].closed, true);
+  assert.equal(courses[2].grade, null);
+  assert.equal(weightedAverage(courses), 12.33); // (10.29×3 + 15.4×2) / 5
+  assert.equal(weightedAverage([]), null);
+});
+
+test('sección: sin quórum no hay puesto ni lista', () => {
+  const closed = toSectionRanking({ access: 'ok', quorum_met: false, quorum_required: 5, total_participants: 3, top: [{ rank: 1, nickname: 'x', grade: 18 }] });
+  assert.equal(closed.open, false);
+  assert.equal(closed.rows.length, 0);
+  assert.equal(closed.missing, 2);
+  const ok = toSectionRanking({ access: 'ok', quorum_met: true, total_participants: 9, user_rank: 4, cohort_average: 14.1, top: [{ rank: 1, nickname: 'basado', grade: 15.8, avatar_url: null }] });
+  assert.equal(ok.rank, 4);
+  assert.equal(ok.rows[0].average, 15.8);
+  assert.equal(toSectionRanking({ access: 'locked', quorum_met: true, user_rank: 1 }).rank, null);
+});
+
+test('niveles: cubetas enteras a escalones, valores hostiles descartados', () => {
+  const h = toHistogram({ quorum_met: true, cohort_size: 9, cohort_average: 14.2, buckets: [
+    { score_floor: 10, student_count: 1 }, { score_floor: 11, student_count: 2 }, { score_floor: 15, student_count: 3 },
+    { score_floor: 18, student_count: 3 }, { score_floor: 99, student_count: 5 }, { score_floor: 12, student_count: -4 },
+  ] });
+  assert.deepEqual(tierCounts(h), { sobresaliente: 3, notable: 3, aprobado: 2, desaprobado: 1 });
+  assert.equal(tierOf(17.99).id, 'notable');
+  assert.equal(tierOf(18).id, 'sobresaliente');
+  assert.equal(tierOf(10.5).id, 'desaprobado');
+});
+
+test('histórico ordenado; filas inválidas fuera', () => {
+  const h = toHistory([
+    { period: '2026-B', average: 12.9, credits: null, in_progress: true },
+    { period: '2025-A', average: 15.09, credits: 23 }, { period: null, average: 3 }, 'x',
+  ]);
+  assert.deepEqual(h.map((p) => p.period), ['2025-A', '2026-B']);
+  assert.equal(h[1].inProgress, true);
 });
 
 test('código de invitación: solo base58×10', () => {
@@ -62,5 +115,11 @@ test('invitación reenviada a otra promoción o carrera', () => {
   assert.equal(inviteIsForOthers({ career: 'Economía', admissionYear: 2025 }, v.base), false);
   assert.equal(inviteIsForOthers({ career: 'Economía', admissionYear: 2024 }, v.base), true);
   assert.equal(inviteIsForOthers({ career: 'Enfermería', admissionYear: 2025 }, v.base), true);
-  assert.equal(inviteIsForOthers(null, v.base), false);
+});
+
+test('formato y avatar del alias', () => {
+  assert.equal(titleCaseEs('CÁLCULO III DE INGENIERÍA'), 'Cálculo III de Ingeniería');
+  assert.equal(aliasAvatar('Ascensius').initials, 'AS');
+  assert.equal(aliasAvatar('El Búho').initials, 'EB');
+  assert.equal(aliasAvatar('x').hue, aliasAvatar('x').hue);
 });

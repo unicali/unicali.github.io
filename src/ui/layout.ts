@@ -12,7 +12,7 @@
  */
 export type Surface = 'marketing' | 'app' | 'auth';
 
-const APP_PREFIXES = ['/inicio', '/malla', '/biblioteca', '/d/', '/muro', '/p/', '/calculadora', '/herramientas', '/perfil', '/subir'];
+const APP_PREFIXES = ['/inicio', '/malla', '/biblioteca', '/d/', '/muro', '/p/', '/calculadora', '/herramientas', '/perfil', '/subir', '/ranking'];
 const AUTH_PREFIXES = ['/ingresar', '/registro', '/auth/'];
 
 export function surfaceFor(pathname: string): Surface {

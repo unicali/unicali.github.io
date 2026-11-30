@@ -184,6 +184,8 @@ export async function loadMyPlanProgress(): Promise<MyPlanProgress | null> {
 export async function signOut(): Promise<void> {
   const db = await webAuthClient();
   await db.auth.signOut({ scope: 'local' });
+  // Lo que se guardó de ESTA cuenta (módulos de su universidad) se va con ella.
+  try { localStorage.removeItem('unicali-modules'); } catch { /* sin storage */ }
 }
 
 /** Sin cargar supabase-js: ¿hay una sesión guardada en este navegador? (solo UI, no seguridad). */

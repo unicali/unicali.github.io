@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import SearchBox from '../../ui/SearchBox';
 import RecentMaterials from '../library/RecentMaterials';
 import { hasStoredSession } from '../../data/webAuth';
+import { cachedModuleOn, RANKING_MODULE } from '../../data/universityModules';
 import type { MyPlanProgress } from '../../domain/Session';
 
 /**
@@ -14,7 +15,6 @@ const MODULES = [
   { href: '/malla', title: 'Mallas', text: 'Tu plan de estudios: qué necesita cada curso y qué desbloquea.' },
   { href: '/biblioteca', title: 'Biblioteca', text: 'Exámenes y apuntes de tu curso, compartidos por estudiantes.' },
   { href: '/muro', title: 'Muro', text: 'Lo que pasa en tu campus, con confesiones anónimas.' },
-  { href: '/ranking', title: 'Ranking', text: 'Compara tu promedio con tu promoción, de forma anónima.' },
   { href: '/calculadora', title: 'Calculadora de notas', text: 'Tu promedio ponderado y la nota que necesitas para aprobar.' },
 ];
 
@@ -33,6 +33,15 @@ export default function AppHome() {
   }, [signedIn]);
 
   const approved = plan ? Object.keys(plan.approved).length : 0;
+  // El Ranking es un módulo de cuenta: solo donde la universidad lee notas del portal.
+  const [ranking, setRanking] = useState(() => cachedModuleOn(RANKING_MODULE) === true);
+  useEffect(() => {
+    if (!signedIn) return;
+    import('../../data/universityModules').then((m) => m.refreshModules()).then(() => setRanking(cachedModuleOn(RANKING_MODULE) === true)).catch(() => {});
+  }, [signedIn]);
+  const modules = ranking
+    ? [...MODULES.slice(0, 3), { href: '/ranking', title: 'Ranking', text: 'Compara tu promedio con tu promoción, de forma anónima.' }, ...MODULES.slice(3)]
+    : MODULES;
 
   return (
     <article className="app-home">
@@ -60,7 +69,7 @@ export default function AppHome() {
         ) : null}
 
         <ul className="app-home__grid">
-          {MODULES.map((m) => (
+          {modules.map((m) => (
             <li key={m.href}>
               <a className="link-card app-home__card" href={m.href}>
                 <span className="link-card__label">{m.title}</span>
