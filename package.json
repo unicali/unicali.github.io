@@ -5,8 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && node scripts/generate-shell.mjs && node scripts/prerender.mjs && node scripts/generate-og.mjs && node scripts/generate-sitemap.mjs",
+    "build": "node scripts/check-sw-denylist.mjs && tsc -b && vite build && node scripts/generate-shell.mjs && node scripts/prerender.mjs && node scripts/generate-og.mjs && node scripts/generate-sitemap.mjs",
     "lint": "eslint .",
+    "test": "node --test --experimental-strip-types src/domain/*.test.ts",
     "preview": "vite preview",
     "seo:ingest": "node --env-file=.env.local scripts/seo/ingest-plans.mjs",
     "seo:pages": "node --env-file=.env.local scripts/seo/generate-pages.mjs",

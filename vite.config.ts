@@ -62,6 +62,11 @@ export default defineConfig({
           /^\/malla(\/|$)/,
           /^\/p\//,
           /^\/muro(\/|$)/,
+          // Invitación al Ranking (api/ranking-invite). Faltaba: con el SW instalado
+          // —todo el que ya visitó el sitio, y por eso todo el que tiene sesión—
+          // /r/<código> salía como el 404 del SPA (2026-11-29). La lista se
+          // contrasta con vercel.json en scripts/check-sw-denylist.mjs.
+          /^\/r\//,
           /^\/sitemap/,
           /^\/\.well-known\//,
         ],

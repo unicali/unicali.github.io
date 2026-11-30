@@ -55,6 +55,14 @@ function openUrl(code: string | null) {
   );
 }
 
+/**
+ * El ranking en la web (SPEC-0009). Sin sesión, /ranking lleva a /ingresar y
+ * vuelve con el contexto de la invitación.
+ */
+function webUrl(code: string | null) {
+  return code ? `/ranking?invite=${code}` : '/ranking';
+}
+
 /** Imagen de la vista previa: estática por estado, servida del CDN al instante. */
 function ogImage(info: InviteInfo | null) {
   if (!info) return { url: `${SITE_URL}/og/ranking-faltan-5.png?v=1`, alt: 'Ranking académico de UniCali' };
@@ -94,10 +102,12 @@ function page(code: string | null, info: InviteInfo | null) {
   const career = info?.career ? titleCase(info.career) : 'tu carrera';
   const uni = info?.university ? ` · ${info.university}` : '';
   const title = info ? `Ranking de ${career}${uni}` : 'Ranking académico · UniCali';
-  const question = info?.admission_year
-    ? `¿Qué puesto ocupas entre quienes ingresaron contigo en ${info.admission_year}?`
-    : '¿Qué puesto ocupas entre quienes ingresaron contigo?';
-  const description = `${question} Entras con un alias: nadie ve tu nombre ni tus notas.`;
+  // Breve: qué haces (comparar tu promedio), con quién (tu promoción) y la
+  // tranquilidad (anónimo). La carrera ya va en el título y lo que falta en la imagen.
+  const description = info?.admission_year
+    ? `Compara tu promedio con tu promoción ${info.admission_year}, de forma anónima.`
+    : 'Compara tu promedio con tu promoción, de forma anónima.';
+  const question = description;
   const image = ogImage(info);
   const missing = info ? Math.max(info.quorum - info.entered, 0) : null;
 
@@ -160,6 +170,7 @@ function page(code: string | null, info: InviteInfo | null) {
     .btn { display: block; text-align: center; text-decoration: none; font-weight: 700; padding: 14px; border-radius: 12px; margin-top: 12px; }
     .primary { background: var(--wine); color: #fff; }
     .secondary { border: 1px solid var(--line); color: var(--ink); }
+    .link { color: var(--ink2); font-weight: 600; padding: 10px; }
     .note { font-size: 13px; color: var(--ink2); margin-top: 16px; line-height: 1.45; }
   </style>
 </head>
@@ -176,11 +187,13 @@ function page(code: string | null, info: InviteInfo | null) {
         <li>Solo cuentan compañeros con sus notas al día: la comparación es justa.</li>
         <li>Toma unos 2 minutos.</li>
       </ul>
-      <a class="btn primary" href="${escapeHtml(openUrl(code))}">Abrir en UniCali</a>
-      <a class="btn secondary" href="${escapeHtml(playUrl(code))}" rel="noopener">Descargar UniCali</a>
+      <a class="btn primary" id="open-app" href="${escapeHtml(openUrl(code))}">Abrir en la app</a>
+      <a class="btn secondary" id="open-web" href="${escapeHtml(webUrl(code))}">Ver en la web</a>
+      <a class="btn link" href="${escapeHtml(playUrl(code))}" rel="noopener">Descargar UniCali</a>
       <p class="note">¿Ingresaste otro año o estudias otra carrera? No pasa nada: al entrar verás el ranking de los tuyos.</p>
     </div>
   </main>
+  <script src="/r-session.js" defer></script>
 </body>
 </html>`;
 }

@@ -14,6 +14,7 @@ const MODULES = [
   { href: '/malla', title: 'Mallas', text: 'Tu plan de estudios: qué necesita cada curso y qué desbloquea.' },
   { href: '/biblioteca', title: 'Biblioteca', text: 'Exámenes y apuntes de tu curso, compartidos por estudiantes.' },
   { href: '/muro', title: 'Muro', text: 'Lo que pasa en tu campus, con confesiones anónimas.' },
+  { href: '/ranking', title: 'Ranking', text: 'Compara tu promedio con tu promoción, de forma anónima.' },
   { href: '/calculadora', title: 'Calculadora de notas', text: 'Tu promedio ponderado y la nota que necesitas para aprobar.' },
 ];
 

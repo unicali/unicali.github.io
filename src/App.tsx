@@ -31,6 +31,8 @@ const AuthCallback = React.lazy(() => import('./pages/account/AuthCallback'));
 const ProfilePage = React.lazy(() => import('./pages/account/ProfilePage'));
 const WallPost = React.lazy(() => import('./pages/WallPost'));
 const WallHub = React.lazy(() => import('./pages/WallHub'));
+const RankingPage = React.lazy(() => import('./pages/ranking/RankingPage'));
+const RankingInviteRoute = React.lazy(() => import('./pages/ranking/RankingInviteRoute'));
 
 import BlurBackdrop from './ui/BlurBackdrop';
 import AppShell from './ui/AppShell';
@@ -244,6 +246,8 @@ const App: React.FC = () => {
             <Route path="/subir" element={<UploadPage />} />
             <Route path="/auth/callback" element={<AuthCallback />} />
             <Route path="/perfil" element={<ProfilePage />} />
+            <Route path="/ranking" element={<RankingPage />} />
+            <Route path="/r/:code" element={<RankingInviteRoute />} />
             <Route path="/malla" element={<MallaPage />} />
             <Route path="/malla/:uni" element={<MallaPage />} />
             <Route path="/malla/:uni/:program" element={<MallaPage />} />

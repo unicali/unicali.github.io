@@ -1,0 +1,45 @@
+/* Ranking académico (SPEC-0009). Tokens del sitio: guinda, crema, Newsreader/Geist. */
+.ranking__inner { max-width: 640px; padding-top: 2.5rem; padding-bottom: 4rem; }
+.ranking__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.ranking__title { font-size: clamp(2rem, 6vw, 2.8rem); margin: 0.25rem 0 0.35rem; line-height: 1.05; }
+.ranking__meta { color: var(--text-dim); margin: 0; font-size: 0.92rem; }
+.ranking__share { flex-shrink: 0; }
+.ranking__note { margin: 1rem 0 0; padding: 0.75rem 1rem; border-radius: var(--radius-m);
+  background: var(--primary-soft); color: var(--text); font-size: 0.95rem; }
+
+.ranking__tabs { display: flex; gap: 6px; margin-top: 1.5rem; padding: 4px; border-radius: var(--radius-pill);
+  background: var(--bg-subtle); width: fit-content; max-width: 100%; }
+.ranking__tab { border: 0; background: transparent; color: var(--text-dim); font: inherit; font-weight: 600;
+  padding: 0.5rem 1rem; border-radius: var(--radius-pill); cursor: pointer; }
+.ranking__tab.is-active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-card); }
+
+.ranking__card { margin-top: 1.5rem; padding: 1.5rem; display: grid; gap: 0.75rem; justify-items: start; }
+.ranking__h2 { margin: 0; font-size: 1.3rem; }
+.ranking__tasks { margin: 0; padding-left: 1.1rem; color: var(--text-dim); line-height: 1.7; }
+
+.ranking__meter { display: flex; gap: 6px; width: 100%; max-width: 320px; }
+.ranking__meter span { flex: 1; height: 10px; border-radius: 5px; border: 1.5px solid var(--border-strong); }
+.ranking__meter span.on { background: var(--action); border-color: var(--action); }
+
+.ranking__me { margin-top: 1.5rem; padding: 1.25rem 1.5rem; display: grid; gap: 0.15rem; }
+.ranking__me-rank { font-size: clamp(3rem, 9vw, 4.2rem); line-height: 1; color: var(--on-action); }
+
+.ranking__list { list-style: none; margin: 1.25rem 0 0; padding: 0; border-top: 1px solid var(--border); }
+.ranking__row { display: grid; grid-template-columns: 2.5rem 1fr auto 4rem; align-items: center; gap: 0.75rem;
+  padding: 0.8rem 0.25rem; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+.ranking__row.is-me { background: var(--primary-soft); border-radius: var(--radius-s); }
+.ranking__row.is-pinned { position: sticky; bottom: 0.5rem; background: var(--surface); box-shadow: var(--shadow-card);
+  border: 1px solid var(--border); }
+.ranking__pos { font-family: var(--font-mono); color: var(--text-dim); text-align: center; }
+.ranking__row.is-podium .ranking__pos { color: var(--gold); font-weight: 700; }
+.ranking__alias { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ranking__avg { font-family: var(--font-mono); text-align: right; }
+.ranking__delta { font-size: 0.8rem; font-family: var(--font-mono); }
+.ranking__delta.up { color: var(--success); }
+.ranking__delta.down { color: var(--error); }
+
+.ranking__skeleton { display: grid; gap: 10px; margin-top: 1.5rem; }
+.ranking__skeleton span { height: 44px; border-radius: var(--radius-s); background: var(--bg-subtle);
+  animation: ranking-pulse 1.4s ease-in-out infinite; }
+@keyframes ranking-pulse { 50% { opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) { .ranking__skeleton span { animation: none; } }
