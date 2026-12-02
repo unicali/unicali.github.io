@@ -75,8 +75,7 @@ const AboutGabriel: React.FC = () => {
           </header>
 
           <section className={styles.bio}>
-            <p>Hola, soy José Gabriel. Estudio Economía en la Universidad Nacional de San Agustín y soy becario de Pronabec.</p>
-            <p>Me interesa la tecnología. En mi tiempo libre programo y construyo herramientas digitales pensadas para estudiantes.</p>
+            <p>Hola, soy José Gabriel. Me interesa la tecnología: en mi tiempo libre programo y construyo herramientas digitales pensadas para estudiantes como yo.</p>
           </section>
         </div>
       </article>
