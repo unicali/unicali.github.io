@@ -14,6 +14,7 @@ const GuideRSU        = React.lazy(() => import('./pages/guides/GuideRSU'));
 const GradeCalculator = React.lazy(() => import('./pages/tools/GradeCalculator'));
 const AboutUs         = React.lazy(() => import('./pages/AboutUs'));
 const Developers      = React.lazy(() => import('./pages/Developers'));
+const AboutGabriel    = React.lazy(() => import('./pages/AboutGabriel'));
 const DevRoom         = React.lazy(() => import('./pages/DevRoom'));
 const Versions        = React.lazy(() => import('./pages/Versions'));
 const Reviews         = React.lazy(() => import('./pages/Reviews'));
@@ -159,6 +160,7 @@ const App: React.FC = () => {
               <span className="meta-label" style={{ display: 'block', marginBottom: '1.5rem' }}>Desarrollo</span>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                 <Link to="/nosotros" className="nav-link" style={{ textTransform: 'none', letterSpacing: 'normal' }}>¿Por qué surge UniCali?</Link>
+                <Link to="/sobre-mi" className="nav-link" style={{ textTransform: 'none', letterSpacing: 'normal' }}>Sobre mí</Link>
                 <a href="https://www.unicali.app/versiones" className="nav-link" style={{ textTransform: 'none', letterSpacing: 'normal' }}>Versiones</a>
                 <a href="https://github.com/unicali" className="nav-link" target="_blank" rel="noopener noreferrer" style={{ textTransform: 'none', letterSpacing: 'normal' }}>GitHub</a>
               </div>
@@ -224,6 +226,7 @@ const App: React.FC = () => {
             <Route path="/herramientas/calculadora-unsa" element={<GradeCalculator />} />
             <Route path="/nosotros" element={<AboutUs />} />
             <Route path="/equipo" element={<Developers />} />
+            <Route path="/sobre-mi" element={<AboutGabriel />} />
             <Route path="/reseñas" element={<Reviews />} />
             <Route path="/resenas" element={<Reviews />} />
             <Route path="/versiones" element={<Versions />} />

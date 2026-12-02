@@ -102,6 +102,15 @@
       }
     },
     {
+      "path": "/sobre-mi",
+      "source": "src/pages/AboutGabriel.tsx",
+      "prerender": true,
+      "sitemap": {
+        "priority": 0.4,
+        "changefreq": "monthly"
+      }
+    },
+    {
       "path": "/privacidad",
       "source": "src/pages/Privacy.tsx",
       "prerender": true,
