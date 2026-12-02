@@ -77,7 +77,6 @@ const AboutGabriel: React.FC = () => {
           <section className={styles.bio}>
             <p>Hola, soy José Gabriel. Estudio Economía en la Universidad Nacional de San Agustín y soy becario de Pronabec.</p>
             <p>Me interesa la tecnología. En mi tiempo libre programo y construyo herramientas digitales pensadas para estudiantes.</p>
-            <p>En mi web personal, <a href={personalSite} target="_blank" rel="noopener noreferrer">chaupimayo.com</a>, cuento más sobre lo que hago.</p>
           </section>
         </div>
       </article>
