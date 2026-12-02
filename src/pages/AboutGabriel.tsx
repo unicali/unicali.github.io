@@ -1,10 +1,9 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
-import { Link } from 'react-router-dom';
 import styles from './AboutGabriel.module.css';
 
-const title = 'Sobre mí | José Gabriel, estudiante de la UNSA que trabaja en UniCali';
-const description = 'José Gabriel es estudiante de Economía en la UNSA y trabaja en la aplicación y en la web de UniCali desde hace más de un año.';
+const title = 'Sobre mí | José Gabriel Huanaco Muñoz';
+const description = 'José Gabriel Huanaco Muñoz es estudiante de Economía en la UNSA y becario de Pronabec.';
 const canonical = 'https://www.unicali.app/sobre-mi';
 const image = 'https://www.unicali.app/og-image.png';
 
@@ -59,7 +58,7 @@ const AboutGabriel: React.FC = () => {
             <div className={styles.monogram} aria-hidden="true">JG</div>
             <div className={styles.identity}>
               <h1>José Gabriel Huanaco Muñoz</h1>
-              <p>Trabajo en la aplicación y en la web de UniCali.</p>
+              <p>Estudiante de Economía en la UNSA · Becario de Pronabec</p>
             </div>
 
             <ul className={styles.socials} role="list">
@@ -75,30 +74,11 @@ const AboutGabriel: React.FC = () => {
             </ul>
           </header>
 
-          <ul className={styles.facts} aria-label="Sobre José Gabriel" role="list">
-            <li>Más de un año en UniCali</li>
-            <li>Economía en la UNSA</li>
-            <li>Becario de Pronabec</li>
-          </ul>
-
-          <section aria-labelledby="en-unicali">
-            <h2 id="en-unicali">Mi trabajo en UniCali</h2>
-            <div className={styles.blocks}>
-              <div className={styles.block}>
-                <h3>La aplicación</h3>
-                <p>Trabajo en las funciones que usas para ver tus notas, consultar tu promedio y encontrar materiales de tus cursos.</p>
-              </div>
-              <div className={styles.block}>
-                <h3>La web</h3>
-                <p>Trabajo en las páginas donde puedes calcular tus notas y consultar la malla curricular.</p>
-              </div>
-            </div>
+          <section className={styles.bio}>
+            <p>Hola, soy José Gabriel. Estudio Economía en la Universidad Nacional de San Agustín y soy becario de Pronabec.</p>
+            <p>Me interesa la tecnología. En mi tiempo libre programo y construyo herramientas digitales pensadas para estudiantes.</p>
+            <p>En mi web personal, <a href={personalSite} target="_blank" rel="noopener noreferrer">chaupimayo.com</a>, cuento más sobre lo que hago.</p>
           </section>
-
-          <nav className={styles.actions} aria-label="Más enlaces">
-            <a href={personalSite}>Visita mi web personal</a>
-            <Link to="/equipo">Conoce al equipo de UniCali</Link>
-          </nav>
         </div>
       </article>
     </>

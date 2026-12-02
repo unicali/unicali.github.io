@@ -197,3 +197,19 @@
     flex-direction: row;
   }
 }
+
+.bio {
+  max-width: 62ch;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
+.bio p + p {
+  margin-top: 0.9em;
+}
+
+.bio a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
