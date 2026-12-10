@@ -24,7 +24,8 @@ export interface RankingRow {
   rank: number | null;
   alias: string; // «Anónimo» si nunca eligió alias
   average: number;
-  delta: number;
+  /** Puestos ganados (+) o perdidos (−) frente al corte anterior; null = sin comparación. */
+  delta: number | null;
   isMe: boolean;
 }
 
@@ -58,6 +59,7 @@ export type RankingView =
       me: RankingRow | null;
       total: number;
       prevRank: number | null;
+      prevTotal: number | null;
       prevPeriod: string | null;
       base: RankingBase;
     };
@@ -81,7 +83,7 @@ function toRow(r: unknown): RankingRow | null {
     rank: int(o.rank),
     alias: toAlias(o.nickname),
     average: num(o.ranking_average ?? o.grade),
-    delta: num(o.delta),
+    delta: int(o.delta),
     isMe: o.is_current_user === true,
   };
 }
@@ -130,7 +132,7 @@ export function toRankingView(raw: unknown): RankingView {
   const me = meRaw ? { ...meRaw, isMe: true, rank: meRaw.rank ?? int(o.user_rank) } : null;
   return {
     kind: 'open', rows, me, total: upToDate,
-    prevRank: int(o.prev_rank), prevPeriod: str(o.prev_period), base,
+    prevRank: int(o.prev_rank), prevTotal: int(o.prev_total), prevPeriod: str(o.prev_period), base,
   };
 }
 
@@ -369,4 +371,28 @@ export function boardHeading(meta: BoardMeta | null, period: string | null, metr
   if (metric === 'semester') return `Semestre ${p}`;
   const open = meta?.currentPeriod != null && p === meta.currentPeriod;
   return open ? `Acumulado · con ${p} en curso` : `Acumulado hasta ${p}`;
+}
+
+/**
+ * Frase de la flecha ▲▼ bajo «Tu posición» (CAMBIO-0081). El servidor compara a la MISMA gente
+ * (quienes tienen el corte actual y el anterior), así que «antes #N de M» cuenta solo a esa gente.
+ * Semestre → frente al semestre anterior; Acumulado → frente al acumulado hasta el semestre anterior.
+ * Sin comparación (sin corte anterior, o bajo quórum) → null: no se dice nada, nunca «0».
+ */
+export function rankChangeText(
+  c: { delta: number | null; prevRank: number | null; prevTotal: number | null; prevPeriod: string | null },
+  metric: RankingMetric,
+): string | null {
+  if (c.delta == null || !c.prevPeriod) return null;
+  const against = metric === 'cumulative' ? `tu acumulado hasta ${c.prevPeriod}` : c.prevPeriod;
+  const n = Math.abs(c.delta);
+  const head = c.delta > 0
+    ? `Subiste ${n} ${n === 1 ? 'puesto' : 'puestos'} frente a ${against}`
+    : c.delta < 0
+      ? `Bajaste ${n} ${n === 1 ? 'puesto' : 'puestos'} frente a ${against}`
+      : `Mismo puesto que en ${against}`;
+  const before = c.prevRank != null && c.prevTotal != null
+    ? ` (antes #${c.prevRank} de ${c.prevTotal}, contando solo a quienes estaban en ambos)`
+    : '';
+  return `${head}${before}.`;
 }

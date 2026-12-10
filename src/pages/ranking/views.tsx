@@ -166,7 +166,7 @@ export function CourseDetailView({ period, index, onBack }: { period: string | n
             </div>
             <ol className="rk-list">
               {section.rows.map((r, i) => <RankRow key={`${r.rank}-${i}`} r={r} />)}
-              {!meRow && section.rank ? <RankRow r={{ rank: section.rank, alias: 'Tú', average: course.grade ?? 0, delta: 0, isMe: true }} /> : null}
+              {!meRow && section.rank ? <RankRow r={{ rank: section.rank, alias: 'Tú', average: course.grade ?? 0, delta: null, isMe: true }} /> : null}
             </ol>
           </>
         )}

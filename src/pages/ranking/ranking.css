@@ -13,6 +13,7 @@
 .rk-kicker--light { color: color-mix(in oklab, var(--on-action) 70%, transparent); }
 .rk-muted { color: var(--text-dim); margin: 0; line-height: 1.5; }
 .rk-foot { color: var(--text-dim); font-size: 0.85rem; margin: 0; text-align: center; }
+.rk-foot--change { color: var(--text); font-weight: 600; text-wrap: pretty; }
 .rk-h1, .rk-h2 { font-family: var(--font-serif); font-weight: 400; margin: 0; letter-spacing: -0.01em; color: var(--text); }
 .rk-h2 { font-size: 1.6rem; line-height: 1.15; }
 

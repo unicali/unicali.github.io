@@ -24,8 +24,10 @@ export function AliasAvatar({ alias, size = 34, ring = false }: { alias: string;
   );
 }
 
-export function Delta({ value }: { value: number }) {
-  if (!value) return <span className="rk-delta is-flat" aria-label="sin cambio">—</span>;
+/** null = sin comparación (sin corte anterior, bajo quórum o un tercero sin alias): hueco, no «—». */
+export function Delta({ value }: { value: number | null }) {
+  if (value == null) return <span className="rk-delta is-none" aria-hidden="true" />;
+  if (value === 0) return <span className="rk-delta is-flat" aria-label="mismo puesto">—</span>;
   const up = value > 0;
   return (
     <span className={`rk-delta ${up ? 'is-up' : 'is-down'}`} aria-label={`${up ? 'subió' : 'bajó'} ${Math.abs(value)}`}>

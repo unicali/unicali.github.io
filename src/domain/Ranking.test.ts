@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  aliasAvatar, boardHeading, cohortLabel, resolveFilters, toBoardMeta, inviteIsForOthers, missingText, tierCounts, tierOf, titleCaseEs,
+  aliasAvatar, boardHeading, cohortLabel, rankChangeText, resolveFilters, toBoardMeta, inviteIsForOthers, missingText, tierCounts, tierOf, titleCaseEs,
   toHistogram, toHistory, toInviteCode, toMyCourses, toRankingView, toSectionRanking, weightedAverage,
 } from './Ranking.ts';
 
@@ -143,4 +143,23 @@ test('filtros: semestres de la persona y métrica; nada inventado', () => {
 test('estados nuevos: bloqueado y semestre no cursado', () => {
   assert.equal(toRankingView({ ...open, access: 'locked' }).kind, 'locked');
   assert.equal(toRankingView({ ...open, access: 'period_unavailable' }).kind, 'unavailable');
+});
+
+test('flechas: null no es 0, y el texto distingue semestre de acumulado (CAMBIO-0081)', () => {
+  const v = toRankingView({ ...open, prev_total: 46 });
+  assert.equal(v.kind, 'open');
+  if (v.kind !== 'open') return;
+  assert.equal(v.rows[0].delta, null, 'un tercero sin flecha queda en null, no en 0');
+  assert.equal(v.me?.delta, 2);
+  assert.equal(v.prevTotal, 46);
+  const base = { prevRank: 8, prevTotal: 46, prevPeriod: '2026-A' };
+  assert.equal(rankChangeText({ ...base, delta: 3 }, 'semester'),
+    'Subiste 3 puestos frente a 2026-A (antes #8 de 46, contando solo a quienes estaban en ambos).');
+  assert.equal(rankChangeText({ ...base, delta: -1 }, 'cumulative'),
+    'Bajaste 1 puesto frente a tu acumulado hasta 2026-A (antes #8 de 46, contando solo a quienes estaban en ambos).');
+  assert.equal(rankChangeText({ ...base, delta: 0 }, 'semester')?.startsWith('Mismo puesto que en 2026-A'), true);
+  assert.equal(rankChangeText({ ...base, delta: null }, 'semester'), null);
+  assert.equal(rankChangeText({ ...base, delta: 2, prevPeriod: null }, 'semester'), null);
+  assert.equal(rankChangeText({ delta: 2, prevRank: null, prevTotal: null, prevPeriod: '2026-A' }, 'semester'),
+    'Subiste 2 puestos frente a 2026-A.');
 });

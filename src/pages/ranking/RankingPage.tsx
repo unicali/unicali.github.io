@@ -3,7 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { useSearchParams } from 'react-router-dom';
 import { hasStoredSession } from '../../data/webAuth';
 import {
-  boardHeading, cohortLabel, inviteIsForOthers, missingText, resolveFilters, titleCaseEs, toInviteCode,
+  boardHeading, cohortLabel, inviteIsForOthers, missingText, rankChangeText, resolveFilters, titleCaseEs, toInviteCode,
   type BoardMeta, type RankingBase, type RankingMetric, type RankingScope, type RankingTask, type RankingView,
 } from '../../domain/Ranking';
 import type { InviteSummary, RankingLoad } from '../../data/memberRanking';
@@ -249,14 +249,17 @@ export default function RankingPage() {
         ) : inside && tab === 'historico' ? (
           <HistoryView />
         ) : shown?.kind === 'open' ? (
-          <Positions view={shown} official={closedView} />
+          <Positions view={shown} official={closedView} board={filtered} metric={filters.metric} />
         ) : shown && inside ? <Locked view={shown} onShare={share} compact={Boolean(alt)} past={closedView} /> : null}
       </div>
     </article>
   );
 }
 
-function Positions({ view, official = false }: { view: Extract<RankingView, { kind: 'open' }>; official?: boolean }) {
+function Positions({ view, official = false, board = false, metric = 'semester' }: {
+  view: Extract<RankingView, { kind: 'open' }>; official?: boolean; board?: boolean; metric?: RankingMetric;
+}) {
+  const change = board && view.me ? rankChangeText({ ...view, delta: view.me.delta }, metric) : null;
   const podium = view.rows.slice(0, 3);
   const rest = view.rows.slice(3);
   const meInList = view.rows.some((r) => r.isMe);
@@ -282,7 +285,8 @@ function Positions({ view, official = false }: { view: Extract<RankingView, { ki
           <span className="rk-mebar__avg"><span className="rk-num rk-num--m">{fmt(view.me.average)}</span><small>promedio</small></span>
         </div>
       ) : null}
-      {!official && view.prevRank && view.prevPeriod ? (
+      {change ? <p className="rk-foot rk-foot--change">{change}</p> : null}
+      {!board && view.prevRank && view.prevPeriod ? (
         <p className="rk-foot">En {view.prevPeriod} quedaste #{view.prevRank} con tu libreta oficial.</p>
       ) : null}
       <p className="rk-foot">
