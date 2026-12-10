@@ -3,13 +3,14 @@ import { Helmet } from 'react-helmet-async';
 import { useSearchParams } from 'react-router-dom';
 import { hasStoredSession } from '../../data/webAuth';
 import {
-  cohortLabel, inviteIsForOthers, missingText, titleCaseEs, toInviteCode,
-  type RankingBase, type RankingScope, type RankingTask, type RankingView,
+  boardHeading, cohortLabel, inviteIsForOthers, missingText, resolveFilters, titleCaseEs, toInviteCode,
+  type BoardMeta, type RankingBase, type RankingMetric, type RankingScope, type RankingTask, type RankingView,
 } from '../../domain/Ranking';
 import type { InviteSummary, RankingLoad } from '../../data/memberRanking';
 import { AliasAvatar, Delta, Meter, Podium, RankRow, Skeleton } from './parts';
 import { fmt } from './format';
 import { CourseDetailView, CoursesView, HistoryView, LevelsView } from './views';
+import { RankingFilterBar } from './filters';
 import './ranking.css';
 
 /**
@@ -47,7 +48,13 @@ export default function RankingPage() {
   const courseIdx = /^\d{1,2}$/.test(params.get('curso') ?? '') ? Number(params.get('curso')) : null;
 
   const [load, setLoad] = useState<RankingLoad | null>(null);
+  const [meta, setMeta] = useState<BoardMeta | null>(null);
   const [alt, setAlt] = useState<{ scope: RankingScope; load: RankingLoad | null } | null>(null);
+  // Filtros de la URL (CAMBIO-0080), validados contra los semestres que la persona cursó.
+  const filters = resolveFilters({ semestre: params.get('semestre'), metrica: params.get('metrica') }, meta);
+  const filtered = filters.period != null || filters.metric !== 'semester';
+  const filterKey = `${filters.period ?? ''}|${filters.metric}`;
+  const [board, setBoard] = useState<{ key: string; load: RankingLoad | null } | null>(null);
   const [inviteInfo, setInviteInfo] = useState<InviteSummary | null>(null);
   const [moduleOff, setModuleOff] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -65,10 +72,12 @@ export default function RankingPage() {
       const modules = await mods.refreshModules().catch(() => null);
       if (modules && modules[mods.RANKING_MODULE] === false) { if (alive) setModuleOff(true); return; }
       const m = await import('../../data/memberRanking');
-      const res = await m.loadRanking('unlock').catch((): RankingLoad => ({ kind: 'error' }));
+      const { load: res, meta: m0 } = await m.loadBoard(null, 'semester', 'unlock')
+        .catch(() => ({ load: { kind: 'error' } as RankingLoad, meta: null }));
       if (!alive) return;
       if (res.kind === 'signed_out') { window.location.replace(`/ingresar?next=${encodeURIComponent(next)}`); return; }
       setLoad(res);
+      setMeta(m0);
       if (invite) {
         m.reportInviteLanded(invite).catch(() => {});
         const info = await m.getInviteSummary(invite).catch(() => null);
@@ -78,9 +87,27 @@ export default function RankingPage() {
     return () => { alive = false; };
   }, [invite, next]);
 
+  useEffect(() => {
+    if (!filtered || !load || load.kind !== 'view') return;
+    let alive = true;
+    const key = `${filterKey}|${alt?.scope ?? 'unlock'}`;
+    import('../../data/memberRanking').then(async (m) => {
+      const { load: res } = await m.loadBoard(filters.period, filters.metric, alt?.scope ?? 'unlock')
+        .catch(() => ({ load: { kind: 'error' } as RankingLoad }));
+      if (alive) setBoard({ key, load: res });
+    });
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filterKey, alt?.scope, load]);
+
   const view: RankingView | null = load?.kind === 'view' ? load.view : null;
   const base: RankingBase | null = view && 'base' in view ? view.base : null;
-  const shown = alt ? (alt.load?.kind === 'view' ? alt.load.view : null) : view;
+  // La carga filtrada vale solo si es de los filtros que se ven ahora (si no, se está cargando).
+  const boardLoad = filtered && board?.key === `${filterKey}|${alt?.scope ?? 'unlock'}` ? board.load : null;
+  const boardView = boardLoad?.kind === 'view' ? boardLoad.view : null;
+  const shown = filtered
+    ? boardView
+    : alt ? (alt.load?.kind === 'view' ? alt.load.view : null) : view;
   const myAverage = view?.kind === 'open' ? view.me?.average ?? null : null;
 
   const go = (patch: Record<string, string | null>) => {
@@ -97,8 +124,18 @@ export default function RankingPage() {
     if (!base || scope === base.scope) { setAlt(null); return; }
     setAlt({ scope, load: null });
     const m = await import('../../data/memberRanking');
-    setAlt({ scope, load: await m.loadRanking(scope).catch((): RankingLoad => ({ kind: 'error' })) });
+    const { load: res } = await m.loadBoard(null, 'semester', scope).catch(() => ({ load: { kind: 'error' } as RankingLoad }));
+    setAlt({ scope, load: res });
   }
+
+  const setFilter = (patch: { period?: string | null; metric?: RankingMetric }) => {
+    const p = new URLSearchParams(params);
+    const period = patch.period !== undefined ? patch.period : filters.period;
+    const metric = patch.metric ?? filters.metric;
+    if (period) p.set('semestre', period); else p.delete('semestre');
+    if (metric === 'cumulative') p.set('metrica', 'acumulado'); else p.delete('metrica');
+    setParams(p, { replace: false });
+  };
 
   async function share() {
     const m = await import('../../data/memberRanking');
@@ -135,6 +172,9 @@ export default function RankingPage() {
   // Dentro (aunque la cohorte aún no se active): lo propio —cursos, histórico— ya sirve.
   const inside = view?.kind === 'open' || view?.kind === 'forming' || view?.kind === 'paused';
   const period = base?.period ?? null;
+  const onPositions = tab === 'posiciones' && courseIdx == null;
+  const heading = onPositions ? boardHeading(meta, filters.period, filters.metric) : (period ? `Semestre ${period}` : 'Ranking académico');
+  const closedView = filters.period != null && filters.period !== meta?.currentPeriod;
 
   return (
     <article className="rk">
@@ -144,7 +184,7 @@ export default function RankingPage() {
         <div className="rk-wrap">
           <div className="rk-band__top">
             <div>
-              <p className="rk-kicker rk-kicker--light">{period ? `Semestre ${period}` : 'Ranking académico'}</p>
+              <p className="rk-kicker rk-kicker--light">{heading}</p>
               <h1 className="rk-band__h1">Ranking</h1>
               {base ? <p className="rk-band__sub">{cohortLabel(alt && shown && 'base' in shown ? shown.base : base, titleCaseEs)}</p> : null}
             </div>
@@ -163,6 +203,11 @@ export default function RankingPage() {
                 </button>
               ))}
             </nav>
+          ) : null}
+          {inside && onPositions && meta ? (
+            <RankingFilterBar periods={meta.periods} current={meta.currentPeriod} period={filters.period}
+              metric={filters.metric} onPeriod={(p) => setFilter({ period: p })} onMetric={(m) => setFilter({ metric: m })}
+              onReset={() => setFilter({ period: null, metric: 'semester' })} />
           ) : null}
           {view?.kind === 'open' && tab === 'posiciones' && base?.promotionAvailable ? (
             <div className="rk-chips" role="tablist" aria-label="Comparar con">
@@ -188,8 +233,8 @@ export default function RankingPage() {
           </p>
         ) : null}
 
-        {!load || (alt && !alt.load) ? <Skeleton /> : null}
-        {load?.kind === 'error' || alt?.load?.kind === 'error' ? (
+        {!load || (alt && !alt.load) || (filtered && onPositions && !boardLoad) ? <Skeleton /> : null}
+        {load?.kind === 'error' || alt?.load?.kind === 'error' || (filtered && boardLoad?.kind === 'error') ? (
           <section className="rk-card rk-empty"><p>No pudimos cargar el ranking. Inténtalo de nuevo en unos minutos.</p></section>
         ) : null}
 
@@ -204,14 +249,14 @@ export default function RankingPage() {
         ) : inside && tab === 'historico' ? (
           <HistoryView />
         ) : shown?.kind === 'open' ? (
-          <Positions view={shown} />
-        ) : shown && inside ? <Locked view={shown} onShare={share} compact={Boolean(alt)} /> : null}
+          <Positions view={shown} official={closedView} />
+        ) : shown && inside ? <Locked view={shown} onShare={share} compact={Boolean(alt)} past={closedView} /> : null}
       </div>
     </article>
   );
 }
 
-function Positions({ view }: { view: Extract<RankingView, { kind: 'open' }> }) {
+function Positions({ view, official = false }: { view: Extract<RankingView, { kind: 'open' }>; official?: boolean }) {
   const podium = view.rows.slice(0, 3);
   const rest = view.rows.slice(3);
   const meInList = view.rows.some((r) => r.isMe);
@@ -237,15 +282,21 @@ function Positions({ view }: { view: Extract<RankingView, { kind: 'open' }> }) {
           <span className="rk-mebar__avg"><span className="rk-num rk-num--m">{fmt(view.me.average)}</span><small>promedio</small></span>
         </div>
       ) : null}
-      {view.prevRank && view.prevPeriod ? (
+      {!official && view.prevRank && view.prevPeriod ? (
         <p className="rk-foot">En {view.prevPeriod} quedaste #{view.prevRank} con tu libreta oficial.</p>
       ) : null}
-      <p className="rk-foot">Solo cuentan quienes tienen sus notas al día. Nadie ve tu nombre ni tus notas: solo tu alias.</p>
+      <p className="rk-foot">
+        {official
+          ? 'Notas oficiales de la libreta de cada quien. Nadie ve tu nombre ni tus notas: solo tu alias.'
+          : 'Solo cuentan quienes tienen sus notas al día. Nadie ve tu nombre ni tus notas: solo tu alias.'}
+      </p>
     </>
   );
 }
 
-function Locked({ view, onShare, compact = false }: { view: RankingView; onShare: () => void; compact?: boolean }) {
+function Locked({ view, onShare, compact = false, past = false }: {
+  view: RankingView; onShare: () => void; compact?: boolean; past?: boolean;
+}) {
   switch (view.kind) {
     case 'needs_account':
       return (
@@ -277,7 +328,30 @@ function Locked({ view, onShare, compact = false }: { view: RankingView; onShare
         </section>
       );
     }
+    case 'locked':
+      return (
+        <section className="rk-card rk-gate">
+          <h2 className="rk-h2">Tu ranking aún no está activo</h2>
+          <p className="rk-muted">Cuando se active el de tu promoción, aquí verás también los semestres anteriores.</p>
+          <button type="button" className="btn btn--primary" onClick={onShare}>Invitar a mi salón</button>
+        </section>
+      );
+    case 'unavailable':
+      return (
+        <section className="rk-card rk-gate">
+          <h2 className="rk-h2">No hay datos tuyos de ese semestre</h2>
+          <p className="rk-muted">Solo puedes ver los semestres que cursaste y que están en tu libreta.</p>
+        </section>
+      );
     case 'forming':
+      if (past) {
+        return (
+          <section className="rk-card rk-gate">
+            <h2 className="rk-h2">Aún hay pocos compañeros con ese semestre</h2>
+            <p className="rk-muted">Aparecerá cuando más compañeros sincronicen su libreta en la app.</p>
+          </section>
+        );
+      }
       return (
         <section className="rk-card rk-gate">
           <Meter filled={view.filled} slots={view.slots} />

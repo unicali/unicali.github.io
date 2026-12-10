@@ -48,6 +48,10 @@ export type RankingView =
   | { kind: 'forming'; missing: number; filled: number; slots: number; base: RankingBase }
   /** Entraron suficientes, pero hay compañeros atrasados: se reabre sola. */
   | { kind: 'paused'; staleCount: number; base: RankingBase }
+  /** El módulo aún no se abre para su promoción (CAMBIO-0061). */
+  | { kind: 'locked'; base: RankingBase }
+  /** Pidió un semestre que no cursó (CAMBIO-0080): nunca se muestra otro. */
+  | { kind: 'unavailable'; base: RankingBase }
   | {
       kind: 'open';
       rows: RankingRow[];
@@ -95,6 +99,8 @@ export function toRankingView(raw: unknown): RankingView {
     inviteEnabled: o.invite_enabled !== false,
   };
   if (access === 'needs_account' || o.requires_account === true) return { kind: 'needs_account' };
+  if (access === 'locked') return { kind: 'locked', base };
+  if (access === 'period_unavailable') return { kind: 'unavailable', base };
 
   // Los tres pasos de la puerta de la app, en su orden: alias → notas → libreta.
   const pending: RankingTask[] = [];
@@ -307,4 +313,60 @@ export function aliasAvatar(alias: string): { initials: string; hue: number } {
   const initials = (parts.length > 1 ? parts[0][0] + parts[1][0] : (parts[0] ?? '?').slice(0, 2)).toUpperCase();
   const hue = [...alias].reduce((a, c) => a + c.codePointAt(0)!, 0) % 360;
   return { initials, hue };
+}
+
+/* ── Filtros del ranking: semestre y métrica (CAMBIO-0080) ─────────────────── */
+
+export type RankingMetric = 'semester' | 'cumulative';
+
+export interface BoardPeriod { period: string; closed: boolean }
+
+export interface BoardMeta {
+  /** Semestres de la persona, del más nuevo al más viejo. Solo los que cursó. */
+  periods: BoardPeriod[];
+  metric: RankingMetric;
+  /** El acumulado llega hasta aquí (con el semestre en curso, incluye sus parciales). */
+  throughPeriod: string | null;
+  currentPeriod: string | null;
+  period: string | null;
+}
+
+const PERIOD = /^\d{4}-[A-Z]$/;
+
+export function toBoardMeta(raw: unknown): BoardMeta {
+  const o = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const periods = (Array.isArray(o.available_periods) ? o.available_periods : []).flatMap((p): BoardPeriod[] => {
+    if (!p || typeof p !== 'object') return [];
+    const x = p as Record<string, unknown>;
+    return typeof x.period === 'string' && PERIOD.test(x.period) ? [{ period: x.period, closed: x.closed === true }] : [];
+  });
+  const s = (v: unknown) => (typeof v === 'string' && PERIOD.test(v) ? v : null);
+  return {
+    periods,
+    metric: o.metric === 'cumulative' ? 'cumulative' : 'semester',
+    throughPeriod: s(o.through_period),
+    currentPeriod: s(o.current_period),
+    period: s(o.period),
+  };
+}
+
+/** Lo que pide la URL, validado: un semestre fuera de su lista vuelve al vigente. */
+export function resolveFilters(
+  raw: { semestre: string | null; metrica: string | null },
+  meta: BoardMeta | null,
+): { period: string | null; metric: RankingMetric } {
+  const metric: RankingMetric = raw.metrica === 'acumulado' ? 'cumulative' : 'semester';
+  const wanted = raw.semestre && PERIOD.test(raw.semestre) ? raw.semestre : null;
+  if (!wanted) return { period: null, metric };
+  if (meta && meta.periods.length && !meta.periods.some((p) => p.period === wanted)) return { period: null, metric };
+  return { period: wanted, metric };
+}
+
+/** «Semestre 2025-B», «Acumulado hasta 2026-A» o «Acumulado · con 2026-B en curso». */
+export function boardHeading(meta: BoardMeta | null, period: string | null, metric: RankingMetric): string {
+  const p = period ?? meta?.currentPeriod ?? null;
+  if (!p) return 'Ranking académico';
+  if (metric === 'semester') return `Semestre ${p}`;
+  const open = meta?.currentPeriod != null && p === meta.currentPeriod;
+  return open ? `Acumulado · con ${p} en curso` : `Acumulado hasta ${p}`;
 }

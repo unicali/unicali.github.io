@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  aliasAvatar, cohortLabel, inviteIsForOthers, missingText, tierCounts, tierOf, titleCaseEs,
+  aliasAvatar, boardHeading, cohortLabel, resolveFilters, toBoardMeta, inviteIsForOthers, missingText, tierCounts, tierOf, titleCaseEs,
   toHistogram, toHistory, toInviteCode, toMyCourses, toRankingView, toSectionRanking, weightedAverage,
 } from './Ranking.ts';
 
@@ -39,7 +39,7 @@ test('puerta: pasos hechos y pendientes, en el orden de la app', () => {
   assert.equal(toRankingView({ ...open, access: 'needs_year' }).kind, 'needs_app');
   assert.equal(toRankingView({ ...open, access: 'needs_account' }).kind, 'needs_account');
   assert.equal(toRankingView(null).kind, 'needs_account');
-  assert.equal(toRankingView({ ...open, access: 'locked' }).kind, 'needs_app', 'un acceso desconocido nunca es «ok»');
+  assert.equal(toRankingView({ ...open, access: 'raro' }).kind, 'needs_app', 'un acceso desconocido nunca es «ok»');
 });
 
 test('formación y pausa: solo lo que falta, nunca el umbral', () => {
@@ -122,4 +122,25 @@ test('formato y avatar del alias', () => {
   assert.equal(aliasAvatar('Ascensius').initials, 'AS');
   assert.equal(aliasAvatar('El Búho').initials, 'EB');
   assert.equal(aliasAvatar('x').hue, aliasAvatar('x').hue);
+});
+
+test('filtros: semestres de la persona y métrica; nada inventado', () => {
+  const meta = toBoardMeta({
+    available_periods: [{ period: '2026-B', closed: false }, { period: '2026-A', closed: true }, { period: 'x', closed: true }, null],
+    metric: 'cumulative', through_period: '2026-A', current_period: '2026-B', period: '2026-A',
+  });
+  assert.deepEqual(meta.periods.map((p) => p.period), ['2026-B', '2026-A']);
+  assert.equal(meta.metric, 'cumulative');
+  assert.deepEqual(resolveFilters({ semestre: '2026-A', metrica: 'acumulado' }, meta), { period: '2026-A', metric: 'cumulative' });
+  // Un semestre que no cursó, o basura, vuelve al vigente.
+  assert.deepEqual(resolveFilters({ semestre: '2019-A', metrica: 'semestre' }, meta), { period: null, metric: 'semester' });
+  assert.deepEqual(resolveFilters({ semestre: "2026-A'; drop", metrica: 'x' }, meta), { period: null, metric: 'semester' });
+  assert.equal(boardHeading(meta, '2025-B', 'semester'), 'Semestre 2025-B');
+  assert.equal(boardHeading(meta, '2026-A', 'cumulative'), 'Acumulado hasta 2026-A');
+  assert.equal(boardHeading(meta, null, 'cumulative'), 'Acumulado · con 2026-B en curso');
+});
+
+test('estados nuevos: bloqueado y semestre no cursado', () => {
+  assert.equal(toRankingView({ ...open, access: 'locked' }).kind, 'locked');
+  assert.equal(toRankingView({ ...open, access: 'period_unavailable' }).kind, 'unavailable');
 });

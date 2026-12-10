@@ -1,7 +1,8 @@
 import { webAuthClient } from './webAuth';
 import {
-  toHistogram, toHistory, toInviteCode, toMyCourses, toRankingView, toSectionRanking,
-  type Histogram, type HistoryPoint, type MyCourse, type RankingScope, type RankingView, type SectionRanking,
+  toBoardMeta, toHistogram, toHistory, toInviteCode, toMyCourses, toRankingView, toSectionRanking,
+  type BoardMeta, type Histogram, type HistoryPoint, type MyCourse, type RankingMetric, type RankingScope,
+  type RankingView, type SectionRanking,
 } from '../domain/Ranking';
 
 /**
@@ -39,6 +40,30 @@ export async function loadRanking(scope: 'unlock' | RankingScope = 'unlock'): Pr
     return { kind: 'error' };
   }
   return { kind: 'view', view: toRankingView(data) };
+}
+
+/**
+ * Ranking por semestre y acumulado (CAMBIO-0080, get_ranking_board). Con el semestre
+ * vigente y la métrica «semestre», el servidor devuelve exactamente lo de hoy.
+ * `p_enrollment` no se envía: la carrera la decide el servidor (multicarrera, apagado).
+ */
+export async function loadBoard(
+  period: string | null,
+  metric: RankingMetric,
+  scope: 'unlock' | RankingScope = 'unlock',
+): Promise<{ load: RankingLoad; meta: BoardMeta | null }> {
+  const db = await signedInClient();
+  if (!db) return { load: { kind: 'signed_out' }, meta: null };
+  const { data, error } = await db.rpc('get_ranking_board', {
+    p_period: period, p_metric: metric, p_scope: scope, p_limit: 100,
+  });
+  if (error) {
+    if (error.code === '42501' || /ACCOUNT_REQUIRED|APP_CHECK_REQUIRED/.test(error.message ?? '')) {
+      return { load: { kind: 'view', view: { kind: 'needs_account' } }, meta: null };
+    }
+    return { load: { kind: 'error' }, meta: null };
+  }
+  return { load: { kind: 'view', view: toRankingView(data) }, meta: toBoardMeta(data) };
 }
 
 export async function loadHistogram(period: string | null): Promise<Histogram | null> {
