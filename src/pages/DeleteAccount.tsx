@@ -1,138 +1,227 @@
-import React from 'react';
+import { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
+import {
+  DELETION_COMMENT_MAX, DELETION_REASONS, alternativeFor, farewellFor, parseDeletionDraft,
+  type DeletionDraft, type DeletionReasonCode,
+} from '../domain/AccountDeletion';
 
-const headingStyle: React.CSSProperties = {
-  fontSize: '1.8rem',
-  color: 'var(--primary)',
-  marginBottom: '1.5rem',
-  fontFamily: 'var(--font-serif)',
-};
+/**
+ * /eliminar-cuenta — recurso público que pide Google Play Y, con sesión, el flujo de
+ * eliminación en autoservicio (CAMBIO-0085). Antes era un correo a soporte.
+ *
+ * Estándar de las grandes plataformas: motivo opcional → qué se elimina → confirmar
+ * (volver a entrar si la sesión es vieja) → despedida. Texto llano, sin tecnicismos.
+ * supabase-js se carga solo si hay una sesión guardada: la página pública no lo paga.
+ */
 
-const paragraphStyle: React.CSSProperties = {
-  fontSize: '1.1rem',
-  lineHeight: '1.8',
-  marginBottom: '1.5rem',
-};
+const DRAFT_KEY = 'unicali-deletion-draft';
+const SUPPORT_MAILTO = 'mailto:soporte@unicali.app?subject=No%20puedo%20entrar%20para%20eliminar%20mi%20cuenta%20UniCali';
 
-const DeleteAccount: React.FC = () => {
-  const deletionMailto = 'mailto:soporte@unicali.app?subject=Solicitud%20de%20eliminaci%C3%B3n%20de%20cuenta%20UniCali&body=Solicito%20la%20eliminaci%C3%B3n%20de%20mi%20cuenta%20UniCali%20y%20de%20los%20datos%20personales%20asociados.%0A%0ACorreo%20asociado%20a%20la%20cuenta%3A%20%0ASeud%C3%B3nimo%20o%20c%C3%B3digo%20de%20estudiante%20%28si%20resulta%20necesario%29%3A%20';
+const WHAT_GOES = [
+  'Tu perfil, tu foto y tu apodo',
+  'Tus notas, tu historial y tu lugar en el ranking',
+  'Tus publicaciones, comentarios y reacciones',
+  'Tus materiales de la Biblioteca y tus tokens',
+  'Tus reseñas de docentes y lo que guardaste',
+];
+
+type Step = 'survey' | 'review' | 'reauth' | 'deleting' | 'done';
+type Account = { uid: string; email: string };
+
+export default function DeleteAccount() {
+  const [account, setAccount] = useState<Account | null | 'checking'>('checking');
+  const [step, setStep] = useState<Step>('survey');
+  const [reason, setReason] = useState<DeletionReasonCode | null>(null);
+  const [comment, setComment] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      const { hasStoredSession, currentAccount } = await import('../data/webAuth');
+      if (!hasStoredSession()) { if (alive) setAccount(null); return; }
+      const acc = await currentAccount().catch(() => null);
+      if (!alive) return;
+      setAccount(acc);
+      // ¿Vuelve de confirmar que es ella? Se recupera lo que ya había escrito.
+      let draft: DeletionDraft | null = null;
+      try { draft = parseDeletionDraft(sessionStorage.getItem(DRAFT_KEY)); sessionStorage.removeItem(DRAFT_KEY); } catch { /* sin storage */ }
+      if (draft && acc) {
+        if (draft.uid === acc.uid) {
+          setReason(draft.reason);
+          setComment(draft.comment);
+          setStep('review');
+          setNote('Listo, ya confirmaste que eres tú.');
+        } else {
+          setNote('Entraste con otra cuenta. Revisa el correo de abajo antes de seguir.');
+        }
+      }
+    })().catch(() => alive && setAccount(null));
+    return () => { alive = false; };
+  }, []);
+
+  const confirm = async () => {
+    if (account === 'checking' || !account || step === 'deleting') return;
+    setStep('deleting');
+    setError(null);
+    const { deleteMyAccount, currentAccount } = await import('../data/webAuth');
+    const outcome = await deleteMyAccount(reason, comment);
+    switch (outcome) {
+      case 'done':
+        setStep('done');
+        return;
+      case 'reauth':
+        setStep('reauth');
+        return;
+      case 'no_account': {
+        // Pudo haber terminado en un intento anterior que no respondió: si ya no hay cuenta, se eliminó.
+        const still = await currentAccount().catch(() => null);
+        setStep(still ? 'review' : 'done');
+        if (still) setError('Esta sesión no tiene una cuenta que eliminar.');
+        return;
+      }
+      case 'admin':
+        setStep('review');
+        setError('Esta cuenta tiene un rol de administración. Pide que te lo retiren antes de eliminarla.');
+        return;
+      default:
+        setStep('review');
+        setError('No pudimos eliminar tu cuenta. No se borró nada, así que puedes intentarlo otra vez en un momento.');
+    }
+  };
+
+  const reauth = async () => {
+    if (account === 'checking' || !account) return;
+    try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ uid: account.uid, reason, comment })); } catch { /* sin storage */ }
+    const { signOut } = await import('../data/webAuth');
+    await signOut().catch(() => {});
+    window.location.assign('/ingresar?next=/eliminar-cuenta');
+  };
 
   return (
-    <>
+    <article className="section-hero account">
       <Helmet>
-        <title>Eliminación de Cuenta y Datos | UniCali</title>
-        <meta name="description" content="Recurso público para solicitar la eliminación de una cuenta UniCali y de los datos personales asociados." />
+        <title>Eliminar tu cuenta | UniCali</title>
+        <meta name="description" content="Elimina tu cuenta de UniCali y todos tus datos, en el momento, desde la app o desde aquí." />
         <meta name="robots" content="index, follow" />
         <link rel="canonical" href="https://www.unicali.app/eliminar-cuenta" />
-        <meta property="og:title" content="Eliminación de Cuenta y Datos | UniCali" />
-        <meta property="og:description" content="Procedimiento para solicitar la eliminación de una cuenta UniCali y sus datos asociados." />
+        <meta property="og:title" content="Eliminar tu cuenta | UniCali" />
+        <meta property="og:description" content="Elimina tu cuenta de UniCali y todos tus datos, en el momento." />
         <meta property="og:url" content="https://www.unicali.app/eliminar-cuenta" />
         <meta property="og:type" content="website" />
       </Helmet>
-
-      <section className="section-standard">
-        <div className="container" style={{ maxWidth: '900px' }}>
-          <span className="section-label">Legal</span>
-          <div className="reveal" style={{ marginBottom: '5rem' }}>
-            <span className="meta-label" style={{ display: 'block', marginBottom: '1.5rem' }}>Privacidad y Control</span>
-            <h1 style={{ fontSize: 'clamp(3rem, 10vw, 6rem)', fontStyle: 'italic', marginBottom: '1.5rem' }}>Eliminación de Cuenta</h1>
-            <span style={{
-              display: 'inline-block',
-              fontFamily: 'var(--font-sans)',
-              fontSize: '0.55rem',
-              textTransform: 'uppercase',
-              letterSpacing: '0.4em',
-              color: 'var(--text-dim)',
-              borderTop: '1px solid var(--border)',
-              paddingTop: '1rem',
-            }}>
-              Recurso público de UniCali
-            </span>
-          </div>
-
-          <div className="reveal stagger-1" style={{ color: 'var(--text-dim)', fontWeight: 300 }}>
-            <p style={{ fontSize: '1.35rem', color: 'var(--text)', marginBottom: '5rem', fontFamily: 'var(--font-serif)', lineHeight: 1.6 }}>
-              Toda persona titular de una cuenta UniCali puede solicitar su eliminación y la supresión de los datos personales asociados, incluso si ya no tiene instalada la aplicación.
+      <div className="container account__narrow">
+        {/* Mientras se comprueba la sesión (y en el HTML prerenderizado, que es lo que leen
+            Google Play y los buscadores) se muestra la explicación pública, nunca un spinner. */}
+        {account === 'checking' || account === null ? (
+          <PublicInfo />
+        ) : step === 'done' ? (
+          <section key="done" className="account__card card card--glass del-swap" aria-live="polite" style={{ textAlign: 'center' }}>
+            <h1 className="account__card-title">{farewellFor(reason).title}</h1>
+            <p className="del-lead">{farewellFor(reason).body}</p>
+            <div className="del-actions"><a className="btn btn--primary" href={farewellFor(reason).href}>{farewellFor(reason).action}</a></div>
+          </section>
+        ) : step === 'survey' ? (
+          <section key="survey" className="account__card card card--glass del-swap">
+            <p className="del-step">Paso 1 de 2</p>
+            <h1 className="account__card-title">¿Por qué te vas?</h1>
+            <p className="del-lead">
+              Sentimos que quieras irte. Contarnos el motivo es opcional y nos ayuda a mejorar. Tu respuesta no se
+              guarda con tu nombre.
             </p>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '5rem' }}>
-              <article>
-                <h2 style={headingStyle}>01. Cómo presentar la solicitud</h2>
-                <ol style={{ fontSize: '1.1rem', lineHeight: '1.8', paddingLeft: '1.5rem', marginBottom: '2rem' }}>
-                  <li>Utilice preferentemente el correo electrónico asociado a su cuenta UniCali.</li>
-                  <li>Indique que solicita eliminar la cuenta y los datos personales asociados.</li>
-                  <li>Incluya el correo de la cuenta y, solo si resulta necesario para identificarla, su seudónimo o código de estudiante.</li>
-                  <li>No envíe contraseñas, datos de acceso ni fotografías de documentos de identidad.</li>
-                </ol>
-                <a
-                  href={deletionMailto}
-                  style={{
-                    display: 'inline-block',
-                    fontFamily: 'var(--font-sans)',
-                    fontSize: '0.75rem',
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.2em',
-                    color: 'var(--primary)',
-                    textDecoration: 'none',
-                    borderBottom: '1px solid var(--primary)',
-                    paddingBottom: '0.35rem',
-                  }}
-                >
-                  Solicitar eliminación por correo
-                </a>
-              </article>
-
-              <article>
-                <h2 style={headingStyle}>02. Verificación y plazo</h2>
-                <p style={paragraphStyle}>
-                  UniCali realizará una verificación razonable para impedir que una persona elimine una cuenta ajena. Si la solicitud procede, será atendida dentro de un plazo máximo de treinta días calendario. Se comunicará su conclusión al correo utilizado para presentar la solicitud.
-                </p>
-                <p style={{ ...paragraphStyle, marginBottom: 0 }}>
-                  Si la información remitida no permite identificar la cuenta, UniCali podrá solicitar datos adicionales estrictamente necesarios. La verificación nunca requerirá que el usuario revele su contraseña.
-                </p>
-              </article>
-
-              <article>
-                <h2 style={headingStyle}>03. Datos que serán eliminados o anonimizados</h2>
-                <ul style={{ fontSize: '1.1rem', lineHeight: '1.8', paddingLeft: '1.5rem', margin: 0 }}>
-                  <li>perfil, identificadores de cuenta y preferencias personales;</li>
-                  <li>datos académicos asociados almacenados por UniCali;</li>
-                  <li>identificadores de notificación y vínculos activos con la cuenta;</li>
-                  <li>historiales, elementos guardados y participaciones privadas asociadas;</li>
-                  <li>publicaciones, comentarios, reseñas y demás aportes, mediante eliminación o desvinculación razonable de la identidad;</li>
-                  <li>otros datos personales cuya conservación ya no resulte necesaria.</li>
-                </ul>
-              </article>
-
-              <article>
-                <h2 style={headingStyle}>04. Conservación limitada</h2>
-                <p style={paragraphStyle}>
-                  Podrán conservarse temporalmente registros limitados de seguridad, soporte o moderación cuando sean necesarios para prevenir fraude, investigar abusos, atender reclamaciones, cumplir obligaciones legales o ejecutar una orden válida. Como regla general, estos registros no se conservarán por más de doce meses, salvo investigación activa, litigio o mandato legal.
-                </p>
-                <p style={{ ...paragraphStyle, marginBottom: 0 }}>
-                  Los datos estadísticos que no permitan vincular razonablemente la información con una persona podrán conservarse. Esta excepción no autoriza la conservación encubierta de la cuenta eliminada.
-                </p>
-              </article>
-
-              <article>
-                <h2 style={headingStyle}>05. Datos conservados fuera de UniCali</h2>
-                <p style={paragraphStyle}>
-                  La eliminación de la cuenta UniCali no suprime automáticamente archivos que el usuario haya guardado en servicios externos bajo su control, materiales descargados en su dispositivo ni información mantenida por la universidad u otros terceros independientes. El usuario deberá eliminarlos desde el servicio o dispositivo correspondiente.
-                </p>
-                <p style={{ ...paragraphStyle, marginBottom: 0 }}>
-                  Para mayor información consulte la{' '}
-                  <Link to="/privacidad" style={{ color: 'var(--primary)' }}>Política de Privacidad</Link>{' '}
-                  y los{' '}
-                  <Link to="/terminos" style={{ color: 'var(--primary)' }}>Términos de Servicio</Link>.
-                </p>
-              </article>
+            {note ? <p className="del-status" role="status">{note}</p> : null}
+            <fieldset className="del-options">
+              <legend className="visually-hidden">Motivo (opcional)</legend>
+              {DELETION_REASONS.map((r) => {
+                const on = reason === r.code;
+                const text = on ? alternativeFor(r.code) : null;
+                return (
+                  <div key={r.code} className={`del-option${on ? ' is-on' : ''}`}>
+                    <label>
+                      <input type="radio" name="reason" value={r.code} checked={on}
+                             onChange={() => setReason(r.code)}
+                             onClick={() => { if (on) setReason(null); }} />
+                      {r.label}
+                    </label>
+                    <div className="del-option__note" aria-live="polite"><p>{text ?? ''}</p></div>
+                  </div>
+                );
+              })}
+            </fieldset>
+            <textarea className="del-textarea" aria-label="Cuéntanos más, si quieres" placeholder="Cuéntanos más, si quieres"
+                      maxLength={DELETION_COMMENT_MAX} value={comment} onChange={(e) => setComment(e.target.value)} />
+            <div className="del-actions">
+              <button type="button" className="btn btn--primary" onClick={() => { setStep('review'); setError(null); }}>Continuar</button>
+              <a className="btn btn--ghost" href="/perfil">Mejor no, conservar mi cuenta</a>
             </div>
-          </div>
-        </div>
-      </section>
-    </>
+          </section>
+        ) : step === 'reauth' ? (
+          <section key="reauth" className="account__card card card--glass del-swap">
+            <h1 className="account__card-title">Confirma que eres tú</h1>
+            <p className="del-lead">
+              Por seguridad, vuelve a entrar con tu cuenta. Al volver, seguirás aquí con lo que ya escribiste.
+            </p>
+            <div className="del-actions">
+              <button type="button" className="btn btn--primary" onClick={reauth}>Volver a entrar</button>
+              <a className="btn btn--ghost" href="/perfil">Mejor no, conservar mi cuenta</a>
+            </div>
+          </section>
+        ) : (
+          <section key="review" className="account__card card card--glass del-swap">
+            <p className="del-step">Paso 2 de 2</p>
+            <h1 className="account__card-title">Esto es lo que se borrará</h1>
+            <p className="del-lead">Se borra en ese mismo momento y no se puede deshacer.</p>
+            {note ? <p className="del-status" role="status">{note}</p> : null}
+            <ul className="del-list">
+              {WHAT_GOES.map((w) => <li key={w}>{w}</li>)}
+            </ul>
+            <ul className="del-notes">
+              <li>Si algún día quieres volver, puedes crear una cuenta nueva con el mismo correo.</li>
+              <li>Te enviaremos un correo a <strong>{account.email}</strong> para confirmarlo.</li>
+            </ul>
+            {error ? <p className="del-banner" role="alert">{error}</p> : null}
+            <div className="del-actions">
+              <button type="button" className="btn btn--danger" onClick={confirm} disabled={step === 'deleting'}
+                      aria-busy={step === 'deleting'}>
+                {step === 'deleting' ? 'Eliminando…' : 'Eliminar mi cuenta'}
+              </button>
+              <button type="button" className="btn btn--ghost" onClick={() => { setStep('survey'); setError(null); }}
+                      disabled={step === 'deleting'}>Volver</button>
+            </div>
+          </section>
+        )}
+      </div>
+    </article>
   );
-};
-
-export default DeleteAccount;
+}
+/** Sin sesión: lo que pide Play (cómo eliminar, qué se borra) en lenguaje llano. */
+function PublicInfo() {
+  return (
+    <section className="account__card card card--glass">
+      <h1 className="account__card-title">Eliminar tu cuenta de UniCali</h1>
+      <p className="del-lead">
+        Puedes eliminarla tú mismo cuando quieras. En la app está en Términos y Privacidad, en «Eliminar cuenta y datos».
+        También puedes hacerlo aquí, entrando con tu cuenta.
+      </p>
+      <div className="del-actions">
+        <a className="btn btn--primary" href="/ingresar?next=/eliminar-cuenta">Entrar para eliminarla</a>
+      </div>
+      <h2 className="account__card-title" style={{ fontSize: '1.15rem', marginTop: '1.2rem' }}>Qué se borra</h2>
+      <ul className="del-list">
+        {WHAT_GOES.map((w) => <li key={w}>{w}</li>)}
+      </ul>
+      <ul className="del-notes">
+        <li>Se borra todo en ese mismo momento y no se puede deshacer.</li>
+        <li>Si nos cuentas por qué te vas, guardamos solo ese motivo y no lo guardamos con tu nombre.</li>
+        <li>Puedes volver cuando quieras creando una cuenta nueva con el mismo correo.</li>
+        <li>Lo que hayas descargado en tu teléfono o subido a otros servicios, como tu Google Drive, tienes que borrarlo desde allí.</li>
+      </ul>
+      <p className="account__legal">
+        ¿No puedes entrar a tu cuenta? <a href={SUPPORT_MAILTO}>Escríbenos</a> desde el correo de tu cuenta y la
+        eliminamos por ti. Más detalles en la <Link to="/privacidad">Política de Privacidad</Link>.
+      </p>
+    </section>
+  );
+}

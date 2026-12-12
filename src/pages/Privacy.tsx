@@ -203,11 +203,14 @@ const Privacy: React.FC = () => {
               <article>
                 <h2 style={headingStyle}>13. Eliminación de cuenta y datos</h2>
                 <p style={paragraphStyle}>
-                  El usuario puede solicitar la eliminación de su cuenta y de los datos asociados mediante la página pública de{' '}
-                  <Link to="/eliminar-cuenta" style={{ color: 'var(--primary)' }}>eliminación de cuenta</Link>. La solicitud será tramitada dentro de un máximo de treinta días calendario, previa verificación razonable de identidad.
+                  El usuario puede eliminar su cuenta por sí mismo desde la aplicación (Términos y Privacidad → Eliminar cuenta y datos) o desde la página de{' '}
+                  <Link to="/eliminar-cuenta" style={{ color: 'var(--primary)' }}>eliminación de cuenta</Link>, tras volver a iniciar sesión. La eliminación es inmediata e irreversible: se borran el perfil, los datos académicos, las publicaciones, comentarios, reacciones, materiales, reseñas y demás información asociada. Quien no pueda acceder a su cuenta puede pedirla a soporte@unicali.app desde el correo de la cuenta.
+                </p>
+                <p style={paragraphStyle}>
+                  Si el usuario indica un motivo, este se conserva sin datos que lo identifiquen, para mejorar el servicio. Se le enviará un correo de confirmación. Puede volver a registrarse con el mismo correo cuando lo desee.
                 </p>
                 <p style={{ ...paragraphStyle, marginBottom: 0 }}>
-                  El contenido público será eliminado o desvinculado razonablemente de la identidad. Podrá conservarse información limitada cuando sea necesaria para seguridad, prevención de fraude, defensa frente a reclamaciones, cumplimiento normativo o ejecución de una orden válida. La eliminación de la cuenta no borra automáticamente archivos que el usuario haya transferido a cuentas externas bajo su control.
+                  Únicas excepciones: si la cuenta tiene una sanción vigente, se conserva un código irreversible derivado del correo hasta que la sanción termine, para que se aplique también a una cuenta nueva; y las denuncias que el usuario haya hecho sobre contenido de otras personas se conservan sin su identidad. La eliminación no borra archivos descargados en el dispositivo ni los transferidos a cuentas externas bajo su control.
                 </p>
               </article>
 

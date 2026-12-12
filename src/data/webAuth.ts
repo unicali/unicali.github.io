@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { safeNextPath, toIdentityReason, type MyPlanProgress, type MyProfile, type SignInOutcome } from '../domain/Session';
+import { deletionOutcomeFromCode, type DeletionOutcome, type DeletionReasonCode } from '../domain/AccountDeletion';
 
 /**
  * Infraestructura de la sesión web (SPEC-0008). Habla con el proyecto Supabase de
@@ -179,6 +180,38 @@ export async function loadMyPlanProgress(): Promise<MyPlanProgress | null> {
     courseCodes: list.map((r) => String(r.code)),
     approved,
   };
+}
+
+/** Cuenta de la sesión actual (no invitada), para el flujo de eliminación. */
+export async function currentAccount(): Promise<{ uid: string; email: string } | null> {
+  const db = await webAuthClient();
+  const { data: { session } } = await db.auth.getSession();
+  const user = session?.user;
+  if (!user || user.is_anonymous || !user.email) return null;
+  return { uid: user.id, email: user.email };
+}
+
+/**
+ * Elimina la cuenta de quien llama (CAMBIO-0085): inmediata e irreversible. El servidor
+ * exige una sesión iniciada hace poco (REAUTH_REQUIRED) y responde con códigos estables.
+ */
+export async function deleteMyAccount(reason: DeletionReasonCode | null, comment: string): Promise<DeletionOutcome> {
+  const db = await webAuthClient();
+  try {
+    const { error } = await db.rpc('delete_my_account', {
+      p_reason: reason,
+      p_comment: comment.trim() ? comment.trim().slice(0, 500) : null,
+      p_platform: 'web',
+      p_build: null,
+    });
+    if (error) return deletionOutcomeFromCode(error.message);
+  } catch {
+    return 'failed';
+  }
+  // La cuenta ya no existe: se limpia ESTE navegador. El cierre remoto fallaría
+  // (la sesión ya no existe en el servidor), y por eso es 'local'.
+  await signOut().catch(() => {});
+  return 'done';
 }
 
 export async function signOut(): Promise<void> {
