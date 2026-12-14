@@ -49,10 +49,10 @@ const Home: React.FC = () => {
     <>
       <Helmet>
         <title>UniCali | Notas, malla curricular y exámenes pasados de tu universidad</title>
-        <meta name="description" content="Descarga UniCali gratis. Calculadora de notas y promedio ponderado de la UNSA, horarios, biblioteca de exámenes pasados y reseñas de docentes en una sola app para Android." />
+        <meta name="description" content="Con UniCali calculas tu promedio ponderado, revisas tu malla curricular y bajas exámenes pasados de tu carrera, gratis. Ya funciona en la UNSA Arequipa." />
         <link rel="canonical" href="https://www.unicali.app/" />
 
-        <meta property="og:title" content="UniCali | Tus notas y tu horario en una sola app" />
+        <meta property="og:title" content="UniCali | Notas, malla curricular y exámenes pasados de tu universidad" />
         <meta property="og:description" content="Calcula tu promedio ponderado, descubre qué nota necesitas para aprobar y descarga exámenes pasados de tus cursos." />
         <meta property="og:url" content="https://www.unicali.app/" />
         <meta property="og:type" content="website" />
@@ -60,7 +60,7 @@ const Home: React.FC = () => {
         <meta property="og:image" content="https://www.unicali.app/og-image.png" />
 
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="UniCali | Tus notas y tu horario en una sola app" />
+        <meta name="twitter:title" content="UniCali | Notas, malla curricular y exámenes pasados de tu universidad" />
         <meta name="twitter:description" content="Calcula tu promedio ponderado, descubre qué nota necesitas para aprobar y descarga exámenes pasados de tus cursos." />
         <meta name="twitter:image" content="https://www.unicali.app/og-image.png" />
       </Helmet>
