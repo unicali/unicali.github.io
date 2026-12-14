@@ -76,16 +76,20 @@ export function toWallMedia(raw: unknown): WallMedia[] {
 
 export function toWallCard(row: PublicPostRow): WallPostCard {
   const anonymous = row.is_anonymous !== false || !row.author_nickname;
+  const text = row.content ?? '';
+  const authorName = anonymous ? ANONYMOUS_NAME : (row.author_nickname as string);
+  // Sin texto alternativo, Google no sabe qué muestra la foto: usamos el autor y el inicio del post.
+  const fallbackAlt = `Foto de la publicación de ${authorName}` + (text.trim() ? `: ${excerpt(text, 90)}` : '');
   return {
     path: postPath(row.public_id),
-    text: row.content ?? '',
-    authorName: anonymous ? ANONYMOUS_NAME : (row.author_nickname as string),
+    text,
+    authorName,
     isAnonymous: anonymous,
     verified: !anonymous && Number(row.author_verification_level ?? 0) >= BADGE_FROM,
     publishedAt: row.published_at ?? '',
     likes: Number(row.likes_count ?? 0),
     comments: Number(row.comments_count ?? 0),
-    media: toWallMedia(row.media),
+    media: toWallMedia(row.media).map((m) => (m.alt?.trim() ? m : { ...m, alt: fallbackAlt })),
   };
 }
 

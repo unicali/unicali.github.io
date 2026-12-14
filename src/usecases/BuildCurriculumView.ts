@@ -124,7 +124,7 @@ export interface MallaDocumentView {
   head: MallaHead;
   breadcrumbs: MallaCrumb[];
   jsonLd: unknown;
-  university: {slug: string; name: string};
+  university: {slug: string; name: string; short?: string};
   plan: DocumentalPlan;
 }
 
@@ -132,13 +132,14 @@ export type MallaPageData = MallaPlanView | MallaDocumentView | MallaListView | 
 
 const documentUniversities: Record<string, [string, string]> = {
   ucsp: ['Universidad Católica San Pablo', 'UCSP'],
-  ulima: ['Universidad de Lima', 'Universidad de Lima'],
+  ulima: ['Universidad de Lima', 'ULima'],
   usmp: ['Universidad de San Martín de Porres', 'USMP'],
   ulasalle: ['Universidad La Salle', 'La Salle'],
 };
 
 export function buildDocumentView(slug: string, plan: DocumentalPlan): MallaDocumentView {
-  const university = { slug, name: documentUniversities[slug][0] };
+  const [name, short] = documentUniversities[slug];
+  const university = { slug, name, short };
   const meta = documentalPlanMeta(university, plan);
   const breadcrumbs = [{name:'Mallas curriculares',path:mallaPath()}, {name:university.name,path:mallaPath(slug)},
     {name:plan.name,path:meta.path}];

@@ -149,16 +149,16 @@ const GradeCalculator: React.FC = () => {
     <>
       <Helmet>
         {/* ── Primary SEO ─────────────────────────────── */}
-        <title>Calculadora de notas UNSA Arequipa | Promedio ponderado | UniCali</title>
+        <title>Calculadora de notas UNSA Arequipa | Promedio ponderado gratis</title>
         <meta name="description"
-              content="¿Cuánto necesitas para aprobar en la UNSA? Calcula tu promedio ponderado con evaluación continua y parcial por unidad. Resultado exacto en tiempo real. Gratis y sin registro." />
+              content="Calcula tu promedio ponderado de la UNSA Arequipa con evaluación continua y parcial por unidad, y mira qué nota te falta para aprobar. Gratis y sin registro." />
         <meta name="keywords"
               content="calculadora de notas UNSA, calculadora UNSA, promedio ponderado UNSA, calcular promedio UNSA, herramientas UNSA, calculadora unicali, notas UNSA 2026, calculadora notas universitarias arequipa, calcular nota UNSA" />
         <meta name="robots" content="index, follow" />
         <link rel="canonical" href="https://www.unicali.app/herramientas/calculadora-unsa" />
 
         {/* ── Open Graph ──────────────────────────────── */}
-        <meta property="og:title" content="Calculadora de Notas UNSA | Promedio Ponderado al Instante" />
+        <meta property="og:title" content="Calculadora de notas UNSA Arequipa | Promedio ponderado gratis" />
         <meta property="og:description" content="¿Cuánto necesitas para aprobar en la UNSA? Calcula tu promedio ponderado en tiempo real. Gratis y sin registro." />
         <meta property="og:url" content="https://www.unicali.app/herramientas/calculadora-unsa" />
         <meta property="og:type" content="website" />
@@ -168,7 +168,7 @@ const GradeCalculator: React.FC = () => {
 
         {/* ── Twitter / X Card ────────────────────────── */}
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Calculadora de Notas UNSA | UniCali" />
+        <meta name="twitter:title" content="Calculadora de notas UNSA Arequipa | Promedio ponderado gratis" />
         <meta name="twitter:description" content="Calcula tu promedio ponderado UNSA al instante. Gratis y sin registro." />
         <meta name="twitter:image" content="https://www.unicali.app/og-image.png" />
 
