@@ -413,6 +413,12 @@ export default function ProgramCalculator() {
                   </div>
                 );
               })}
+              {data.mallaPath ? (
+                <p style={{ fontSize: '0.9rem', marginBottom: '1.5rem' }}>
+                  {/* <a>: la malla la renderiza una función, no el SPA. */}
+                  <a href={data.mallaPath}>Ver la malla de {program.name} con sus prerrequisitos</a>
+                </p>
+              ) : null}
               {electiveCourses.length > 0 && (
                 <p style={{ fontSize: '0.85rem', opacity: 0.75 }}>
                   El plan oferta además {electiveCourses.length} asignaturas electivas, de las que

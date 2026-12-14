@@ -6,11 +6,12 @@ const GuideRSU: React.FC = () => {
   const schemaMarkup = {
     "@context": "https://schema.org",
     "@type": "Article",
-    "headline": "¿Qué es la RSU en la UNSA? Guía Completa para Estudiantes",
-    "description": "Todo lo que necesitas saber sobre la Responsabilidad Social Universitaria (RSU): obligatoriedad, tipos de proyectos y cómo cumplir tus horas.",
+    "headline": "¿Qué es la RSU en la UNSA?",
+    "description": "Si tienes que cumplir con la RSU, aquí ves qué es la Responsabilidad Social Universitaria en la UNSA y cómo planificar tu proyecto.",
     "author": {
       "@type": "Organization",
-      "name": "UniCali Engineering"
+      "name": "UniCali",
+      "url": "https://www.unicali.app/"
     },
     "mainEntityOfPage": {
       "@type": "WebPage",
@@ -44,20 +45,20 @@ const GuideRSU: React.FC = () => {
   return (
     <>
       <Helmet>
-        <title>¿Qué es RSU UNSA? | Guía de Responsabilidad Social</title>
-        <meta name="description" content="Domina tus proyectos de RSU. Entiende los requisitos, el impacto social y cómo UniCali te ayuda a gestionar tus tiempos académicos." />
+        <title>¿Qué es la RSU en la UNSA Arequipa? | Guía UniCali</title>
+        <meta name="description" content="Si tienes que cumplir con la RSU, aquí ves qué es la Responsabilidad Social Universitaria en la UNSA y cómo planificar tu proyecto." />
         <link rel="canonical" href="https://www.unicali.app/guias/que-es-rsu-unsa" />
 
-        <meta property="og:title" content="¿Qué es RSU UNSA? | Guía de Responsabilidad Social" />
-        <meta property="og:description" content="Domina tus proyectos de RSU. Entiende los requisitos, el impacto social y cómo UniCali te ayuda a gestionar tus tiempos académicos." />
+        <meta property="og:title" content="¿Qué es la RSU en la UNSA Arequipa? | Guía UniCali" />
+        <meta property="og:description" content="Si tienes que cumplir con la RSU, aquí ves qué es la Responsabilidad Social Universitaria en la UNSA y cómo planificar tu proyecto." />
         <meta property="og:url" content="https://www.unicali.app/guias/que-es-rsu-unsa" />
         <meta property="og:type" content="article" />
         <meta property="og:site_name" content="UniCali" />
         <meta property="og:image" content="https://www.unicali.app/og-image.png" />
 
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="¿Qué es RSU UNSA? | Guía de Responsabilidad Social" />
-        <meta name="twitter:description" content="Domina tus proyectos de RSU y cómo UniCali te ayuda a gestionar tus tiempos académicos." />
+        <meta name="twitter:title" content="¿Qué es la RSU en la UNSA Arequipa? | Guía UniCali" />
+        <meta name="twitter:description" content="Qué es la Responsabilidad Social Universitaria en la UNSA y cómo planificar tu proyecto." />
         <meta name="twitter:image" content="https://www.unicali.app/og-image.png" />
 
         <script type="application/ld+json">{JSON.stringify(schemaMarkup)}</script>
@@ -70,7 +71,7 @@ const GuideRSU: React.FC = () => {
           
           <div className="reveal">
             <span className="meta-label">Gestión Social</span>
-            <h1 style={{ marginTop: '2rem', fontSize: 'clamp(2.5rem, 8vw, 4.5rem)', fontStyle: 'italic' }}>El Impacto de la RSU</h1>
+            <h1 style={{ marginTop: '2rem', fontSize: 'clamp(2.5rem, 8vw, 4.5rem)', fontStyle: 'italic' }}>¿Qué es la RSU en la UNSA?</h1>
           </div>
 
           <div className="reveal stagger-1" style={{ marginTop: '5rem', color: 'var(--text-dim)', fontWeight: 300, lineHeight: '1.9' }}>

@@ -218,7 +218,8 @@ function PlanView({ v }: { v: MallaPlanView }) {
         {v.university.logo ? <img className="uni-logo uni-logo--s" src={v.university.logo} alt="" width={22} height={22} /> : null}
         {v.university.shortName}{v.program.faculty ? ` · ${v.program.faculty}` : ''} · Plan {v.plan.year}{v.plan.isCurrent ? ' vigente' : ''}
       </p>
-      <h1 className="display malla__title">Malla curricular de {v.program.name}</h1>
+      {/* `??`: el CDN puede servir HTML cacheado de antes de que existiera `heading`. */}
+      <h1 className="display malla__title">{v.heading ?? `Malla curricular de ${v.program.name}`}</h1>
       <p className="malla__lead">
         Cursos por semestre, créditos y prerrequisitos del plan de estudios {v.plan.year} de {v.program.name} en la {v.university.name}.
       </p>
@@ -334,6 +335,7 @@ function PlanView({ v }: { v: MallaPlanView }) {
       </p>
       <p>
         {v.libraryPath && <><a href={v.libraryPath}>Exámenes y apuntes de {v.program.name}</a> ·{' '}</>}
+        {v.calculatorPath && <><a href={v.calculatorPath}>Calculadora de notas de {v.program.name}</a> ·{' '}</>}
         <a href={PLAY_STORE_URL} rel="noopener">Lleva tu avance en la app UniCali</a>
       </p>
     </>
