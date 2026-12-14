@@ -11,7 +11,7 @@
 // relleno por escuela es exactamente lo que la política de "scaled content
 // abuse" de Google penaliza, y además no aporta nada al estudiante.
 import { createHash } from 'node:crypto';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { createServiceClient } from './lib/supabase.mjs';
 
 const SITE_URL = 'https://www.unicali.app';
@@ -24,18 +24,31 @@ const REGULATION_SOURCE = {
   publisher: 'Universidad Nacional de San Agustín de Arequipa',
 };
 
+// «UNSA Arequipa» y no «UNSA» sola en el título y la descripción: la sigla también
+// es de la Universidad Nacional de Salta y compite con la UNSAAC de Cusco.
+const SEARCH_NAMES = JSON.parse(
+  readFileSync(new URL('../../src/data/universityNames.json', import.meta.url), 'utf-8'),
+).names;
+
 function buildPage(program, courses, breakdown) {
   const path = `/calculadora/${program.slug}`;
   const canonical = SITE_URL + path;
   const shortName = program.universities.short_name;
+  const searchName = SEARCH_NAMES[program.universities.slug] ?? shortName;
   const name = program.name;
   const years = Math.max(...courses.map((c) => c.year));
   const { requiredCourses, requiredCredits, electiveCourses } = breakdown;
 
-  const title = `Calculadora de notas ${name} ${shortName} | UniCali`;
+  // Primer título que cabe en lo que muestra Google (~65 caracteres).
+  const title = [
+    `Calculadora de notas ${name} ${searchName} | UniCali`,
+    `Calculadora de notas ${name} ${searchName}`,
+    `Calculadora de notas ${name} ${shortName}`,
+  ].find((t) => t.length <= 65) ?? `Calculadora de notas ${name} ${shortName}`;
+  // Sin dos puntos (docs/guia-contenido-seo.md, regla 12).
   const description =
-    `Calcula tu promedio ponderado de ${name} en la ${shortName} con los créditos oficiales ` +
-    `del plan ${program.plan_year}: ${requiredCourses} asignaturas obligatorias y ` +
+    `Calcula tu promedio ponderado de ${name} en la ${searchName} con los créditos oficiales ` +
+    `del plan ${program.plan_year}. Son ${requiredCourses} asignaturas obligatorias y ` +
     `${requiredCredits} créditos.`;
 
   const faq = [
@@ -146,7 +159,7 @@ async function main() {
     .from('programs')
     .select(
       `id, university_id, slug, name, plan_year, required_credits, coded_credits, source_url,
-       universities ( short_name, passing_grade ),
+       universities ( slug, short_name, passing_grade ),
        courses ( code, year, credits, is_elective )`,
     )
     .order('slug');

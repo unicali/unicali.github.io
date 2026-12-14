@@ -69,11 +69,15 @@ const Home: React.FC = () => {
       <section className="section-hero home-hero">
         <div className="container home-hero__grid">
           <div className="home-hero__copy">
-            <p className="kicker reveal stagger-1">UniCali · v1.5 · app gratuita</p>
-            {/* El H1 describe lo que la gente busca; antes era solo la marca. */}
-            <h1 className="display home-hero__title reveal stagger-2">
-              Tu carrera,<br />en <em>orden</em>.
+            {/* El H1 dice qué hay en la página con las palabras que se buscan. «Tu carrera,
+                en orden» se queda como frase grande, pero no dice de qué trata la app:
+                como H1 no le servía a Google ni a quien llega de una búsqueda. */}
+            <h1 className="kicker home-hero__h1 reveal stagger-1">
+              App gratis de notas, malla curricular y exámenes pasados para universitarios
             </h1>
+            <p className="display home-hero__title reveal stagger-2">
+              Tu carrera,<br />en <em>orden</em>.
+            </p>
             <p className="home-hero__lead reveal stagger-3">
               ¿Cuánto necesitas en el final para aprobar? UniCali te lo dice antes de que rindas.
               Tus notas, tu malla curricular y los exámenes pasados de cada curso, en tu celular.

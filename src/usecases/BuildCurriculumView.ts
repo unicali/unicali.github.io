@@ -6,6 +6,8 @@ import type {
 } from '../domain/Curriculum.js';
 import { displayCourseName, truncate } from '../lib/libraryText.js';
 import { universityLogoPath } from '../data/universityLogos.js';
+import { universitySearchName } from '../data/universityNames.js';
+import calculatorIndex from '../data/programs.json' with { type: 'json' };
 import { areaFor, type AreaId } from '../lib/icons.js';
 import { documentalPlanMeta, type DocumentalPlan } from '../lib/documentalCurriculum.js';
 
@@ -63,6 +65,8 @@ export interface MallaPlanView {
   kind: 'plan';
   head: MallaHead;
   breadcrumbs: MallaCrumb[];
+  /** H1 con la carrera y la universidad («… en la UNSA Arequipa»). */
+  heading: string;
   university: { slug: string; shortName: string; name: string; passingGrade: number; logo: string | null };
   program: { slug: string; name: string; faculty: string | null };
   plan: {
@@ -81,6 +85,8 @@ export interface MallaPlanView {
   faq: MallaFaq[];
   /** Solo si la carrera tiene materiales: enlazar a un hub vacío es enlazar a un 404. */
   libraryPath: string | null;
+  /** Calculadora de la misma carrera, solo si está publicada (src/data/programs.json). */
+  calculatorPath: string | null;
   /** Otras carreras de la misma universidad (misma facultad primero): enlazado lateral. */
   related: { path: string; label: string }[];
   jsonLd: unknown;
@@ -177,6 +183,29 @@ export function withDocumentEditions(slug: string, view: MallaListView | null, e
 export const mallaPath = (uni?: string, program?: string, planYear?: number | null) =>
   ['/malla', uni, program, planYear ? `plan-${planYear}` : null].filter(Boolean).join('/');
 
+/**
+ * Calculadora por carrera publicada para esta malla, o null. Las calculadoras
+ * existen solo para la UNSA y usan el mismo slug de programa que la app (igual
+ * que el enlace a la Biblioteca en api/seo.ts). programs.json es la lista de las
+ * publicadas: un enlace a una calculadora que no existe sería un 404.
+ */
+const PUBLISHED_CALCULATORS = new Set(
+  (calculatorIndex as { programs: { path: string }[] }).programs.map((p) => p.path),
+);
+export function calculatorPathFor(universitySlug: string, programSlug: string): string | null {
+  if (universitySlug !== 'unsa') return null;
+  const path = `/calculadora/${programSlug}`;
+  return PUBLISHED_CALCULATORS.has(path) ? path : null;
+}
+
+/**
+ * Primer título que cabe en lo que muestra Google (~65 caracteres). Se sacrifica
+ * en orden lo que menos se busca: la marca, el año y por último «curricular».
+ */
+export function fitTitle(candidates: string[], max = 65): string {
+  return candidates.find((t) => t.length <= max) ?? truncate(candidates[candidates.length - 1], max);
+}
+
 /* ── Utilidades ──────────────────────────────────────────────────────────── */
 const ORDINAL_YEAR = ['', '1.er', '2.º', '3.er', '4.º', '5.º', '6.º', '7.º'];
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV'];
@@ -208,6 +237,7 @@ export function buildPlanView(data: PublicCurriculumPlan, siblings: PublicCurric
   const { university: u, program: p, plan } = data;
   const programName = displayCourseName(p.name);
   const uni = u.short_name;
+  const searchName = universitySearchName(u.slug, uni);
   const path = mallaPath(u.slug, p.slug, plan.is_current ? null : plan.year);
   const currentPath = mallaPath(u.slug, p.slug);
 
@@ -269,9 +299,17 @@ export function buildPlanView(data: PublicCurriculumPlan, siblings: PublicCurric
     .sort((a, b) => b.n - a.n)[0];
 
   const versionLabel = plan.is_current ? `${plan.year}` : `plan ${plan.year}`;
-  const title = truncate(`Malla curricular de ${programName} ${uni} ${plan.year}`, 52) + ' | UniCali';
+  // «UNSA Arequipa» y no «UNSA» sola: la sigla también es de Salta (UNSa) y
+  // compite con la UNSAAC de Cusco en Google (ver src/data/universityNames.ts).
+  const title = fitTitle([
+    `Malla curricular de ${programName} ${searchName} ${plan.year} | UniCali`,
+    `Malla curricular de ${programName} ${searchName} ${plan.year}`,
+    `Malla curricular de ${programName} ${searchName}`,
+    `Malla de ${programName} ${searchName}`,
+  ]);
+  // Sin dos puntos (docs/guia-contenido-seo.md, regla 12).
   const description = truncate(
-    `Malla ${versionLabel} de ${programName} (${uni}): ${required} cursos obligatorios en ` +
+    `Malla ${versionLabel} de ${programName} en la ${searchName} con ${required} cursos obligatorios en ` +
       `${years ? `${years} años` : `${semesters} semestres`}, ${fmt(requiredCredits)} créditos y ` +
       `${prerequisites} prerrequisitos, según el plan oficial.`,
     158,
@@ -317,6 +355,7 @@ export function buildPlanView(data: PublicCurriculumPlan, siblings: PublicCurric
     kind: 'plan',
     head: { title, description, robots: 'index, follow', canonical },
     breadcrumbs: crumbs,
+    heading: `Malla curricular de ${programName} en la ${searchName}`,
     university: { slug: u.slug, shortName: uni, name: u.name, passingGrade: num(u.passing_grade), logo: universityLogoPath(u.slug) },
     program: { slug: p.slug, name: programName, faculty: p.faculty ? displayCourseName(p.faculty) : null },
     plan: {
@@ -336,6 +375,7 @@ export function buildPlanView(data: PublicCurriculumPlan, siblings: PublicCurric
     currentPath,
     faq,
     libraryPath: data.courses.some((c) => Number(c.material_count) > 0) ? `/biblioteca/${u.slug}/${p.slug}` : null,
+    calculatorPath: calculatorPathFor(u.slug, p.slug),
     related: siblings
       .filter((s) => s.program_slug !== p.slug)
       .sort((a, b) => Number(b.faculty_name === p.faculty) - Number(a.faculty_name === p.faculty))
@@ -352,7 +392,10 @@ export function buildPlanView(data: PublicCurriculumPlan, siblings: PublicCurric
           educationalProgramMode: 'onsite',
           numberOfCredits: requiredCredits,
           ...(years ? { timeToComplete: `P${years}Y` } : {}),
-          provider: { '@type': 'CollegeOrUniversity', name: u.name, alternateName: uni },
+          provider: {
+            '@type': 'CollegeOrUniversity', name: u.name,
+            alternateName: searchName === uni ? uni : [uni, searchName],
+          },
           hasCourse: data.courses
             .filter((c) => !c.is_elective)
             .map((c) => ({
@@ -373,6 +416,7 @@ export function buildPlanView(data: PublicCurriculumPlan, siblings: PublicCurric
 export function buildUniversityView(rows: PublicCurriculumProgramRow[]): MallaListView | null {
   if (!rows.length) return null;
   const { university_slug: slug, university_short_name: uni, university_name: name } = rows[0];
+  const searchName = universitySearchName(slug, uni);
   const path = mallaPath(slug);
   const byFaculty = new Map<string, PublicCurriculumProgramRow[]>();
   for (const r of rows) {
@@ -385,17 +429,21 @@ export function buildUniversityView(rows: PublicCurriculumProgramRow[]): MallaLi
   return {
     kind: 'university',
     head: {
-      title: `Mallas curriculares de la ${uni} por carrera | UniCali`,
+      title: fitTitle([
+        `Mallas curriculares de la ${searchName} por carrera | UniCali`,
+        `Mallas curriculares de la ${searchName} | UniCali`,
+        `Mallas curriculares de la ${searchName}`,
+      ]),
       description: truncate(
-        `Mallas curriculares oficiales de ${rows.length} carreras de la ${name}: cursos por semestre, ` +
-          'créditos y prerrequisitos de cada plan de estudios.',
+        `Mallas curriculares oficiales de ${rows.length} carreras de la ${name}. Revisa los cursos por ` +
+          'semestre, los créditos y los prerrequisitos de cada plan de estudios.',
         158,
       ),
       robots: 'index, follow',
       canonical: SITE_URL + path,
     },
     breadcrumbs: crumbs,
-    heading: `Mallas curriculares de la ${uni}`,
+    heading: `Mallas curriculares de la ${searchName}`,
     logo: universityLogoPath(slug),
     intro: `${rows.length} carreras de la ${name}, con sus cursos por semestre, créditos y prerrequisitos tomados del plan de estudios oficial.`,
     groups: [...byFaculty.entries()].map(([title, items]) => ({
@@ -410,7 +458,7 @@ export function buildUniversityView(rows: PublicCurriculumProgramRow[]): MallaLi
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
-        { '@type': 'CollectionPage', name: `Mallas curriculares de la ${uni}`, url: SITE_URL + path, inLanguage: 'es-PE',
+        { '@type': 'CollectionPage', name: `Mallas curriculares de la ${searchName}`, url: SITE_URL + path, inLanguage: 'es-PE',
           about: { '@type': 'CollegeOrUniversity', name } },
         breadcrumbLd(crumbs),
       ],
@@ -425,7 +473,7 @@ export function buildIndexView(rows: PublicCurriculumUniversityRow[]): MallaList
     kind: 'index',
     head: {
       title: 'Mallas curriculares de universidades del Perú | UniCali',
-      description: 'Mallas curriculares oficiales por universidad y carrera: cursos por semestre, créditos y prerrequisitos de cada plan de estudios.',
+      description: 'Mallas curriculares oficiales por universidad y carrera. Revisa los cursos por semestre, los créditos y los prerrequisitos de cada plan de estudios.',
       robots: 'index, follow',
       canonical: `${SITE_URL}/malla`,
     },

@@ -149,7 +149,7 @@ const GradeCalculator: React.FC = () => {
     <>
       <Helmet>
         {/* ── Primary SEO ─────────────────────────────── */}
-        <title>Calculadora de Notas UNSA — Promedio Ponderado al Instante | UniCali</title>
+        <title>Calculadora de notas UNSA Arequipa | Promedio ponderado | UniCali</title>
         <meta name="description"
               content="¿Cuánto necesitas para aprobar en la UNSA? Calcula tu promedio ponderado con evaluación continua y parcial por unidad. Resultado exacto en tiempo real. Gratis y sin registro." />
         <meta name="keywords"

@@ -14,6 +14,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Historia completa: scripts/generate-sitemap.mjs saca el lastmod de cada
+          # página del último commit que la tocó. Con el clon de 1 commit por
+          # defecto, todas salían con la misma fecha.
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 20
