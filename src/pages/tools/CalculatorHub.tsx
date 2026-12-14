@@ -18,10 +18,10 @@ import { SITE_URL } from '../../data/routes';
 export default function CalculatorHub() {
   const programs = programIndex.programs;
   const canonical = `${SITE_URL}/calculadora`;
-  const title = 'Calculadora de notas UNSA por escuela profesional | UniCali';
+  const title = 'Calculadora de notas por carrera de la UNSA Arequipa | UniCali';
   const description =
-    `Calculadora de promedio ponderado para las ${programs.length} escuelas profesionales de la ` +
-    'UNSA, con las asignaturas y los créditos oficiales de cada plan de estudios ya cargados.';
+    `Elige tu carrera entre las ${programs.length} escuelas profesionales de la UNSA Arequipa y ` +
+    'calcula tu promedio ponderado con los cursos y créditos oficiales de tu plan ya cargados.';
 
   const schema = {
     '@context': 'https://schema.org',
@@ -30,7 +30,7 @@ export default function CalculatorHub() {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Inicio', item: SITE_URL },
-          { '@type': 'ListItem', position: 2, name: 'Calculadoras UNSA', item: canonical },
+          { '@type': 'ListItem', position: 2, name: 'Calculadora por carrera', item: canonical },
         ],
       },
       {
@@ -71,7 +71,7 @@ export default function CalculatorHub() {
             style={{ fontSize: '0.78rem', color: 'var(--text-dim)', marginBottom: '2rem' }}
           >
             <Link to="/">Inicio</Link> <span aria-hidden="true">/</span>{' '}
-            <span>Calculadoras UNSA</span>
+            <span>Calculadora por carrera</span>
           </nav>
 
           <div className="reveal">
@@ -154,7 +154,7 @@ export default function CalculatorHub() {
 
             <div style={{ marginTop: '4rem' }}>
               <Link to="/herramientas/calculadora-unsa" className="btn-minimal">
-                Calculadora por unidades
+                Calculadora de notas UNSA
               </Link>
             </div>
           </div>

@@ -94,6 +94,12 @@ const intentUrl = (publicId: string) =>
   `intent://www.unicali.app/d/${publicId}#Intent;scheme=https;package=${ANDROID_PACKAGE};` +
   `S.browser_fallback_url=${encodeURIComponent(PLAY_STORE_URL)};end`;
 
+
+/** Apodos de relleno ("name", "usuario"…) no dicen nada en Google: mejor no mostrarlos. */
+const PLACEHOLDER_NICKNAMES = new Set(['name', 'nombre', 'user', 'usuario', 'null', 'undefined', 'test']);
+const realNickname = (nick: string | null | undefined): boolean =>
+  Boolean(nick && nick.trim() && !PLACEHOLDER_NICKNAMES.has(nick.trim().toLowerCase()));
+
 function buildPage(
   row: PublicMaterialRow | null,
   publicId: string | null,
@@ -166,7 +172,7 @@ function buildPage(
     [
       `${kindLabel} de ${courseName}` +
         (row.academic_period ? ` (${row.academic_period})` : '') +
-        (row.uploader_nickname ? `, compartido por ${row.uploader_nickname}` : '') +
+        (realNickname(row.uploader_nickname) ? `, compartido por ${row.uploader_nickname}` : '') +
         ' en la Biblioteca de UniCali.',
       row.has_solutions ? 'Incluye solucionario.' : '',
       downloads > 0 ? `${downloads} estudiantes ya lo descargaron.` : '',
@@ -195,7 +201,7 @@ function buildPage(
         teaches: row.topic ?? undefined,
         description: row.description ?? undefined,
         dateCreated: row.created_at ?? undefined,
-        author: row.uploader_nickname
+        author: realNickname(row.uploader_nickname)
           ? { '@type': 'Person', name: row.uploader_nickname }
           : undefined,
         publisher: { '@type': 'Organization', name: 'UniCali', url: SITE_URL },
@@ -237,7 +243,7 @@ function buildPage(
       downloads,
       endorsements,
       createdAt: row.created_at,
-      uploaderNickname: row.uploader_nickname,
+      uploaderNickname: realNickname(row.uploader_nickname) ? row.uploader_nickname : null,
     },
     jsonLd,
     breadcrumbs,

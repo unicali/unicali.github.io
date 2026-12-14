@@ -249,7 +249,7 @@ function buildBody(
   return (
     `<article class="section-hero"><div class="container">` +
     `<nav aria-label="Migas de pan"><a href="/">Inicio</a> / ` +
-    `<a href="/calculadora">Calculadoras UNSA</a> / <span>${escapeHtml(program.name)}</span></nav>` +
+    `<a href="/calculadora">Calculadora por carrera</a> / <span>${escapeHtml(program.name)}</span></nav>` +
     `<span class="meta-label">${escapeHtml(shortName)} · Plan ${program.plan_year}</span>` +
     `<h1>Calculadora de notas de ${escapeHtml(program.name)}</h1>` +
     `<p>El plan ${program.plan_year} de ${escapeHtml(program.name)} tiene ${required.length} ` +

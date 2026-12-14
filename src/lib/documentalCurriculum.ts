@@ -27,6 +27,8 @@ export interface DocumentalPlan {
 interface University {
   slug: string;
   name: string;
+  /** Sigla con la que se la busca (ULima, UCSP…). Sin ella se usa el nombre. */
+  short?: string;
 }
 
 export function documentalPlanPath(universitySlug: string, programSlug: string, year: number | string) {
@@ -35,10 +37,19 @@ export function documentalPlanPath(universitySlug: string, programSlug: string, 
 
 export function documentalPlanMeta(university: University, plan: DocumentalPlan) {
   const edition = plan.period || String(plan.year);
+  const short = university.short || university.name;
+  // La gente busca «malla <carrera> <sigla> <año>»: la sigla y el año van en el título si caben.
+  const candidates = [
+    `Malla curricular de ${plan.name} ${short} ${edition} | UniCali`,
+    `Malla de ${plan.name} ${short} ${edition} | UniCali`,
+    `Malla de ${plan.name} ${short} | UniCali`,
+  ];
+  const title = candidates.find((t) => t.length <= 65) ?? candidates[candidates.length - 1];
+  const where = short === university.name ? `la ${university.name}` : `la ${university.name} (${short})`;
   return {
     path: documentalPlanPath(university.slug, plan.slug, plan.year),
-    title: `Malla curricular de ${plan.name} ${edition} · ${university.name} | UniCali`,
-    description: `Consulta los cursos y créditos del plan de estudios ${edition} de ${plan.name} en ${university.name}.`,
+    title,
+    description: `Plan de estudios ${edition} de ${plan.name} en ${where}, con los cursos de cada ciclo y sus créditos.`,
   };
 }
 
@@ -105,7 +116,7 @@ export function renderDocumentalPlan(university: University, plan: DocumentalPla
     `<a href="/malla/${e(encodeURIComponent(university.slug))}">${e(university.name)}</a> <span aria-hidden="true">/</span> ` +
     `<span aria-current="page">${e(plan.name)} · ${edition}</span></nav>` +
     `<p class="kicker kicker--logo">${logo ? `<img class="uni-logo uni-logo--s" src="${e(logo)}" width="22" height="22" alt="">` : ''}${e(university.name)} · Plan ${edition}</p>` +
-    `<h1 class="display malla__title">Malla curricular de ${e(plan.name)}</h1>` +
+    `<h1 class="display malla__title">Malla curricular de ${e(plan.name)} en la ${e(university.name)}</h1>` +
     `<p class="malla__lead">Consulta los cursos del plan ${edition}. Para confirmar qué plan te corresponde, revisa tu matrícula.</p>` +
     (statHtml ? `<dl class="malla-stats">${statHtml}</dl>` : '') +
     (plan.notes.length ? `<section class="malla-doc__notes"><h2>Sobre este plan</h2><ul>${plan.notes.map(note => `<li>${e(note)}</li>`).join('')}</ul></section>` : '') +
