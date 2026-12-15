@@ -249,9 +249,9 @@ function buildBody(
   return (
     `<article class="section-hero"><div class="container">` +
     `<nav aria-label="Migas de pan"><a href="/">Inicio</a> / ` +
-    `<a href="/calculadora">Calculadora por carrera</a> / <span>${escapeHtml(program.name)}</span></nav>` +
+    `<a href="/calculadora">Promedio ponderado por carrera</a> / <span>${escapeHtml(program.name)}</span></nav>` +
     `<span class="meta-label">${escapeHtml(shortName)} · Plan ${program.plan_year}</span>` +
-    `<h1>Calculadora de notas de ${escapeHtml(program.name)}</h1>` +
+    `<h1>Promedio ponderado de ${escapeHtml(program.name)}</h1>` +
     `<p>El plan ${program.plan_year} de ${escapeHtml(program.name)} tiene ${required.length} ` +
     `asignaturas obligatorias y ${program.required_credits} créditos. Esta calculadora usa esos ` +
     `créditos oficiales como peso, que es exactamente como se obtiene el promedio ponderado del ` +

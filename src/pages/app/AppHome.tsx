@@ -15,7 +15,8 @@ const MODULES = [
   { href: '/malla', title: 'Mallas', text: 'Tu plan de estudios: qué necesita cada curso y qué desbloquea.' },
   { href: '/biblioteca', title: 'Biblioteca', text: 'Exámenes y apuntes de tu curso, compartidos por estudiantes.' },
   { href: '/muro', title: 'Muro', text: 'Lo que pasa en tu campus, con confesiones anónimas.' },
-  { href: '/calculadora', title: 'Calculadora de notas', text: 'Tu promedio ponderado y la nota que necesitas para aprobar.' },
+  { href: '/herramientas/calculadora-unsa', title: 'Calculadora de notas', text: 'El promedio final de tu curso y la nota que te falta para aprobar.' },
+  { href: '/calculadora', title: 'Promedio ponderado', text: 'Tu promedio del semestre con los créditos de tu carrera.' },
 ];
 
 export default function AppHome() {

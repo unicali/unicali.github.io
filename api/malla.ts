@@ -99,7 +99,7 @@ function planBody(v: MallaPlanView) {
     `<p class="malla-source">Fuente: <a href="${e(v.plan.sourceUrl)}" rel="nofollow noopener">plan de estudios oficial</a>. ` +
     `UniCali es un proyecto independiente y no está afiliado a la ${e(v.university.shortName)}.</p>` +
     `<p>${v.libraryPath ? `<a href="${e(v.libraryPath)}">Exámenes y apuntes de ${e(v.program.name)}</a> · ` : ''}` +
-    `${v.calculatorPath ? `<a href="${e(v.calculatorPath)}">Calculadora de notas de ${e(v.program.name)}</a> · ` : ''}` +
+    `${v.calculatorPath ? `<a href="${e(v.calculatorPath)}">Promedio ponderado de ${e(v.program.name)}</a> · ` : ''}` +
     `<a href="${PLAY_STORE_URL}" rel="noopener">Lleva tu avance en la app UniCali</a></p>` +
     `</div></article>`
   );

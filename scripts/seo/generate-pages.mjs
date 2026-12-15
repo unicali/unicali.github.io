@@ -40,11 +40,13 @@ function buildPage(program, courses, breakdown) {
   const { requiredCourses, requiredCredits, electiveCourses } = breakdown;
 
   // Primer título que cabe en lo que muestra Google (~65 caracteres).
+  // «Promedio ponderado», no «calculadora de notas»: esa búsqueda la responde
+  // /herramientas/calculadora-unsa (promedio final del curso), la más usada.
   const title = [
-    `Calculadora de notas ${name} ${searchName} | UniCali`,
-    `Calculadora de notas ${name} ${searchName}`,
-    `Calculadora de notas ${name} ${shortName}`,
-  ].find((t) => t.length <= 65) ?? `Calculadora de notas ${name} ${shortName}`;
+    `Promedio ponderado de ${name} ${searchName} | UniCali`,
+    `Promedio ponderado de ${name} ${searchName}`,
+    `Promedio ponderado ${name} ${shortName}`,
+  ].find((t) => t.length <= 65) ?? `Promedio ponderado ${name} ${shortName}`;
   // Sin dos puntos (docs/guia-contenido-seo.md, regla 12).
   const description =
     `Calcula tu promedio ponderado de ${name} en la ${searchName} con los créditos oficiales ` +
@@ -106,8 +108,8 @@ function buildPage(program, courses, breakdown) {
           {
             '@type': 'ListItem',
             position: 2,
-            name: 'Calculadora UNSA',
-            item: `${SITE_URL}/herramientas/calculadora-unsa`,
+            name: 'Promedio ponderado por carrera',
+            item: `${SITE_URL}/calculadora`,
           },
           { '@type': 'ListItem', position: 3, name, item: canonical },
         ],
@@ -122,7 +124,7 @@ function buildPage(program, courses, breakdown) {
       },
       {
         '@type': 'WebApplication',
-        name: `Calculadora de notas ${name} ${shortName}`,
+        name: `Calculadora de promedio ponderado de ${name} ${shortName}`,
         url: canonical,
         applicationCategory: 'EducationalApplication',
         operatingSystem: 'Web',
@@ -137,7 +139,7 @@ function buildPage(program, courses, breakdown) {
     cluster: 'calculadora',
     title,
     meta_description: description,
-    h1: `Calculadora de notas de ${name}`,
+    h1: `Promedio ponderado de ${name}`,
     lede:
       `El plan ${program.plan_year} de ${name} tiene ${requiredCourses} asignaturas ` +
       `obligatorias y ${requiredCredits} créditos.`,
