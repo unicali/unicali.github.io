@@ -18,10 +18,10 @@ import { SITE_URL } from '../../data/routes';
 export default function CalculatorHub() {
   const programs = programIndex.programs;
   const canonical = `${SITE_URL}/calculadora`;
-  const title = 'Calculadora de notas por carrera de la UNSA Arequipa | UniCali';
+  const title = 'Calculadora de promedio ponderado por carrera | UNSA Arequipa';
   const description =
-    `Elige tu carrera entre las ${programs.length} escuelas profesionales de la UNSA Arequipa y ` +
-    'calcula tu promedio ponderado con los cursos y créditos oficiales de tu plan ya cargados.';
+    `Saca tu promedio ponderado del semestre en la UNSA Arequipa. Elige tu carrera entre ` +
+    `${programs.length} escuelas y los cursos con sus créditos ya están cargados.`;
 
   const schema = {
     '@context': 'https://schema.org',
@@ -30,12 +30,12 @@ export default function CalculatorHub() {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Inicio', item: SITE_URL },
-          { '@type': 'ListItem', position: 2, name: 'Calculadora por carrera', item: canonical },
+          { '@type': 'ListItem', position: 2, name: 'Promedio ponderado por carrera', item: canonical },
         ],
       },
       {
         '@type': 'ItemList',
-        name: 'Calculadoras de notas por escuela profesional de la UNSA',
+        name: 'Calculadoras de promedio ponderado por escuela profesional de la UNSA',
         numberOfItems: programs.length,
         itemListElement: programs.map((program, index) => ({
           '@type': 'ListItem',
@@ -71,7 +71,7 @@ export default function CalculatorHub() {
             style={{ fontSize: '0.78rem', color: 'var(--text-dim)', marginBottom: '2rem' }}
           >
             <Link to="/">Inicio</Link> <span aria-hidden="true">/</span>{' '}
-            <span>Calculadora por carrera</span>
+            <span>Promedio ponderado por carrera</span>
           </nav>
 
           <div className="reveal">
@@ -83,7 +83,7 @@ export default function CalculatorHub() {
                 marginTop: '1.5rem',
               }}
             >
-              Calculadora de notas por escuela profesional
+              Calculadora de promedio ponderado por carrera
             </h1>
           </div>
 
@@ -104,9 +104,14 @@ export default function CalculatorHub() {
                 fontStyle: 'italic',
               }}
             >
-              Cada escuela de la UNSA tiene su propia calculadora, con las asignaturas y los
-              créditos oficiales de su plan de estudios ya cargados. Elige la tuya y calcula tu
-              promedio ponderado sin tener que copiar nada a mano.
+              El promedio ponderado junta las notas de todos tus cursos del semestre y usa los
+              créditos de cada curso como peso. Elige tu escuela y encontrarás sus cursos y créditos
+              oficiales ya cargados, sin copiar nada a mano.
+            </p>
+
+            <p style={{ marginTop: '2rem' }}>
+              ¿Quieres la nota final de un solo curso, con la continua y los exámenes de cada
+              unidad? Usa la <Link to="/herramientas/calculadora-unsa">calculadora de notas UNSA</Link>.
             </p>
 
             <p style={{ marginTop: '2rem' }}>

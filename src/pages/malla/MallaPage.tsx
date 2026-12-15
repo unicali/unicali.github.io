@@ -335,7 +335,7 @@ function PlanView({ v }: { v: MallaPlanView }) {
       </p>
       <p>
         {v.libraryPath && <><a href={v.libraryPath}>Exámenes y apuntes de {v.program.name}</a> ·{' '}</>}
-        {v.calculatorPath && <><a href={v.calculatorPath}>Calculadora de notas de {v.program.name}</a> ·{' '}</>}
+        {v.calculatorPath && <><a href={v.calculatorPath}>Promedio ponderado de {v.program.name}</a> ·{' '}</>}
         <a href={PLAY_STORE_URL} rel="noopener">Lleva tu avance en la app UniCali</a>
       </p>
     </>

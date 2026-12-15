@@ -102,7 +102,7 @@ export default function ProgramCalculator() {
   const electiveCourses = courses.filter((course) => course.isElective);
 
   const canonical = `${SITE_URL}/calculadora/${program.slug}`;
-  const title = `Calculadora de notas ${program.name} ${shortName} | UniCali`;
+  const title = `Promedio ponderado de ${program.name} ${shortName} | UniCali`;
   const description =
     `Calcula tu promedio ponderado de ${program.name} en la ${shortName} con los créditos ` +
     `oficiales del plan ${program.planYear}: ${requiredCourses.length} asignaturas ` +
@@ -145,7 +145,7 @@ export default function ProgramCalculator() {
               autoridad hacia la calculadora general y el índice del clúster. */}
           <nav aria-label="Migas de pan" style={{ fontSize: '0.78rem', ...dim, marginBottom: '2rem' }}>
             <Link to="/">Inicio</Link> <span aria-hidden="true">/</span>{' '}
-            <Link to="/calculadora">Calculadora por carrera</Link> <span aria-hidden="true">/</span>{' '}
+            <Link to="/calculadora">Promedio ponderado por carrera</Link> <span aria-hidden="true">/</span>{' '}
             <span>{program.name}</span>
           </nav>
 
@@ -160,7 +160,7 @@ export default function ProgramCalculator() {
                 marginTop: '1.5rem',
               }}
             >
-              Calculadora de notas de {program.name}
+              Promedio ponderado de {program.name}
             </h1>
           </div>
 
