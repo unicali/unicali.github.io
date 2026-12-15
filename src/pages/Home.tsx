@@ -49,11 +49,11 @@ const Home: React.FC = () => {
     <>
       <Helmet>
         <title>UniCali | Notas, malla curricular y exámenes pasados de tu universidad</title>
-        <meta name="description" content="Con UniCali calculas tu promedio ponderado, revisas tu malla curricular y bajas exámenes pasados de tu carrera, gratis. Ya funciona en la UNSA Arequipa." />
+        <meta name="description" content="Con UniCali sacas el promedio de cada curso y la nota que te falta para aprobar. También ves tu malla y bajas exámenes pasados de la UNSA Arequipa, gratis." />
         <link rel="canonical" href="https://www.unicali.app/" />
 
         <meta property="og:title" content="UniCali | Notas, malla curricular y exámenes pasados de tu universidad" />
-        <meta property="og:description" content="Calcula tu promedio ponderado, descubre qué nota necesitas para aprobar y descarga exámenes pasados de tus cursos." />
+        <meta property="og:description" content="Saca el promedio de tu curso y la nota que te falta para aprobar. También ves tu malla y bajas exámenes pasados." />
         <meta property="og:url" content="https://www.unicali.app/" />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="UniCali" />
@@ -61,7 +61,7 @@ const Home: React.FC = () => {
 
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="UniCali | Notas, malla curricular y exámenes pasados de tu universidad" />
-        <meta name="twitter:description" content="Calcula tu promedio ponderado, descubre qué nota necesitas para aprobar y descarga exámenes pasados de tus cursos." />
+        <meta name="twitter:description" content="Saca el promedio de tu curso y la nota que te falta para aprobar. También ves tu malla y bajas exámenes pasados." />
         <meta name="twitter:image" content="https://www.unicali.app/og-image.png" />
       </Helmet>
 

@@ -113,6 +113,24 @@ const GradeCalculator: React.FC = () => {
     { id: 2, name: 'Unidad 3', continua: '', parcial: '', wContinua: 20, wParcial: 14 },
   ]);
 
+  // En móvil la web app pone su barra de pestañas fija abajo (AppShell, .tabbar).
+  // La barra del resultado se sube su alto exacto para no quedar tapada.
+  const [tabbarHeight, setTabbarHeight] = useState(0);
+  useEffect(() => {
+    const tabbar = document.querySelector<HTMLElement>('.tabbar');
+    if (!tabbar) return;
+    const measure = () =>
+      setTabbarHeight(getComputedStyle(tabbar).display === 'none' ? 0 : tabbar.offsetHeight);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(tabbar);
+    window.addEventListener('resize', measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, []);
+
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth < 768);
     window.addEventListener('resize', handleResize);
@@ -371,13 +389,13 @@ const GradeCalculator: React.FC = () => {
       */}
       <div style={{
         position: 'fixed',
-        bottom: 0,
+        bottom: tabbarHeight,
         left: 0,
         width: '100%',
         background: 'var(--glass)',
         backdropFilter: 'blur(25px)',
         borderTop: '1px solid var(--border)',
-        padding: '1rem 0 calc(1rem + env(safe-area-inset-bottom))',
+        padding: tabbarHeight ? '0.75rem 0' : '1rem 0 calc(1rem + env(safe-area-inset-bottom))',
         zIndex: 1000,
         boxShadow: '0 -10px 40px rgba(0,0,0,0.1)'
       }}>
