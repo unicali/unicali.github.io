@@ -29,20 +29,20 @@ const GuideTIF: React.FC = () => {
   return (
     <>
       <Helmet>
-        <title>¿Qué es un TIF UNSA? | Guía Académica UniCali</title>
-        <meta name="description" content="Descubre qué es el Trabajo de Investigación Formativa (TIF) en la UNSA, su importancia y cómo organizarlo con éxito." />
+        <title>¿Qué es un TIF en la universidad? Guía UNSA Arequipa | UniCali</title>
+        <meta name="description" content="El TIF es el Trabajo de Investigación Formativa que te piden en la universidad. Aquí ves qué es, cómo se organiza en la UNSA y cómo empezarlo." />
         <link rel="canonical" href="https://www.unicali.app/guias/que-es-un-tif-unsa" />
 
-        <meta property="og:title" content="¿Qué es un TIF UNSA? | Guía Académica UniCali" />
-        <meta property="og:description" content="Descubre qué es el Trabajo de Investigación Formativa (TIF) en la UNSA, su importancia y cómo organizarlo con éxito." />
+        <meta property="og:title" content="¿Qué es un TIF en la universidad? Guía UNSA Arequipa | UniCali" />
+        <meta property="og:description" content="El TIF es el Trabajo de Investigación Formativa que te piden en la universidad. Aquí ves qué es, cómo se organiza en la UNSA y cómo empezarlo." />
         <meta property="og:url" content="https://www.unicali.app/guias/que-es-un-tif-unsa" />
         <meta property="og:type" content="article" />
         <meta property="og:site_name" content="UniCali" />
         <meta property="og:image" content="https://www.unicali.app/og-image.png" />
 
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="¿Qué es un TIF UNSA? | Guía Académica UniCali" />
-        <meta name="twitter:description" content="Descubre qué es el TIF en la UNSA y cómo organizarlo con éxito." />
+        <meta name="twitter:title" content="¿Qué es un TIF en la universidad? Guía UNSA Arequipa | UniCali" />
+        <meta name="twitter:description" content="Qué es el Trabajo de Investigación Formativa en la universidad y cómo empezarlo en la UNSA." />
         <meta name="twitter:image" content="https://www.unicali.app/og-image.png" />
 
         <script type="application/ld+json">
@@ -56,7 +56,7 @@ const GuideTIF: React.FC = () => {
           
           <div className="reveal">
             <span className="meta-label">Recursos Estudiantiles</span>
-            <h1 style={{ marginTop: '2rem', fontSize: 'clamp(2.5rem, 8vw, 4.5rem)', fontStyle: 'italic' }}>¿Qué es un TIF?</h1>
+            <h1 style={{ marginTop: '2rem', fontSize: 'clamp(2.5rem, 8vw, 4.5rem)', fontStyle: 'italic' }}>¿Qué es un TIF en la universidad?</h1>
           </div>
 
           <div className="reveal stagger-1" style={{ marginTop: '5rem', color: 'var(--text-dim)', fontWeight: 300, lineHeight: '1.9' }}>

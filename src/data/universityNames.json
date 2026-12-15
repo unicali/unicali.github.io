@@ -1,0 +1,6 @@
+{
+  "$comment": "Nombre con el que se busca cada universidad cuando la sigla sola es ambigua. Lo leen src/data/universityNames.ts (web y funciones) y scripts/seo/generate-pages.mjs (títulos de /calculadora). Solo entran siglas con un choque real en Google.",
+  "names": {
+    "unsa": "UNSA Arequipa"
+  }
+}

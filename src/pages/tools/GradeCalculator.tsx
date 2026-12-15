@@ -22,13 +22,13 @@ const SCHEMA_APP = JSON.stringify({
   operatingSystem: 'Web',
   browserRequirements: 'Requiere JavaScript',
   inLanguage: 'es-PE',
-  description: 'Calcula el promedio ponderado de la Universidad Nacional de San Agustín (UNSA) con evaluación continua y examen parcial por unidad. Resultado exacto en tiempo real.',
+  description: 'Calcula el promedio final de un curso de la Universidad Nacional de San Agustín (UNSA) con la evaluación continua y el examen de cada unidad, y la nota que te falta para aprobar.',
   featureList: [
-    'Cálculo de promedio ponderado por unidad académica',
-    'Evaluación continua y examen parcial configurables',
-    'Resultado en tiempo real sin recargar la página',
-    'Compatible con el sistema de calificación de la UNSA (aprobado: 10.5)',
-    'Gratuito y sin registro requerido',
+    'Promedio final del curso con las tres unidades',
+    'Pesos de evaluación continua y examen editables según tu sílabo',
+    'Nota exacta y nota redondeada',
+    'Nota que necesitas en lo que falta para llegar a 10.5',
+    'Gratis y sin registro',
   ],
   audience: {
     '@type': 'Audience',
@@ -49,9 +49,47 @@ const SCHEMA_BREADCRUMB = JSON.stringify({
   '@type': 'BreadcrumbList',
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'UniCali', item: 'https://www.unicali.app' },
-    { '@type': 'ListItem', position: 2, name: 'Herramientas', item: 'https://www.unicali.app/herramientas' },
-    { '@type': 'ListItem', position: 3, name: 'Calculadora de Notas UNSA', item: 'https://www.unicali.app/herramientas/calculadora-unsa' },
+    { '@type': 'ListItem', position: 2, name: 'Calculadora de notas UNSA', item: 'https://www.unicali.app/herramientas/calculadora-unsa' },
   ],
+});
+
+/* Preguntas visibles en la página y en el JSON-LD (mismo texto en ambos). */
+const FAQ = [
+  {
+    question: '¿Cómo se calcula el promedio final de un curso en la UNSA?',
+    answer:
+      'Cada nota se multiplica por su peso y se suman los resultados. El curso tiene tres unidades y en cada una hay una nota de evaluación continua y una de examen. Los pesos vienen en el sílabo y entre todos suman 100 %.',
+  },
+  {
+    question: '¿Con cuánto se aprueba un curso en la UNSA?',
+    answer:
+      'La nota aprobatoria es 11 en la escala de 0 a 20. Un promedio de 10.5 se redondea a 11, por eso la calculadora marca 10.5 como el mínimo para aprobar.',
+  },
+  {
+    question: '¿Qué pongo si mi curso usa otros porcentajes?',
+    answer:
+      'Toca el porcentaje que aparece junto a cada evaluación y escribe el de tu sílabo. Revisa que los seis porcentajes sumen 100.',
+  },
+  {
+    question: '¿Cómo sé qué nota necesito en el examen que me falta?',
+    answer:
+      'Llena las notas que ya tienes y deja vacías las que faltan. La calculadora te dice qué nota necesitas en cada evaluación pendiente para llegar a 10.5.',
+  },
+  {
+    question: '¿En qué se diferencia del promedio ponderado del semestre?',
+    answer:
+      'Esta calculadora saca la nota final de un curso. El promedio ponderado junta todos tus cursos del semestre y usa los créditos de cada uno como peso. Para eso está la calculadora de promedio ponderado por carrera.',
+  },
+];
+
+const SCHEMA_FAQ = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQ.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer },
+  })),
 });
 
 const GradeCalculator: React.FC = () => {
@@ -85,6 +123,14 @@ const GradeCalculator: React.FC = () => {
     // esta logica de los pesos le tocaba a Juan pero se fue a tomar mate, asi que lo hice yo
     return GradeCalculatorUseCase.calculateFinalGrade(units);
   }, [units]);
+  const roundedGrade = GradeCalculatorUseCase.roundedGrade(finalGrade);
+  const outlook = useMemo(() => GradeCalculatorUseCase.passOutlook(units), [units]);
+  const weightTotal = units.reduce((acc, u) => acc + Number(u.wContinua || 0) + Number(u.wParcial || 0), 0);
+  const outlookText =
+    outlook.status === 'passed' ? 'Con estas notas ya apruebas el curso.'
+    : outlook.status === 'needed' ? `Necesitas ${outlook.grade} o más en cada evaluación que te falta para aprobar.`
+    : outlook.status === 'impossible' ? 'Con estas notas no llegas a 10.5. Revisa si tu curso tiene examen sustitutorio.'
+    : 'Llena las notas que ya tienes y te decimos cuánto te falta para aprobar.';
 
   const launchConfetti = () => {
     const canvas = canvasRef.current;
@@ -149,17 +195,15 @@ const GradeCalculator: React.FC = () => {
     <>
       <Helmet>
         {/* ── Primary SEO ─────────────────────────────── */}
-        <title>Calculadora de Notas UNSA — Promedio Ponderado al Instante | UniCali</title>
+        <title>Calculadora de notas UNSA Arequipa | Promedio y nota para aprobar</title>
         <meta name="description"
-              content="¿Cuánto necesitas para aprobar en la UNSA? Calcula tu promedio ponderado con evaluación continua y parcial por unidad. Resultado exacto en tiempo real. Gratis y sin registro." />
-        <meta name="keywords"
-              content="calculadora de notas UNSA, calculadora UNSA, promedio ponderado UNSA, calcular promedio UNSA, herramientas UNSA, calculadora unicali, notas UNSA 2026, calculadora notas universitarias arequipa, calcular nota UNSA" />
+              content="Pon tus notas de continua y examen de cada unidad y mira tu promedio final del curso en la UNSA Arequipa. Te dice qué nota te falta para aprobar." />
         <meta name="robots" content="index, follow" />
         <link rel="canonical" href="https://www.unicali.app/herramientas/calculadora-unsa" />
 
         {/* ── Open Graph ──────────────────────────────── */}
-        <meta property="og:title" content="Calculadora de Notas UNSA | Promedio Ponderado al Instante" />
-        <meta property="og:description" content="¿Cuánto necesitas para aprobar en la UNSA? Calcula tu promedio ponderado en tiempo real. Gratis y sin registro." />
+        <meta property="og:title" content="Calculadora de notas UNSA Arequipa | Promedio y nota para aprobar" />
+        <meta property="og:description" content="¿Cuánto necesitas en el examen que te falta? Pon tus notas y mira tu promedio final del curso en la UNSA." />
         <meta property="og:url" content="https://www.unicali.app/herramientas/calculadora-unsa" />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="UniCali" />
@@ -168,13 +212,14 @@ const GradeCalculator: React.FC = () => {
 
         {/* ── Twitter / X Card ────────────────────────── */}
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Calculadora de Notas UNSA | UniCali" />
-        <meta name="twitter:description" content="Calcula tu promedio ponderado UNSA al instante. Gratis y sin registro." />
+        <meta name="twitter:title" content="Calculadora de notas UNSA Arequipa | Promedio y nota para aprobar" />
+        <meta name="twitter:description" content="Pon tus notas y mira tu promedio final del curso y lo que te falta para aprobar." />
         <meta name="twitter:image" content="https://www.unicali.app/og-image.png" />
 
         {/* ── Structured Data ─────────────────────────── */}
         <script type="application/ld+json">{SCHEMA_APP}</script>
         <script type="application/ld+json">{SCHEMA_BREADCRUMB}</script>
+        <script type="application/ld+json">{SCHEMA_FAQ}</script>
       </Helmet>
 
       {/* Canvas para la celebración */}
@@ -185,14 +230,15 @@ const GradeCalculator: React.FC = () => {
 
       <section className="section-hero" style={{ paddingBottom: '15rem' }}>
         <div className="container" style={{ maxWidth: '1200px' }}>
-          <span className="section-label">Matemática Académica</span>
+          <span className="section-label">UNSA Arequipa</span>
           
           <div className="reveal" style={{ marginBottom: '4rem' }}>
-            <span className="meta-label">Playground Digital</span>
-            <h1 style={{ marginTop: '1.5rem', fontSize: 'clamp(2.5rem, 10vw, 5rem)', fontStyle: 'italic' }}>Calculadora de Notas UNSA</h1>
+            <span className="meta-label">Promedio final del curso</span>
+            <h1 style={{ marginTop: '1.5rem', fontSize: 'clamp(2.5rem, 10vw, 5rem)', fontStyle: 'italic' }}>Calculadora de notas UNSA</h1>
             <p style={{ color: 'var(--text-dim)', fontWeight: 300, marginTop: '1.5rem', maxWidth: '650px', lineHeight: 1.6 }}>
-              Utiliza nuestra calculadora para obtener tu promedio ponderado final de forma instantánea.
-              Ideal para estudiantes de la Universidad Nacional de San Agustín que buscan precisión y rapidez sin configuraciones complejas.
+              Escribe tu nota de evaluación continua y de examen en cada unidad. Abajo ves tu promedio
+              final del curso y qué nota te falta para aprobar. Si tu sílabo usa otros porcentajes,
+              cámbialos tocando el número junto a cada evaluación.
             </p>
 
             {canInstall && !installDismissed && (
@@ -242,6 +288,47 @@ const GradeCalculator: React.FC = () => {
             </div>
           </div>
 
+          <div className="reveal" role="status" aria-live="polite" style={{ marginTop: '3rem', maxWidth: '650px' }}>
+            <p style={{ fontSize: '1.05rem', color: 'var(--text)', margin: 0 }}>{outlookText}</p>
+            {weightTotal !== 100 && (
+              <p style={{ fontSize: '0.85rem', color: 'var(--text-dim)', marginTop: '0.75rem' }}>
+                Tus porcentajes suman {weightTotal} %. Deben sumar 100 % como en tu sílabo.
+              </p>
+            )}
+          </div>
+
+          <section className="reveal" style={{ marginTop: '8rem', maxWidth: '760px', color: 'var(--text-dim)', fontWeight: 300, lineHeight: 1.8 }}>
+            <h2 style={{ fontSize: '1.6rem', color: 'var(--primary)', marginBottom: '1rem' }}>
+              Cómo se calcula tu promedio final en la UNSA
+            </h2>
+            <p>
+              En la UNSA cada curso se divide en tres unidades. En cada unidad tienes una nota de
+              evaluación continua (prácticas, trabajos, exposiciones) y una nota de examen. Cada nota
+              pesa lo que dice el sílabo del curso.
+            </p>
+            <p style={{ marginTop: '1rem' }}>
+              Para sacar el promedio multiplicas cada nota por su porcentaje y sumas todo. Con los
+              porcentajes que trae la calculadora (20 % y 13 % en las dos primeras unidades, 20 % y
+              14 % en la tercera), un estudiante con 14 y 12 en la primera unidad, 15 y 10 en la
+              segunda y 13 y 11 en la tercera tiene 12.8. Redondeado, su nota final es 13.
+            </p>
+            <p style={{ marginTop: '1rem' }}>
+              Apruebas con 11. Un promedio de 10.5 o más se redondea a 11.
+            </p>
+          </section>
+
+          <section className="reveal" style={{ marginTop: '6rem', maxWidth: '760px' }}>
+            <h2 style={{ fontSize: '1.6rem', color: 'var(--primary)', marginBottom: '1.5rem' }}>
+              Preguntas frecuentes
+            </h2>
+            {FAQ.map((item) => (
+              <div key={item.question} style={{ borderTop: '1px solid var(--border)', padding: '1.25rem 0' }}>
+                <h3 style={{ fontSize: '1.05rem', fontWeight: 500, marginBottom: '0.5rem' }}>{item.question}</h3>
+                <p style={{ color: 'var(--text-dim)', fontWeight: 300, lineHeight: 1.7, margin: 0 }}>{item.answer}</p>
+              </div>
+            ))}
+          </section>
+
           {/*
               PUERTA DE ENTRADA AL CLUSTER PROGRAMATICO:
               Es el unico enlace desde el sitio existente hacia /calculadora/*.
@@ -251,11 +338,12 @@ const GradeCalculator: React.FC = () => {
           */}
           <nav className="reveal" aria-label="Calculadoras por escuela profesional" style={{ marginTop: '8rem' }}>
             <h2 style={{ fontSize: '1.6rem', color: 'var(--primary)', marginBottom: '1rem' }}>
-              Calculadora por escuela profesional
+              ¿Buscas tu promedio ponderado del semestre?
             </h2>
             <p style={{ color: 'var(--text-dim)', fontWeight: 300, marginBottom: '2rem', maxWidth: '60ch' }}>
-              Cada escuela tiene su propia calculadora de promedio ponderado, con las asignaturas y
-              los créditos oficiales de su plan de estudios ya cargados.
+              El promedio ponderado junta todos tus cursos y usa sus créditos como peso. Elige tu
+              escuela y usa la <Link to="/calculadora">calculadora de promedio ponderado por carrera</Link>,
+              con los cursos y créditos de tu plan ya cargados.
             </p>
             <ul
               style={{
@@ -295,7 +383,7 @@ const GradeCalculator: React.FC = () => {
       }}>
         <div className="container" style={{ maxWidth: '1200px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem' }}>
           <div style={{ flexShrink: 0 }}>
-            <span className="meta-label" style={{ fontSize: '0.6rem' }}>Promedio Final</span>
+            <span className="meta-label" style={{ fontSize: '0.6rem' }}>Promedio final · Redondeado {roundedGrade}</span>
             <div style={{ 
               fontSize: 'clamp(2.5rem, 10vw, 4rem)', 
               fontFamily: 'var(--font-serif)', 

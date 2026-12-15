@@ -36,7 +36,7 @@ const MAIN: NavItem[] = [
   { href: '/malla', label: 'Mallas', short: 'Mallas', icon: 'grid', match: (p) => p.startsWith('/malla') },
   { href: '/biblioteca', label: 'Biblioteca', short: 'Biblioteca', icon: 'book', match: (p) => p.startsWith('/biblioteca') || p.startsWith('/d/') },
   { href: '/muro', label: 'Muro', short: 'Muro', icon: 'chat', match: (p) => p.startsWith('/muro') || p.startsWith('/p/') },
-  { href: '/calculadora', label: 'Calculadora de notas', short: 'Notas', icon: 'calc', match: (p) => p.startsWith('/calculadora') || p.startsWith('/herramientas') },
+  { href: '/herramientas/calculadora-unsa', label: 'Calculadora de notas', short: 'Notas', icon: 'calc', match: (p) => p.startsWith('/calculadora') || p.startsWith('/herramientas') },
 ];
 /** Módulo de cuenta: solo si la universidad de la persona lee notas del portal (hoy, la UNSA). */
 const RANKING: NavItem = { href: '/ranking', label: 'Ranking', short: 'Ranking', icon: 'trophy', match: (p) => p.startsWith('/ranking') };
@@ -148,7 +148,7 @@ export default function AppShell({ themeToggle, children }: { themeToggle: React
             <span>{acc ? 'Perfil' : 'Ingresar'}</span>
           </a>
         ) : (
-          <a href="/calculadora" className={`tab${MAIN[4].match(pathname) ? ' is-active' : ''}`}>
+          <a href={MAIN[4].href} className={`tab${MAIN[4].match(pathname) ? ' is-active' : ''}`}>
             <Icon name="calc" /><span>Notas</span>
           </a>
         )}

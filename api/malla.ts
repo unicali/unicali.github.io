@@ -89,7 +89,7 @@ function planBody(v: MallaPlanView) {
     `<article class="section-hero malla"><div class="container">` +
     crumbsHtml(v) +
     `<p class="kicker kicker--logo">${v.university.logo ? `<img class="uni-logo uni-logo--s" src="${e(v.university.logo)}" alt="" width="22" height="22">` : ''}${e(v.university.shortName)}${v.program.faculty ? ` · ${e(v.program.faculty)}` : ''} · Plan ${v.plan.year}${v.plan.isCurrent ? ' vigente' : ''}</p>` +
-    `<h1 class="display malla__title">Malla curricular de ${e(v.program.name)}</h1>` +
+    `<h1 class="display malla__title">${e(v.heading)}</h1>` +
     `<p class="malla__lead">Cursos por semestre, créditos y prerrequisitos del plan de estudios ${v.plan.year} de ${e(v.program.name)} en la ${e(v.university.name)}.</p>` +
     versions +
     `<dl class="malla-stats">${stats}</dl>` +
@@ -99,6 +99,7 @@ function planBody(v: MallaPlanView) {
     `<p class="malla-source">Fuente: <a href="${e(v.plan.sourceUrl)}" rel="nofollow noopener">plan de estudios oficial</a>. ` +
     `UniCali es un proyecto independiente y no está afiliado a la ${e(v.university.shortName)}.</p>` +
     `<p>${v.libraryPath ? `<a href="${e(v.libraryPath)}">Exámenes y apuntes de ${e(v.program.name)}</a> · ` : ''}` +
+    `${v.calculatorPath ? `<a href="${e(v.calculatorPath)}">Promedio ponderado de ${e(v.program.name)}</a> · ` : ''}` +
     `<a href="${PLAY_STORE_URL}" rel="noopener">Lleva tu avance en la app UniCali</a></p>` +
     `</div></article>`
   );

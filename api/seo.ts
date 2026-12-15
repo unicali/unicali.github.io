@@ -47,6 +47,24 @@ async function libraryHub(universitySlug: string, programSlug: string) {
     return null;
   }
 }
+/**
+ * Malla pública de la misma carrera, si está publicada. Mismo slug de programa
+ * que la Biblioteca (ver libraryHub). Un extra: si falla, la página sale sin él.
+ */
+async function mallaPage(universitySlug: string, programSlug: string) {
+  try {
+    const app = createClient(APP_SUPABASE_URL, APP_SUPABASE_KEY, { auth: { persistSession: false } });
+    const { data, error } = await app.rpc('get_public_curriculum_plan', {
+      p_university_slug: universitySlug,
+      p_program_slug: programSlug,
+      p_plan_year: null,
+    });
+    if (error || !data) return null;
+    return `/malla/${universitySlug}/${programSlug}`;
+  } catch {
+    return null;
+  }
+}
 const EMBEDDED_DATA_ID = '__PROGRAM_DATA__';
 
 const SUPABASE_URL = process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL;
@@ -171,6 +189,7 @@ function buildBody(
   faq: FaqItem[],
   links: LinkRow[],
   library: { path: string; count: number } | null,
+  mallaPath: string | null,
 ) {
   const required = courses.filter((course) => !course.isElective);
   const electiveCount = courses.length - required.length;
@@ -230,9 +249,9 @@ function buildBody(
   return (
     `<article class="section-hero"><div class="container">` +
     `<nav aria-label="Migas de pan"><a href="/">Inicio</a> / ` +
-    `<a href="/calculadora">Calculadoras UNSA</a> / <span>${escapeHtml(program.name)}</span></nav>` +
+    `<a href="/calculadora">Promedio ponderado por carrera</a> / <span>${escapeHtml(program.name)}</span></nav>` +
     `<span class="meta-label">${escapeHtml(shortName)} · Plan ${program.plan_year}</span>` +
-    `<h1>Calculadora de notas de ${escapeHtml(program.name)}</h1>` +
+    `<h1>Promedio ponderado de ${escapeHtml(program.name)}</h1>` +
     `<p>El plan ${program.plan_year} de ${escapeHtml(program.name)} tiene ${required.length} ` +
     `asignaturas obligatorias y ${program.required_credits} créditos. Esta calculadora usa esos ` +
     `créditos oficiales como peso, que es exactamente como se obtiene el promedio ponderado del ` +
@@ -242,6 +261,9 @@ function buildBody(
     `<dt>Electivas ofertadas</dt><dd>${electiveCount}</dd>` +
     `<dt>Nota aprobatoria</dt><dd>${Number(program.universities.passing_grade)}</dd></dl>` +
     `<h2>Malla curricular de ${escapeHtml(program.name)}</h2>${curriculum}` +
+    (mallaPath
+      ? `<p><a href="${escapeHtml(mallaPath)}">Ver la malla de ${escapeHtml(program.name)} con sus prerrequisitos</a></p>`
+      : '') +
     (electiveCount
       ? `<p>El plan oferta además ${electiveCount} asignaturas electivas, de las que cada ` +
         `estudiante cursa solo una parte.</p>`
@@ -309,6 +331,7 @@ export default async function handler(request: VercelRequest, response: VercelRe
   }
 
   const libraryPromise = libraryHub(program.universities.slug, slug);
+  const mallaPromise = mallaPage(program.universities.slug, slug);
 
   const { data: links } = await db
     .from('seo_internal_links')
@@ -334,7 +357,7 @@ export default async function handler(request: VercelRequest, response: VercelRe
   const relatedLinks = (links ?? []) as unknown as LinkRow[];
   const canonical = `${SITE_URL}/calculadora/${slug}`;
 
-  const library = await libraryPromise;
+  const [library, mallaPath] = await Promise.all([libraryPromise, mallaPromise]);
 
   const embedded = {
     program: {
@@ -359,6 +382,7 @@ export default async function handler(request: VercelRequest, response: VercelRe
     jsonLd: page.jsonld,
     libraryPath: library?.path ?? null,
     libraryCount: library?.count ?? 0,
+    mallaPath,
     links: relatedLinks
       .map((link) => ({ path: linkPath(link), anchor: link.anchor }))
       .filter((link): link is { path: string; anchor: string } => link.path !== null),
@@ -380,7 +404,7 @@ export default async function handler(request: VercelRequest, response: VercelRe
   );
   html = html.replace(
     '<div id="root"></div>',
-    `<div id="root">${buildBody(program, courses, faq, relatedLinks, library)}</div>\n` +
+    `<div id="root">${buildBody(program, courses, faq, relatedLinks, library, mallaPath)}</div>\n` +
       `<script type="application/json" id="${EMBEDDED_DATA_ID}">${escapeJson(embedded)}</script>`,
   );
 

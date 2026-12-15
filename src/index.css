@@ -659,7 +659,12 @@ input[type="range"]::-webkit-slider-thumb:hover {
 
 /* ── Home (STODUKO) ───────────────────────────────────────────────────── */
 .home-hero__grid { display: grid; grid-template-columns: minmax(0, 1.15fr) auto; gap: clamp(2rem, 5vw, 5rem); align-items: center; }
-.home-hero__title { margin: 0.9rem 0 1.4rem; color: var(--text); }
+/* El H1 de la portada lleva el aspecto de un kicker; la frase grande es un <p> con
+   el tamaño que antes le daba la regla global de h1 (incluida la de móvil). */
+.home-hero__h1 { margin: 0; font-weight: 400; font-style: normal; line-height: 1.5; }
+[data-theme='dark'] .home-hero__h1 { color: var(--text-dim); }
+.home-hero__title { margin: 0.9rem 0 1.4rem; color: var(--text); font-size: clamp(2.6rem, 8.5vw, 6.25rem); }
+@media (max-width: 768px) { .home-hero__title { font-size: clamp(2.1rem, 10vw, 2.9rem); } }
 [data-theme='dark'] .home-hero__title { color: var(--text); }
 .home-hero__title em { color: var(--primary); }
 .home-hero__lead { max-width: 34rem; font-size: clamp(1.02rem, 1.4vw, 1.18rem); color: var(--text-dim); line-height: 1.6; }

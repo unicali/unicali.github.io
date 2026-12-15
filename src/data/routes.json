@@ -67,11 +67,7 @@
     {
       "path": "/reseñas",
       "source": "src/pages/Reviews.tsx",
-      "prerender": true,
-      "sitemap": {
-        "priority": 0.6,
-        "changefreq": "monthly"
-      }
+      "prerender": true
     },
     {
       "path": "/nosotros",

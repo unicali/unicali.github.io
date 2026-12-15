@@ -33,6 +33,11 @@ export interface ProgramPageData {
    */
   libraryPath?: string | null;
   libraryCount?: number;
+  /**
+   * Malla pública de la misma carrera (/malla/unsa/<escuela>) si está publicada.
+   * Une los dos clústeres: la calculadora resume la malla, la malla tiene el detalle.
+   */
+  mallaPath?: string | null;
 }
 
 /**

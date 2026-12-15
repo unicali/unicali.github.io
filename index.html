@@ -28,7 +28,7 @@
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Calc. UNSA" />
+    <meta name="apple-mobile-web-app-title" content="UniCali" />
     <!-- Font preconnects — avoids render-blocking @import -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
@@ -40,25 +40,44 @@
         "@context": "https://schema.org",
         "@graph": [
           {
-            "@type": "SoftwareApplication",
+            "@type": "Organization",
+            "@id": "https://www.unicali.app/#organization",
             "name": "UniCali",
-            "operatingSystem": "Android, Web",
+            "alternateName": "Unicali",
+            "url": "https://www.unicali.app/",
+            "logo": "https://www.unicali.app/screenshots/logo-unicali.png",
+            "description": "App gratuita para universitarios del Perú, creada en Arequipa, para calcular el promedio ponderado, ver la malla curricular, bajar exámenes pasados y conversar con la comunidad de cada universidad.",
+            "sameAs": [
+              "https://play.google.com/store/apps/details?id=com.mantra.unsap",
+              "https://www.instagram.com/unicali.app",
+              "https://www.tiktok.com/@unicali.app",
+              "https://www.facebook.com/profile.php?id=61592454906217",
+              "https://www.linkedin.com/in/unicali-inc-75b859405/"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://www.unicali.app/#website",
+            "name": "UniCali",
+            "alternateName": ["Unicali", "UniCali app"],
+            "url": "https://www.unicali.app/",
+            "inLanguage": "es-PE",
+            "publisher": { "@id": "https://www.unicali.app/#organization" }
+          },
+          {
+            "@type": "MobileApplication",
+            "@id": "https://www.unicali.app/#app",
+            "name": "UniCali",
+            "url": "https://www.unicali.app/",
+            "operatingSystem": "Android",
             "applicationCategory": "EducationApplication",
-            "aggregateRating": {
-              "@type": "AggregateRating",
-              "ratingValue": "4.9",
-              "ratingCount": "1200"
-            },
+            "installUrl": "https://play.google.com/store/apps/details?id=com.mantra.unsap",
+            "publisher": { "@id": "https://www.unicali.app/#organization" },
             "offers": {
               "@type": "Offer",
               "price": "0",
               "priceCurrency": "PEN"
             }
-          },
-          {
-            "@type": "Organization",
-            "url": "https://www.unicali.app/",
-            "logo": "https://www.unicali.app/screenshots/logo-unicali.png"
           }
         ]
       }

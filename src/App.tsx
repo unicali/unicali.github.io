@@ -137,8 +137,8 @@ const App: React.FC = () => {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                 <Link to="/guias/que-es-un-tif-unsa" className="nav-link" style={{ textTransform: 'none', letterSpacing: 'normal' }}>¿Qué es un TIF?</Link>
                 <Link to="/guias/que-es-rsu-unsa" className="nav-link" style={{ textTransform: 'none', letterSpacing: 'normal' }}>¿Qué es la RSU?</Link>
-                <Link to="/herramientas/calculadora-unsa" className="nav-link" style={{ textTransform: 'none', letterSpacing: 'normal' }}>Calculadora</Link>
-                <Link to="/calculadora" className="nav-link" style={{ textTransform: 'none', letterSpacing: 'normal' }}>Calculadora por carrera</Link>
+                <Link to="/herramientas/calculadora-unsa" className="nav-link" style={{ textTransform: 'none', letterSpacing: 'normal' }}>Calculadora de notas</Link>
+                <Link to="/calculadora" className="nav-link" style={{ textTransform: 'none', letterSpacing: 'normal' }}>Promedio ponderado</Link>
                 {/* <a>: la Biblioteca la renderiza una función, no el SPA. */}
                 <a href="/malla" className="nav-link" style={{ textTransform: 'none', letterSpacing: 'normal' }}>Mallas curriculares</a>
                 <a href="/biblioteca" className="nav-link" style={{ textTransform: 'none', letterSpacing: 'normal' }}>Biblioteca de exámenes</a>
