@@ -113,17 +113,25 @@ const GradeCalculator: React.FC = () => {
     { id: 2, name: 'Unidad 3', continua: '', parcial: '', wContinua: 20, wParcial: 14 },
   ]);
 
-  // En móvil la web app pone su barra de pestañas fija abajo (AppShell, .tabbar).
-  // La barra del resultado se sube su alto exacto para no quedar tapada.
+  // La web app tiene su propia navegación fija (AppShell): en móvil la barra de pestañas
+  // abajo (.tabbar) y en escritorio la barra lateral a la izquierda (.sidebar).
+  // La barra del resultado se sube el alto de las pestañas y empieza donde acaba la
+  // barra lateral, para que el promedio nunca quede tapado.
   const [tabbarHeight, setTabbarHeight] = useState(0);
+  const [sidebarWidth, setSidebarWidth] = useState(0);
   useEffect(() => {
     const tabbar = document.querySelector<HTMLElement>('.tabbar');
-    if (!tabbar) return;
-    const measure = () =>
-      setTabbarHeight(getComputedStyle(tabbar).display === 'none' ? 0 : tabbar.offsetHeight);
+    const sidebar = document.querySelector<HTMLElement>('.sidebar');
+    if (!tabbar && !sidebar) return;
+    const visible = (el: HTMLElement | null) => !!el && getComputedStyle(el).display !== 'none';
+    const measure = () => {
+      setTabbarHeight(visible(tabbar) ? tabbar!.offsetHeight : 0);
+      setSidebarWidth(visible(sidebar) ? sidebar!.offsetWidth : 0);
+    };
     measure();
     const observer = new ResizeObserver(measure);
-    observer.observe(tabbar);
+    if (tabbar) observer.observe(tabbar);
+    if (sidebar) observer.observe(sidebar);
     window.addEventListener('resize', measure);
     return () => {
       observer.disconnect();
@@ -390,8 +398,8 @@ const GradeCalculator: React.FC = () => {
       <div style={{
         position: 'fixed',
         bottom: tabbarHeight,
-        left: 0,
-        width: '100%',
+        left: sidebarWidth,
+        right: 0,
         background: 'var(--glass)',
         backdropFilter: 'blur(25px)',
         borderTop: '1px solid var(--border)',
