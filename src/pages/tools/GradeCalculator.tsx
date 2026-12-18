@@ -139,6 +139,25 @@ const GradeCalculator: React.FC = () => {
     };
   }, []);
 
+  // Al escribir una nota, el navegador desplaza la casilla para mostrarla. Con este margen
+  // la deja por encima de la barra del promedio y de las pestañas, no detrás de ellas.
+  const resultBarRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const bar = resultBarRef.current;
+    if (!bar) return;
+    const root = document.documentElement;
+    const apply = () => {
+      root.style.scrollPaddingBottom = `${bar.offsetHeight + tabbarHeight + 16}px`;
+    };
+    apply();
+    const observer = new ResizeObserver(apply);
+    observer.observe(bar);
+    return () => {
+      observer.disconnect();
+      root.style.scrollPaddingBottom = '';
+    };
+  }, [tabbarHeight]);
+
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth < 768);
     window.addEventListener('resize', handleResize);
@@ -254,17 +273,16 @@ const GradeCalculator: React.FC = () => {
         style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 2000 }}
       />
 
-      <section className="section-hero" style={{ paddingBottom: '15rem' }}>
+      <section className="section-hero" style={{ paddingTop: isMobile ? '1.25rem' : undefined, paddingBottom: '15rem' }}>
         <div className="container" style={{ maxWidth: '1200px' }}>
           <span className="section-label">UNSA Arequipa</span>
           
-          <div className="reveal" style={{ marginBottom: '4rem' }}>
-            <span className="meta-label">Promedio final del curso</span>
-            <h1 style={{ marginTop: '1.5rem', fontSize: 'clamp(2.5rem, 10vw, 5rem)', fontStyle: 'italic' }}>Calculadora de notas UNSA</h1>
-            <p style={{ color: 'var(--text-dim)', fontWeight: 300, marginTop: '1.5rem', maxWidth: '650px', lineHeight: 1.6 }}>
-              Escribe tu nota de evaluación continua y de examen en cada unidad. Abajo ves tu promedio
-              final del curso y qué nota te falta para aprobar. Si tu sílabo usa otros porcentajes,
-              cámbialos tocando el número junto a cada evaluación.
+          <div className="reveal" style={{ marginBottom: isMobile ? '1.5rem' : '4rem' }}>
+            {!isMobile && <span className="meta-label">Promedio final del curso</span>}
+            <h1 style={{ marginTop: isMobile ? '0.5rem' : '1.5rem', fontSize: isMobile ? '2.2rem' : 'clamp(2.5rem, 10vw, 5rem)', fontStyle: 'italic' }}>Calculadora de notas UNSA</h1>
+            <p style={{ color: 'var(--text-dim)', fontWeight: 300, marginTop: isMobile ? '0.75rem' : '1.5rem', maxWidth: '650px', lineHeight: 1.6, fontSize: isMobile ? '0.95rem' : undefined }}>
+              Calcula tus notas de la UNSA en segundos. Escribe tu evaluación continua y tu examen de
+              cada unidad y abajo ves tu promedio final y la nota que te falta para aprobar.
             </p>
 
             {canInstall && !installDismissed && (
@@ -395,7 +413,7 @@ const GradeCalculator: React.FC = () => {
           Se eliminó la clase 'reveal' para garantizar visibilidad inmediata.
           Optimizado con padding para áreas seguras en móviles (iOS/Android).
       */}
-      <div style={{
+      <div ref={resultBarRef} style={{
         position: 'fixed',
         bottom: tabbarHeight,
         left: sidebarWidth,
@@ -403,15 +421,15 @@ const GradeCalculator: React.FC = () => {
         background: 'var(--glass)',
         backdropFilter: 'blur(25px)',
         borderTop: '1px solid var(--border)',
-        padding: tabbarHeight ? '0.75rem 0' : '1rem 0 calc(1rem + env(safe-area-inset-bottom))',
+        padding: tabbarHeight ? '0.5rem 0' : '1rem 0 calc(1rem + env(safe-area-inset-bottom))',
         zIndex: 1000,
         boxShadow: '0 -10px 40px rgba(0,0,0,0.1)'
       }}>
         <div className="container" style={{ maxWidth: '1200px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem' }}>
           <div style={{ flexShrink: 0 }}>
-            <span className="meta-label" style={{ fontSize: '0.6rem' }}>Promedio final · Redondeado {roundedGrade}</span>
+            <span className="meta-label" style={{ fontSize: isMobile ? '0.55rem' : '0.6rem' }}>Promedio final · Redondeado {roundedGrade}</span>
             <div style={{ 
-              fontSize: 'clamp(2.5rem, 10vw, 4rem)', 
+              fontSize: isMobile ? '2rem' : 'clamp(2.5rem, 10vw, 4rem)', 
               fontFamily: 'var(--font-serif)', 
               color: finalGrade >= 10.5 ? 'var(--primary)' : 'var(--text)',
               lineHeight: 1,
@@ -426,7 +444,7 @@ const GradeCalculator: React.FC = () => {
               {finalGrade >= 11 ? 'Excelente desempeño!' : '¿Cansado de calcular a mano?'}
             </p>
             <Link to="/descargar" className="btn-minimal" style={{ 
-              padding: isMobile ? '0.7rem 1.2rem' : '0.8rem 1.8rem', 
+              padding: isMobile ? '0.5rem 1rem' : '0.8rem 1.8rem', 
               fontSize: '0.65rem',
               whiteSpace: 'nowrap'
             }}>
@@ -474,7 +492,7 @@ const UnitCard: React.FC<{
         <h3 style={{ fontSize: '1rem', textTransform: 'uppercase', letterSpacing: '0.15em', fontWeight: 500 }}>{unit.name}</h3>
         {isMobile && !isOpen && (
           <span style={{ fontSize: '0.65rem', color: 'var(--primary)', letterSpacing: '0.05em' }}>
-            C: {unit.continua || 0} | P: {unit.parcial || 0}
+            C: {unit.continua || 0} | E: {unit.parcial || 0}
           </span>
         )}
       </div>
@@ -488,7 +506,7 @@ const UnitCard: React.FC<{
         {/* Input Continua - Usando Dorado */}
         <div style={{ marginBottom: '3rem' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1.2rem' }}>
-            <span className="meta-label" style={{ opacity: 1, color: colors.continua }}>Evaluación Continua</span>
+            <span className="meta-label" style={{ opacity: 1, color: colors.continua }}>Evaluación continua</span>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
               <input 
                 type="number" 
@@ -521,7 +539,7 @@ const UnitCard: React.FC<{
         {/* Input Parcial - Usando Guinda */}
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1.2rem' }}>
-            <span className="meta-label" style={{ opacity: 1, color: colors.parcial }}>Examen Parcial</span>
+            <span className="meta-label" style={{ opacity: 1, color: colors.parcial }}>{unit.id === 2 ? 'Examen final' : 'Examen parcial'}</span>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
               <input 
                 type="number" 
