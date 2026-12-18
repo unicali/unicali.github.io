@@ -92,6 +92,11 @@ const SCHEMA_FAQ = JSON.stringify({
   })),
 });
 
+const SHARE_URL = 'https://www.unicali.app/herramientas/calculadora-unsa';
+const SHARE_WHATSAPP_URL = `https://wa.me/?text=${encodeURIComponent(
+  `Calculadora de notas UNSA: pones tu continua y tus exámenes y te dice tu promedio y cuánto te falta para aprobar ${SHARE_URL}`,
+)}`;
+
 const GradeCalculator: React.FC = () => {
   const [expandedUnit, setExpandedUnit] = useState<number | null>(0);
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
@@ -339,6 +344,21 @@ const GradeCalculator: React.FC = () => {
                 Tus porcentajes suman {weightTotal} %. Deben sumar 100 % como en tu sílabo.
               </p>
             )}
+          </div>
+
+          <div className="reveal" style={{ marginTop: '1.5rem', display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>
+            <a
+              href={SHARE_WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-minimal"
+              style={{ fontSize: '0.75rem', padding: '0.7rem 1.4rem', width: 'auto' }}
+            >
+              Compartir por WhatsApp
+            </a>
+            <span style={{ fontSize: '0.8rem', color: 'var(--text-dim)' }}>
+              Pásala al grupo de tu salón.
+            </span>
           </div>
 
           <section className="reveal" style={{ marginTop: '8rem', maxWidth: '760px', color: 'var(--text-dim)', fontWeight: 300, lineHeight: 1.8 }}>
