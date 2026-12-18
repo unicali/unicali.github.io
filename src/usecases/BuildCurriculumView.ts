@@ -309,12 +309,16 @@ export function buildPlanView(data: PublicCurriculumPlan, siblings: PublicCurric
     `Malla de ${programName} ${searchName}`,
   ]);
   // Sin dos puntos (docs/guia-contenido-seo.md, regla 12).
-  const description = truncate(
-    `Malla ${versionLabel} de ${programName} en la ${searchName} con ${required} cursos obligatorios en ` +
-      `${years ? `${years} años` : `${semesters} semestres`}, ${fmt(requiredCredits)} créditos y ` +
-      `${prerequisites} prerrequisitos, según el plan oficial.`,
-    158,
-  );
+  // Beneficio antes que descripción (guía, regla 1): lo que el PDF oficial no da.
+  const span = years ? `${years} años` : `${semesters} semestres`;
+  const description = fitTitle([
+    `Malla interactiva ${versionLabel} de ${programName} en la ${searchName}. Mira sus ${required} cursos ` +
+      `en ${span}, ${fmt(requiredCredits)} créditos y qué cursos abre cada uno, según el plan oficial.`,
+    `Malla interactiva ${versionLabel} de ${programName} en la ${searchName}. Mira sus ${required} cursos ` +
+      `en ${span}, ${fmt(requiredCredits)} créditos y qué cursos abre cada uno.`,
+    `Malla interactiva ${versionLabel} de ${programName} en la ${searchName}. Sus ${required} cursos, ` +
+      `${fmt(requiredCredits)} créditos y qué cursos abre cada uno.`,
+  ], 158);
 
   const crumbs: MallaCrumb[] = [
     { name: 'Inicio', path: '/' },

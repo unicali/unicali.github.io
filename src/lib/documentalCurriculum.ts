@@ -39,17 +39,32 @@ export function documentalPlanMeta(university: University, plan: DocumentalPlan)
   const edition = plan.period || String(plan.year);
   const short = university.short || university.name;
   // La gente busca «malla <carrera> <sigla> <año>»: la sigla y el año van en el título si caben.
+  // En Google compite con el PDF oficial: «por ciclos» dice qué se gana al entrar aquí.
   const candidates = [
+    `Malla curricular de ${plan.name} ${short} ${edition} por ciclos`,
     `Malla curricular de ${plan.name} ${short} ${edition} | UniCali`,
     `Malla de ${plan.name} ${short} ${edition} | UniCali`,
     `Malla de ${plan.name} ${short} | UniCali`,
   ];
   const title = candidates.find((t) => t.length <= 65) ?? candidates[candidates.length - 1];
   const where = short === university.name ? `la ${university.name}` : `la ${university.name} (${short})`;
+  const required = plan.courses.filter((c) => c.category === 'Obligatorio').length;
+  const hasRequirements = plan.courses.some((c) => c.requirement);
+  const inShort = /^la /i.test(short) ? short : `la ${short}`;
+  const extra = hasRequirements ? 'con créditos y requisitos' : 'con sus créditos';
+  const fallback = `Plan de estudios ${edition} de ${plan.name} en ${where}, con los cursos de cada ciclo y sus créditos.`;
+  const options = required
+    ? [
+        `Los ${required} cursos obligatorios de ${plan.name} en ${inShort}, plan ${edition}, por ciclo y ${extra}. Más fácil de leer que el PDF oficial.`,
+        `Los ${required} cursos obligatorios de ${plan.name} en ${inShort}, plan ${edition}, por ciclo y ${extra}.`,
+        fallback,
+      ]
+    : [fallback];
+  const description = options.find((d) => d.length <= 160) ?? options[options.length - 1];
   return {
     path: documentalPlanPath(university.slug, plan.slug, plan.year),
     title,
-    description: `Plan de estudios ${edition} de ${plan.name} en ${where}, con los cursos de cada ciclo y sus créditos.`,
+    description,
   };
 }
 
