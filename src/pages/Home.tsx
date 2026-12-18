@@ -88,6 +88,12 @@ const Home: React.FC = () => {
               </a>
               <a href="#early-access" className="btn btn--ghost">Acceso anticipado</a>
             </div>
+            {/* Enlace visible desde la portada: Google arma los enlaces que muestra bajo
+                «unicali» con los enlaces más destacados de esta página. */}
+            <p className="home-hero__lead reveal stagger-4" style={{ marginTop: '1rem' }}>
+              ¿Solo quieres sacar tu nota? Usa la{' '}
+              <a href="/herramientas/calculadora-unsa">calculadora de notas UNSA</a> gratis en la web.
+            </p>
             <ul className="home-hero__chips reveal stagger-4" aria-label="Universidades con UniCali">
               {HOME_UNIVERSITIES.map(u => (
                 <li key={u.slug} className="chip chip--s chip--logo">
@@ -128,6 +134,9 @@ const Home: React.FC = () => {
                 <span className="display">10.5</span>
                 <span className="kicker bento__kicker">nota aprobatoria UNSA</span>
               </div>
+              <a href="/herramientas/calculadora-unsa" className="btn btn--ghost" style={{ marginTop: '1.25rem', alignSelf: 'flex-start' }}>
+                Abrir la calculadora de notas UNSA
+              </a>
             </article>
             <FeatureItem icon={<NotesIcon />} title="Tus notas"
               desc="Escribe tus notas y la app lleva tu promedio ponderado por ti, curso por curso." stagger="stagger-1" />
