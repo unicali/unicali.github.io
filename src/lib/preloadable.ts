@@ -13,15 +13,14 @@ type Module<P> = { default: React.ComponentType<P> };
  * React monta, así que el primer render pinta la página entera y no hay salto.
  */
 export function preloadable<P extends object>(factory: () => Promise<Module<P>>) {
-  let loaded: React.ComponentType<P> | null = null;
+  const holder: { page: React.ComponentType<P> | null } = { page: null };
   const Lazy = React.lazy(factory);
-  const Component = (props: P) => {
-    const Loaded = loaded;
-    return Loaded ? <Loaded {...props} /> : <Lazy {...props} />;
-  };
+  // createElement y no JSX: el React Compiler reescribía `<Loaded />` a partir de
+  // una variable local como la etiqueta HTML <loaded>, y la página no se pintaba.
+  const Component = (props: P) => React.createElement(holder.page ?? Lazy, props);
   Component.preload = () =>
     factory().then((mod) => {
-      loaded = mod.default;
+      holder.page = mod.default;
     });
   return Component;
 }
