@@ -1,26 +1,14 @@
 import React, { useEffect, useState, Suspense } from 'react';
+import {
+  Home, GradeCalculator, CalculatorHub, Download, GuideTIF, GuideRSU, Versions, Reviews, AboutUs, Developers, AboutGabriel, Privacy, Terms, DeleteAccount, NotFound,
+} from './lib/prerenderedPages';
 import { Routes, Route, Link, Navigate, useLocation } from 'react-router-dom';
 import { Analytics } from "@vercel/analytics/react";
 
 // Route-level code splitting — each page lands in its own chunk
-const Home            = React.lazy(() => import('./pages/Home'));
 const Status          = React.lazy(() => import('./pages/Status'));
-const Privacy         = React.lazy(() => import('./pages/Privacy'));
-const Terms           = React.lazy(() => import('./pages/Terms'));
-const DeleteAccount   = React.lazy(() => import('./pages/DeleteAccount'));
-const Download        = React.lazy(() => import('./pages/Download'));
-const GuideTIF        = React.lazy(() => import('./pages/guides/GuideTIF'));
-const GuideRSU        = React.lazy(() => import('./pages/guides/GuideRSU'));
-const GradeCalculator = React.lazy(() => import('./pages/tools/GradeCalculator'));
-const AboutUs         = React.lazy(() => import('./pages/AboutUs'));
-const Developers      = React.lazy(() => import('./pages/Developers'));
-const AboutGabriel    = React.lazy(() => import('./pages/AboutGabriel'));
 const DevRoom         = React.lazy(() => import('./pages/DevRoom'));
-const Versions        = React.lazy(() => import('./pages/Versions'));
-const Reviews         = React.lazy(() => import('./pages/Reviews'));
-const NotFound        = React.lazy(() => import('./pages/NotFound'));
 const ProgramCalculator = React.lazy(() => import('./pages/tools/ProgramCalculator'));
-const CalculatorHub   = React.lazy(() => import('./pages/tools/CalculatorHub'));
 const MaterialPermalink = React.lazy(() => import('./pages/MaterialPermalink'));
 const LibraryHub = React.lazy(() => import('./pages/LibraryHub'));
 const MallaPage = React.lazy(() => import('./pages/malla/MallaPage'));

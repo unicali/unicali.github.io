@@ -71,7 +71,7 @@ const FAQ = [
       'Toca el porcentaje que aparece junto a cada evaluación y escribe el de tu sílabo. Revisa que los seis porcentajes sumen 100.',
   },
   {
-    question: '¿Cómo sé qué nota necesito en el examen que me falta?',
+    question: '¿Cuánto me falta para aprobar?',
     answer:
       'Llena las notas que ya tienes y deja vacías las que faltan. La calculadora te dice qué nota necesitas en cada evaluación pendiente para llegar a 10.5.',
   },
@@ -81,6 +81,18 @@ const FAQ = [
       'Esta calculadora saca la nota final de un curso. El promedio ponderado junta todos tus cursos del semestre y usa los créditos de cada uno como peso. Para eso está la calculadora de promedio ponderado UNSA.',
   },
 ];
+
+/* Ejemplo de la tabla de la fórmula: mismos porcentajes que la calculadora y las
+   mismas notas que el párrafo de abajo (14 y 12, 15 y 10, 13 y 11 → 12.8). */
+const FORMULA_EXAMPLE = [
+  { label: 'Unidad 1, continua', weight: 20, grade: 14 },
+  { label: 'Unidad 1, examen', weight: 13, grade: 12 },
+  { label: 'Unidad 2, continua', weight: 20, grade: 15 },
+  { label: 'Unidad 2, examen', weight: 13, grade: 10 },
+  { label: 'Unidad 3, continua', weight: 20, grade: 13 },
+  { label: 'Unidad 3, examen final', weight: 14, grade: 11 },
+];
+const FORMULA_EXAMPLE_TOTAL = FORMULA_EXAMPLE.reduce((sum, row) => sum + (row.weight * row.grade) / 100, 0);
 
 const SCHEMA_FAQ = JSON.stringify({
   '@context': 'https://schema.org',
@@ -245,14 +257,14 @@ const GradeCalculator: React.FC = () => {
     <>
       <Helmet>
         {/* ── Primary SEO ─────────────────────────────── */}
-        <title>Calculadora de notas UNSA Arequipa | Promedio y nota para aprobar</title>
+        <title>Calculadora de notas UNSA Arequipa y cuánto te falta</title>
         <meta name="description"
               content="Pon tus notas de continua y examen de cada unidad y mira tu promedio final del curso en la UNSA Arequipa. Te dice qué nota te falta para aprobar." />
         <meta name="robots" content="index, follow" />
         <link rel="canonical" href="https://www.unicali.app/herramientas/calculadora-unsa" />
 
         {/* ── Open Graph ──────────────────────────────── */}
-        <meta property="og:title" content="Calculadora de notas UNSA Arequipa | Promedio y nota para aprobar" />
+        <meta property="og:title" content="Calculadora de notas UNSA Arequipa y cuánto te falta" />
         <meta property="og:description" content="¿Cuánto necesitas en el examen que te falta? Pon tus notas y mira tu promedio final del curso en la UNSA." />
         <meta property="og:url" content="https://www.unicali.app/herramientas/calculadora-unsa" />
         <meta property="og:type" content="website" />
@@ -262,7 +274,7 @@ const GradeCalculator: React.FC = () => {
 
         {/* ── Twitter / X Card ────────────────────────── */}
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Calculadora de notas UNSA Arequipa | Promedio y nota para aprobar" />
+        <meta name="twitter:title" content="Calculadora de notas UNSA Arequipa y cuánto te falta" />
         <meta name="twitter:description" content="Pon tus notas y mira tu promedio final del curso y lo que te falta para aprobar." />
         <meta name="twitter:image" content="https://www.unicali.app/og-image.png" />
 
@@ -286,8 +298,8 @@ const GradeCalculator: React.FC = () => {
             {!isMobile && <span className="meta-label">Promedio final del curso</span>}
             <h1 style={{ marginTop: isMobile ? '0.5rem' : '1.5rem', fontSize: isMobile ? '2.2rem' : 'clamp(2.5rem, 10vw, 5rem)', fontStyle: 'italic' }}>Calculadora de notas UNSA</h1>
             <p style={{ color: 'var(--text-dim)', fontWeight: 300, marginTop: isMobile ? '0.75rem' : '1.5rem', maxWidth: '650px', lineHeight: 1.6, fontSize: isMobile ? '0.95rem' : undefined }}>
-              Calcula tus notas de la UNSA en segundos. Escribe tu evaluación continua y tu examen de
-              cada unidad y abajo ves tu promedio final y la nota que te falta para aprobar.
+              Escribe tu evaluación continua y tu examen de cada unidad. La calculadora multiplica cada
+              nota por su porcentaje, suma todo y te dice tu promedio final y cuánto te falta para 10.5.
             </p>
 
             {canInstall && !installDismissed && (
@@ -361,10 +373,42 @@ const GradeCalculator: React.FC = () => {
             </span>
           </div>
 
-          <section className="reveal" style={{ marginTop: '8rem', maxWidth: '760px', color: 'var(--text-dim)', fontWeight: 300, lineHeight: 1.8 }}>
+          <section id="como-se-calcula" className="reveal" style={{ marginTop: '8rem', maxWidth: '760px', color: 'var(--text-dim)', fontWeight: 300, lineHeight: 1.8 }}>
             <h2 style={{ fontSize: '1.6rem', color: 'var(--primary)', marginBottom: '1rem' }}>
               Cómo se calcula tu promedio final en la UNSA
             </h2>
+            <p style={{ color: 'var(--text)' }}>
+              Promedio final = Σ (nota × porcentaje). Apruebas con 10.5 o más, que se redondea a 11.
+            </p>
+            <table style={{ width: '100%', margin: '1.5rem 0', borderCollapse: 'collapse' }}>
+              <caption style={{ textAlign: 'left', marginBottom: '0.75rem' }}>
+                Ejemplo con los porcentajes que trae la calculadora
+              </caption>
+              <thead>
+                <tr style={{ textAlign: 'left', borderBottom: '1px solid var(--border)' }}>
+                  <th scope="col">Evaluación</th>
+                  <th scope="col">Porcentaje</th>
+                  <th scope="col">Nota</th>
+                  <th scope="col">Aporte</th>
+                </tr>
+              </thead>
+              <tbody>
+                {FORMULA_EXAMPLE.map((row) => (
+                  <tr key={row.label} style={{ borderBottom: '1px solid var(--border)' }}>
+                    <td>{row.label}</td>
+                    <td>{row.weight} %</td>
+                    <td>{row.grade}</td>
+                    <td>{((row.weight * row.grade) / 100).toFixed(2)}</td>
+                  </tr>
+                ))}
+                <tr>
+                  <th scope="row" style={{ textAlign: 'left' }}>Promedio final</th>
+                  <td>100 %</td>
+                  <td />
+                  <td>{FORMULA_EXAMPLE_TOTAL.toFixed(1)}</td>
+                </tr>
+              </tbody>
+            </table>
             <p>
               En la UNSA cada curso se divide en tres unidades. En cada unidad tienes una nota de
               evaluación continua (prácticas, trabajos, exposiciones) y una nota de examen. Cada nota
