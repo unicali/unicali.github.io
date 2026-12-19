@@ -1,17 +1,19 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import type { PublicCurriculumPlan } from '../src/domain/Curriculum.js';
-import { buildDocumentView, buildPlanView, mallaPlanImageInput } from '../src/usecases/BuildCurriculumView.js';
-import { documentalPlanImage } from '../src/lib/documentalCurriculum.js';
-import { renderMallaImageSvg, type MallaImageInput } from '../src/lib/mallaImage.js';
-import { appDb, one, rpc, RpcFailure, SLUG } from './_lib/appDb.js';
-import { documentEdition } from './_lib/curriculumDocuments.js';
+import type { PublicCurriculumPlan } from '../../src/domain/Curriculum.js';
+import { buildDocumentView, buildPlanView, mallaPlanImageInput } from '../../src/usecases/BuildCurriculumView.js';
+import { documentalPlanImage } from '../../src/lib/documentalCurriculum.js';
+import { renderMallaImageSvg, type MallaImageInput } from '../../src/lib/mallaImage.js';
+import { appDb, one, rpc, RpcFailure, SLUG } from './appDb.js';
+import { documentEdition } from './curriculumDocuments.js';
 
 /**
  * Imagen de una malla (SVG), junto a su página:
  *   /malla/<uni>/<programa>/malla-curricular-<programa>-<uni>-<año>.svg           plan vigente
  *   /malla/<uni>/<programa>/plan-<año>/malla-curricular-<programa>-<uni>-<año>.svg edición
  *
- * Mismos datos y misma vista que api/malla.ts: la ruta esperada la calcula
+ * La sirve api/malla.ts cuando el rewrite trae `file` (el plan Hobby de Vercel
+ * admite 12 funciones y ya están todas). Mismos datos y misma vista que la
+ * página: la ruta esperada la calcula
  * BuildCurriculumView (o documentalPlanImage) y cualquier otra devuelve 404,
  * para que no existan dos URL de la misma imagen.
  */
@@ -30,7 +32,7 @@ const notFound = (response: VercelResponse) => {
   return response.status(404).send('Not found');
 };
 
-export default async function handler(request: VercelRequest, response: VercelResponse) {
+export async function sendMallaImage(request: VercelRequest, response: VercelResponse) {
   const uni = one(request.query.uni);
   const program = one(request.query.program);
   const planParam = one(request.query.plan);

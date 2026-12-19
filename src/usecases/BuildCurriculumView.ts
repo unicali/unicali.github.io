@@ -428,7 +428,7 @@ export function buildPlanView(data: PublicCurriculumPlan, siblings: PublicCurric
     },
   };
 
-  // Imagen de la malla: misma ruta que sirve api/malla-image.ts.
+  // Imagen de la malla: misma ruta que sirve api/_lib/mallaImageResponse.ts.
   const imagePath = mallaImagePath(u.slug, p.slug, plan.year, !plan.is_current);
   const { width, height } = measureMallaImage(mallaPlanImageInput(view));
   view.image = {

@@ -22,6 +22,7 @@ import { areaPath, svgIcon } from '../src/lib/icons.js';
 import { documentEditions, documentEdition } from './_lib/curriculumDocuments.js';
 import { renderDocumentalPlan } from '../src/lib/documentalCurriculum.js';
 import { mallaFigureHtml } from '../src/lib/mallaImage.js';
+import { sendMallaImage } from './_lib/mallaImageResponse.js';
 
 /**
  * Mallas públicas:
@@ -147,6 +148,8 @@ function send(response: VercelResponse, page: MallaPageData, status: number, cac
 }
 
 export default async function handler(request: VercelRequest, response: VercelResponse) {
+  // Imagen de la malla (/malla/…/malla-curricular-….svg, ver vercel.json).
+  if (request.query.file !== undefined) return sendMallaImage(request, response);
   const uni = one(request.query.uni);
   const program = one(request.query.program);
   const planParam = one(request.query.plan);

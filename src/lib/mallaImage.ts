@@ -4,7 +4,7 @@
  * búsquedas de mallas («malla sistemas unsa»), donde hoy salen capturas de TikTok.
  *
  * Lógica PURA, sin red ni DOM ni dependencias: la usan la función que sirve la
- * imagen (api/malla-image.ts) y las páginas de malla (servidor y React), que
+ * imagen (api/_lib/mallaImageResponse.ts, desde api/malla.ts) y las páginas de malla (servidor y React), que
  * necesitan el mismo ancho y alto para reservar su sitio sin saltos al cargar.
  *
  * Es un SVG: texto real, liviano y nítido a cualquier tamaño. Google Imágenes

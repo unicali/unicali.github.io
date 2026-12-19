@@ -70,11 +70,11 @@
     },
     {
       "source": "/malla/:uni/:program/:file(malla-curricular-[a-z0-9-]+\\.svg)",
-      "destination": "/api/malla-image"
+      "destination": "/api/malla"
     },
     {
       "source": "/malla/:uni/:program/:plan/:file(malla-curricular-[a-z0-9-]+\\.svg)",
-      "destination": "/api/malla-image"
+      "destination": "/api/malla"
     },
     {
       "source": "/malla",

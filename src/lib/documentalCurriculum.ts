@@ -203,7 +203,7 @@ export function documentalPlanRevised(plan: DocumentalPlan) {
 /**
  * Imagen de la malla por ciclos (Google Imágenes). Se dibujan los cursos de cada
  * ciclo salvo los electivos sueltos, que se cuentan al pie. La sirve
- * api/malla-image.ts con esta misma función.
+ * api/_lib/mallaImageResponse.ts con esta misma función.
  */
 export function documentalPlanImage(university: University, plan: DocumentalPlan): { ref: MallaImageRef; input: MallaImageInput } {
   const groups = new Map<number | null, DocumentalCourse[]>();
