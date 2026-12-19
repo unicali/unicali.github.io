@@ -1,6 +1,6 @@
 import React, { useEffect, useState, Suspense } from 'react';
 import {
-  Home, GradeCalculator, CalculatorHub, Download, GuideTIF, GuideRSU, Versions, Reviews, AboutUs, Developers, AboutGabriel, Privacy, Terms, DeleteAccount, NotFound,
+  Home, GradeCalculator, CalculatorHub, Download, GuideTIF, GuideRSU, GuidePassingGrade, GuideMakeupExam, Versions, Reviews, AboutUs, Developers, AboutGabriel, Privacy, Terms, DeleteAccount, NotFound,
 } from './lib/prerenderedPages';
 import { Routes, Route, Link, Navigate, useLocation } from 'react-router-dom';
 import { Analytics } from "@vercel/analytics/react";
@@ -125,6 +125,8 @@ const App: React.FC = () => {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                 <Link to="/guias/que-es-un-tif-unsa" className="nav-link" style={{ textTransform: 'none', letterSpacing: 'normal' }}>¿Qué es un TIF?</Link>
                 <Link to="/guias/que-es-rsu-unsa" className="nav-link" style={{ textTransform: 'none', letterSpacing: 'normal' }}>¿Qué es la RSU?</Link>
+                <Link to="/guias/nota-aprobatoria-unsa" className="nav-link" style={{ textTransform: 'none', letterSpacing: 'normal' }}>Nota aprobatoria UNSA</Link>
+                <Link to="/guias/examen-sustitutorio-unsa" className="nav-link" style={{ textTransform: 'none', letterSpacing: 'normal' }}>Examen sustitutorio</Link>
                 <Link to="/herramientas/calculadora-unsa" className="nav-link" style={{ textTransform: 'none', letterSpacing: 'normal' }}>Calculadora de notas</Link>
                 <Link to="/calculadora" className="nav-link" style={{ textTransform: 'none', letterSpacing: 'normal' }}>Promedio ponderado</Link>
                 {/* <a>: la Biblioteca la renderiza una función, no el SPA. */}
@@ -211,6 +213,8 @@ const App: React.FC = () => {
             <Route path="/descargar" element={<Download />} />
             <Route path="/guias/que-es-un-tif-unsa" element={<GuideTIF />} />
             <Route path="/guias/que-es-rsu-unsa" element={<GuideRSU />} />
+            <Route path="/guias/nota-aprobatoria-unsa" element={<GuidePassingGrade />} />
+            <Route path="/guias/examen-sustitutorio-unsa" element={<GuideMakeupExam />} />
             <Route path="/herramientas/calculadora-unsa" element={<GradeCalculator />} />
             <Route path="/nosotros" element={<AboutUs />} />
             <Route path="/equipo" element={<Developers />} />

@@ -47,6 +47,8 @@ export default function NotFound() {
                 <li><Link to="/herramientas/calculadora-unsa">Calculadora de notas UNSA</Link></li>
                 <li><Link to="/guias/que-es-un-tif-unsa">¿Qué es un TIF en la UNSA?</Link></li>
                 <li><Link to="/guias/que-es-rsu-unsa">¿Qué es RSU en la UNSA?</Link></li>
+                <li><Link to="/guias/nota-aprobatoria-unsa">Nota aprobatoria en la UNSA</Link></li>
+                <li><Link to="/guias/examen-sustitutorio-unsa">Examen sustitutorio en la UNSA</Link></li>
                 <li><Link to="/descargar">Descargar UniCali</Link></li>
               </ul>
             </nav>

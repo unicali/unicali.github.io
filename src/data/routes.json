@@ -47,6 +47,24 @@
       }
     },
     {
+      "path": "/guias/nota-aprobatoria-unsa",
+      "source": "src/pages/guides/GuidePassingGrade.tsx",
+      "prerender": true,
+      "sitemap": {
+        "priority": 0.7,
+        "changefreq": "monthly"
+      }
+    },
+    {
+      "path": "/guias/examen-sustitutorio-unsa",
+      "source": "src/pages/guides/GuideMakeupExam.tsx",
+      "prerender": true,
+      "sitemap": {
+        "priority": 0.7,
+        "changefreq": "monthly"
+      }
+    },
+    {
       "path": "/guias/que-es-rsu-unsa",
       "source": "src/pages/guides/GuideRSU.tsx",
       "prerender": true,

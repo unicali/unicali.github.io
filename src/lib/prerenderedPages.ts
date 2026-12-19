@@ -8,6 +8,8 @@ export const CalculatorHub = preloadable(() => import('../pages/tools/Calculator
 export const Download = preloadable(() => import('../pages/Download'));
 export const GuideTIF = preloadable(() => import('../pages/guides/GuideTIF'));
 export const GuideRSU = preloadable(() => import('../pages/guides/GuideRSU'));
+export const GuidePassingGrade = preloadable(() => import('../pages/guides/GuidePassingGrade'));
+export const GuideMakeupExam = preloadable(() => import('../pages/guides/GuideMakeupExam'));
 export const Versions = preloadable(() => import('../pages/Versions'));
 export const Reviews = preloadable(() => import('../pages/Reviews'));
 export const AboutUs = preloadable(() => import('../pages/AboutUs'));
@@ -25,6 +27,8 @@ const PRERENDERED: Record<string, { preload: () => Promise<void> }> = {
   '/descargar': Download,
   '/guias/que-es-un-tif-unsa': GuideTIF,
   '/guias/que-es-rsu-unsa': GuideRSU,
+  '/guias/nota-aprobatoria-unsa': GuidePassingGrade,
+  '/guias/examen-sustitutorio-unsa': GuideMakeupExam,
   '/versiones': Versions,
   '/reseñas': Reviews,
   '/nosotros': AboutUs,
