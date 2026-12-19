@@ -741,6 +741,11 @@ input[type="range"]::-webkit-slider-thumb:hover {
 .malla-progress__bar span { display: block; height: 100%; background: var(--action); border-radius: inherit; transition: width var(--duration-base) var(--ease-out); }
 .malla-progress__num { font-size: 0.82rem; color: var(--text-dim); }
 .malla-toolbar__actions { display: flex; gap: 6px; }
+/* Imagen de la malla (Google Imágenes). width/height en el <img> reservan su sitio. */
+.malla-figure { margin: 2.25rem 0 0.5rem; }
+.malla-figure img { display: block; width: 100%; height: auto; border: 1px solid var(--border);
+  border-radius: var(--radius-m); background: #f7f4ee; }
+.malla-figure figcaption { font-size: 0.85rem; color: var(--text-dim); margin-top: 0.6rem; }
 .malla-hint { font-size: 0.85rem; color: var(--text-dim); margin: 0.9rem 0 1.5rem; }
 
 /* Rejilla: una columna por semestre, desplazamiento horizontal en escritorio

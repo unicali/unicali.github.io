@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { createClient } from '@supabase/supabase-js';
 import { documentEditions } from './_lib/curriculumDocuments.js';
+import { mallaImagePath } from '../src/lib/mallaImage.js';
 
 /**
  * Sitemap servido desde la base, no desde el build.
@@ -65,16 +66,19 @@ function indexXml(chunks: Array<{ loc: string; lastmod?: string }>) {
 }
 
 // Sin changefreq ni priority: Google los ignora; solo lee <loc> y un <lastmod> fiable.
-function urlsetXml(urls: Array<{ path: string; lastmod?: string }>) {
+// `image`: imagen propia de la página (extensión de Google para imágenes).
+function urlsetXml(urls: Array<{ path: string; lastmod?: string; image?: string }>) {
   const body = urls
     .map(
       (url) =>
         `  <url>\n    <loc>${xmlEscape(absoluteUrl(url.path))}</loc>` +
         (url.lastmod ? `\n    <lastmod>${url.lastmod}</lastmod>` : '') +
+        (url.image ? `\n    <image:image>\n      <image:loc>${xmlEscape(absoluteUrl(url.image))}</image:loc>\n    </image:image>` : '') +
         `\n  </url>`,
     )
     .join('\n');
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`;
+  const imageNs = urls.some((u) => u.image) ? ' xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"' : '';
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"${imageNs}>\n${body}\n</urlset>\n`;
 }
 
 class SitemapFailure extends Error {}
@@ -143,9 +147,10 @@ async function mallaPages() {
   const [{ data,error }, editions] = await Promise.all([db.rpc('list_public_curriculum_sitemap'),documentEditions(db)]);
   if (error) throw new SitemapFailure('malla');
   const rows = (data as MallaRow[] | null) ?? [];
-  const urls = rows.map((r) => ({
+  const urls: Array<{ path: string; lastmod: string; image?: string }> = rows.map((r) => ({
     path: `/malla/${r.university_slug}/${r.program_slug}${r.is_current ? '' : `/plan-${r.plan_year}`}`,
     lastmod: String(r.lastmod).slice(0, 10),
+    image: mallaImagePath(r.university_slug, r.program_slug, r.plan_year, !r.is_current),
   }));
   for (const uni of new Set(rows.map((r) => r.university_slug))) {
     urls.unshift({
@@ -160,7 +165,9 @@ async function mallaPages() {
     if (!hub) urls.push({path:base,lastmod});
     else if (hub.lastmod < lastmod) hub.lastmod = lastmod;
     const path = base+'/'+row.program_slug+'/plan-'+row.plan_year;
-    if (!urls.some(item => item.path === path)) urls.push({path,lastmod});
+    if (!urls.some(item => item.path === path)) {
+      urls.push({path,lastmod,image:mallaImagePath(row.university_slug,row.program_slug,row.plan_year,true)});
+    }
   }
   if (urls.length) urls.unshift({ path: '/malla', lastmod: maxDate(urls.map((u) => u.lastmod)) ?? '' });
   return urls;

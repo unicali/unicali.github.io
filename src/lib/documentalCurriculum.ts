@@ -1,5 +1,6 @@
 import { escapeHtml as e } from './libraryText.js';
 import { universityLogoPath } from '../data/universityLogos.js';
+import { mallaFigureHtml, mallaImagePath, measureMallaImage, type MallaImageInput, type MallaImageRef } from './mallaImage.js';
 
 export interface DocumentalCourse {
   cycle: number | null;
@@ -199,6 +200,56 @@ export function documentalPlanRevised(plan: DocumentalPlan) {
   return revisedOn(plan.updatedAt)?.iso ?? null;
 }
 
+/**
+ * Imagen de la malla por ciclos (Google Imágenes). Se dibujan los cursos de cada
+ * ciclo salvo los electivos sueltos, que se cuentan al pie. La sirve
+ * api/malla-image.ts con esta misma función.
+ */
+export function documentalPlanImage(university: University, plan: DocumentalPlan): { ref: MallaImageRef; input: MallaImageInput } {
+  const groups = new Map<number | null, DocumentalCourse[]>();
+  let electives = 0;
+  for (const course of plan.courses) {
+    if (categoryLabels.get(course.category.trim().toLowerCase().replace(/[-_]/g, ' ')) === 'Electivo') {
+      electives += 1;
+      continue;
+    }
+    const group = groups.get(course.cycle);
+    if (group) group.push(course);
+    else groups.set(course.cycle, [course]);
+  }
+  const columns = [...groups.entries()]
+    .sort(([a], [b]) => (a ?? Infinity) - (b ?? Infinity))
+    .map(([cycle, courses]) => {
+      const credits = courses.reduce((n, c) => n + (Number.isFinite(c.credits) ? c.credits! : 0), 0);
+      return {
+        label: cycle === null ? 'Sin ciclo' : `Ciclo ${cycle}`,
+        sublabel: `${courses.length} ${courses.length === 1 ? 'curso' : 'cursos'}${credits ? ` · ${numbers.format(credits)} cr.` : ''}`,
+        courses: courses.map((c) => ({ name: c.name.trim(), credits: Number.isFinite(c.credits) ? c.credits : null })),
+      };
+    });
+  const facts = documentalPlanFacts(plan);
+  const edition = plan.period || String(plan.year);
+  const credits = creditsSentence(facts);
+  const subtitle = [`Plan ${edition}`, facts.cycles ? `${facts.cycles} ciclos` : '', credits].filter(Boolean).join(' · ');
+  const input: MallaImageInput = {
+    title: `Malla curricular de ${plan.name} en la ${university.name}`,
+    subtitle,
+    columns,
+    note: electives ? `No incluye ${electives} ${electives === 1 ? 'curso electivo' : 'cursos electivos'}` : null,
+  };
+  const short = university.short || university.name;
+  const { width, height } = measureMallaImage(input);
+  return {
+    input,
+    ref: {
+      path: mallaImagePath(university.slug, plan.slug, plan.year, true),
+      alt: `Malla curricular de ${plan.name} de la ${short}, plan ${edition}, con los cursos de cada ciclo`,
+      width,
+      height,
+    },
+  };
+}
+
 /** El servidor y el navegador producen el mismo artículo. Los datos entran como texto. */
 export function renderDocumentalPlan(university: University, plan: DocumentalPlan) {
   const groups = new Map<number | null, DocumentalCourse[]>();
@@ -244,6 +295,8 @@ export function renderDocumentalPlan(university: University, plan: DocumentalPla
     ordered.map(([cycle, courses]) => `<section class="malla-term" aria-labelledby="${e(anchor(cycle))}">` +
       `<header class="malla-term__head"><h2 id="${e(anchor(cycle))}">${e(section(cycle))}</h2></header>` +
       `<ul class="malla-term__list">${courses.map(renderCourse).join('')}</ul></section>`).join('') +
+    mallaFigureHtml(documentalPlanImage(university, plan).ref,
+      `La malla de ${plan.name} en una sola imagen, con los cursos de cada ciclo.`, e) +
     (faq.length ? `<section class="malla-faq"><h2>Preguntas frecuentes</h2>${faq.map((item) =>
       `<details><summary><h3>${e(item.question)}</h3></summary><p>${e(item.answer)}</p></details>`).join('')}</section>` : '') +
     '</div></article>';

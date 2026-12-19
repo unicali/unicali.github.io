@@ -69,6 +69,14 @@
       "destination": "/api/logo"
     },
     {
+      "source": "/malla/:uni/:program/:file(malla-curricular-[a-z0-9-]+\\.svg)",
+      "destination": "/api/malla-image"
+    },
+    {
+      "source": "/malla/:uni/:program/:plan/:file(malla-curricular-[a-z0-9-]+\\.svg)",
+      "destination": "/api/malla-image"
+    },
+    {
       "source": "/malla",
       "destination": "/api/malla"
     },
