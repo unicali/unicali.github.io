@@ -3,6 +3,54 @@ import { Link } from 'react-router-dom';
 import programIndex from '../../data/programs.json';
 import { SITE_URL } from '../../data/routes';
 
+/*
+ * Search Console (dic 2026): «ponderado unsa», «promedio ponderado unsa» y
+ * «promedio unsa» caían en la calculadora de un curso, que no saca el ponderado.
+ * Esta página es la que responde esas búsquedas, así que explica la fórmula y
+ * resuelve las dudas con el mismo texto visible y en el JSON-LD.
+ */
+const EXAMPLE = [
+  { course: 'Cálculo I', credits: 4, grade: 14 },
+  { course: 'Física I', credits: 4, grade: 12 },
+  { course: 'Comunicación', credits: 2, grade: 16 },
+];
+const EXAMPLE_CREDITS = EXAMPLE.reduce((sum, row) => sum + row.credits, 0);
+const EXAMPLE_POINTS = EXAMPLE.reduce((sum, row) => sum + row.credits * row.grade, 0);
+const EXAMPLE_AVERAGE = (EXAMPLE_POINTS / EXAMPLE_CREDITS).toFixed(2);
+
+const FAQ = [
+  {
+    question: '¿Cómo se calcula el promedio ponderado en la UNSA?',
+    answer:
+      'Multiplica la nota de cada curso por sus créditos y suma los resultados. Después divide esa suma entre el total de créditos de los cursos que llevaste.',
+  },
+  {
+    question: '¿Por qué un curso pesa más que otro en el promedio?',
+    answer:
+      'Porque el peso de cada curso son sus créditos. Un curso de 4 créditos cuenta el doble que uno de 2 créditos.',
+  },
+  {
+    question: '¿Qué es el promedio ponderado acumulado?',
+    answer:
+      'Es la misma cuenta con todos los cursos que llevaste desde el primer semestre, no solo los del semestre actual.',
+  },
+  {
+    question: '¿Qué nota necesito en los cursos que me faltan?',
+    answer:
+      'Entra a la calculadora de tu carrera, pon las notas que ya tienes y deja vacías las que faltan. Te dice qué nota necesitas en esos cursos para llegar a la nota aprobatoria.',
+  },
+  {
+    question: '¿En qué se diferencia de la nota final de un curso?',
+    answer:
+      'La nota final de un curso sale de la continua y los exámenes de sus tres unidades. El promedio ponderado junta las notas finales de todos tus cursos. Para la nota de un curso usa la calculadora de notas UNSA.',
+  },
+  {
+    question: '¿El resultado es oficial?',
+    answer:
+      'No. Es una cuenta hecha con los créditos del plan de estudios oficial. La nota que vale es la que registra la UNSA.',
+  },
+];
+
 /**
  * Índice del clúster programático: /calculadora.
  *
@@ -18,10 +66,10 @@ import { SITE_URL } from '../../data/routes';
 export default function CalculatorHub() {
   const programs = programIndex.programs;
   const canonical = `${SITE_URL}/calculadora`;
-  const title = 'Calculadora de promedio ponderado por carrera | UNSA Arequipa';
+  const title = 'Promedio ponderado UNSA Arequipa | Calculadora por carrera';
   const description =
-    `Saca tu promedio ponderado del semestre en la UNSA Arequipa. Elige tu carrera entre ` +
-    `${programs.length} escuelas y los cursos con sus créditos ya están cargados.`;
+    'Calcula tu promedio ponderado de la UNSA Arequipa con los créditos oficiales de tu carrera. ' +
+    'Elige tu escuela y pon tus notas del semestre.';
 
   const schema = {
     '@context': 'https://schema.org',
@@ -30,8 +78,16 @@ export default function CalculatorHub() {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Inicio', item: SITE_URL },
-          { '@type': 'ListItem', position: 2, name: 'Promedio ponderado por carrera', item: canonical },
+          { '@type': 'ListItem', position: 2, name: 'Promedio ponderado UNSA', item: canonical },
         ],
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: FAQ.map((item) => ({
+          '@type': 'Question',
+          name: item.question,
+          acceptedAnswer: { '@type': 'Answer', text: item.answer },
+        })),
       },
       {
         '@type': 'ItemList',
@@ -71,7 +127,7 @@ export default function CalculatorHub() {
             style={{ fontSize: '0.78rem', color: 'var(--text-dim)', marginBottom: '2rem' }}
           >
             <Link to="/">Inicio</Link> <span aria-hidden="true">/</span>{' '}
-            <span>Promedio ponderado por carrera</span>
+            <span>Promedio ponderado UNSA</span>
           </nav>
 
           <div className="reveal">
@@ -83,7 +139,7 @@ export default function CalculatorHub() {
                 marginTop: '1.5rem',
               }}
             >
-              Calculadora de promedio ponderado por carrera
+              Calculadora de promedio ponderado UNSA
             </h1>
           </div>
 
@@ -104,9 +160,9 @@ export default function CalculatorHub() {
                 fontStyle: 'italic',
               }}
             >
-              El promedio ponderado junta las notas de todos tus cursos del semestre y usa los
-              créditos de cada curso como peso. Elige tu escuela y encontrarás sus cursos y créditos
-              oficiales ya cargados, sin copiar nada a mano.
+              El promedio ponderado de la UNSA junta las notas de todos tus cursos del semestre y usa
+              los créditos de cada curso como peso. Elige tu escuela abajo y pon tus notas. Los cursos
+              y sus créditos oficiales ya están cargados.
             </p>
 
             <p style={{ marginTop: '2rem' }}>
@@ -145,6 +201,58 @@ export default function CalculatorHub() {
                 </li>
               ))}
             </ul>
+
+            <section style={{ marginTop: '5rem' }}>
+              <h2 style={{ fontSize: '1.6rem', color: 'var(--primary)', marginBottom: '1rem' }}>
+                Cómo se calcula el promedio ponderado en la UNSA
+              </h2>
+              <p>
+                Multiplica la nota de cada curso por sus créditos y suma los resultados. Luego divide
+                esa suma entre el total de créditos.
+              </p>
+              <p style={{ marginTop: '1rem', color: 'var(--text)' }}>
+                Promedio ponderado = Σ (nota × créditos) ÷ Σ créditos
+              </p>
+              <table style={{ width: '100%', marginTop: '1.5rem', borderCollapse: 'collapse' }}>
+                <caption style={{ textAlign: 'left', marginBottom: '0.75rem' }}>
+                  Ejemplo con tres cursos
+                </caption>
+                <thead>
+                  <tr style={{ textAlign: 'left', borderBottom: '1px solid var(--border)' }}>
+                    <th scope="col">Curso</th>
+                    <th scope="col">Créditos</th>
+                    <th scope="col">Nota</th>
+                    <th scope="col">Nota × créditos</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {EXAMPLE.map((row) => (
+                    <tr key={row.course} style={{ borderBottom: '1px solid var(--border)' }}>
+                      <td>{row.course}</td>
+                      <td>{row.credits}</td>
+                      <td>{row.grade}</td>
+                      <td>{row.credits * row.grade}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p style={{ marginTop: '1rem' }}>
+                Suma {EXAMPLE_POINTS} y divide entre {EXAMPLE_CREDITS} créditos. Tu promedio
+                ponderado es {EXAMPLE_AVERAGE}.
+              </p>
+            </section>
+
+            <section style={{ marginTop: '5rem' }}>
+              <h2 style={{ fontSize: '1.6rem', color: 'var(--primary)', marginBottom: '1rem' }}>
+                Preguntas frecuentes
+              </h2>
+              {FAQ.map((item) => (
+                <div key={item.question} style={{ marginTop: '1.5rem' }}>
+                  <h3 style={{ fontSize: '1.05rem', color: 'var(--text)', margin: 0 }}>{item.question}</h3>
+                  <p style={{ marginTop: '0.5rem' }}>{item.answer}</p>
+                </div>
+              ))}
+            </section>
 
             <section style={{ marginTop: '5rem', fontSize: '0.85rem', opacity: 0.75 }}>
               <h2 style={{ fontSize: '1.2rem', color: 'var(--primary)', marginBottom: '1rem' }}>

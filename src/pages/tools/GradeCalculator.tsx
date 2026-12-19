@@ -78,7 +78,7 @@ const FAQ = [
   {
     question: '¿En qué se diferencia del promedio ponderado del semestre?',
     answer:
-      'Esta calculadora saca la nota final de un curso. El promedio ponderado junta todos tus cursos del semestre y usa los créditos de cada uno como peso. Para eso está la calculadora de promedio ponderado por carrera.',
+      'Esta calculadora saca la nota final de un curso. El promedio ponderado junta todos tus cursos del semestre y usa los créditos de cada uno como peso. Para eso está la calculadora de promedio ponderado UNSA.',
   },
 ];
 
@@ -406,7 +406,7 @@ const GradeCalculator: React.FC = () => {
             </h2>
             <p style={{ color: 'var(--text-dim)', fontWeight: 300, marginBottom: '2rem', maxWidth: '60ch' }}>
               El promedio ponderado junta todos tus cursos y usa sus créditos como peso. Elige tu
-              escuela y usa la <Link to="/calculadora">calculadora de promedio ponderado por carrera</Link>,
+              escuela y usa la <Link to="/calculadora">calculadora de promedio ponderado UNSA</Link>,
               con los cursos y créditos de tu plan ya cargados.
             </p>
             <ul

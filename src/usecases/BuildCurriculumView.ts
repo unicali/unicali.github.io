@@ -9,7 +9,7 @@ import { universityLogoPath } from '../data/universityLogos.js';
 import { universitySearchName } from '../data/universityNames.js';
 import calculatorIndex from '../data/programs.json' with { type: 'json' };
 import { areaFor, type AreaId } from '../lib/icons.js';
-import { documentalPlanMeta, type DocumentalPlan } from '../lib/documentalCurriculum.js';
+import { documentalPlanMeta, documentalPlanFaq, documentalPlanRevised, type DocumentalPlan } from '../lib/documentalCurriculum.js';
 
 /**
  * Vista de /malla — lógica PURA, sin red ni DOM.
@@ -143,8 +143,14 @@ export function buildDocumentView(slug: string, plan: DocumentalPlan): MallaDocu
   const meta = documentalPlanMeta(university, plan);
   const breadcrumbs = [{name:'Mallas curriculares',path:mallaPath()}, {name:university.name,path:mallaPath(slug)},
     {name:plan.name,path:meta.path}];
+  const faq = documentalPlanFaq(university, plan);
+  const revised = documentalPlanRevised(plan);
+  const graph: unknown[] = [breadcrumbLd(breadcrumbs)];
+  if (faq.length) graph.push({'@type':'FAQPage', mainEntity:faq.map(item => ({'@type':'Question', name:item.question,
+    acceptedAnswer:{'@type':'Answer', text:item.answer}}))});
+  if (revised) graph.push({'@type':'WebPage', url:SITE_URL+meta.path, name:meta.title, dateModified:revised});
   return {kind:'document', university, plan, breadcrumbs, head:{title:meta.title, description:meta.description,
-    canonical:SITE_URL+meta.path, robots:'index, follow'}, jsonLd:{'@context':'https://schema.org', ...breadcrumbLd(breadcrumbs)}};
+    canonical:SITE_URL+meta.path, robots:'index, follow'}, jsonLd:{'@context':'https://schema.org', '@graph':graph}};
 }
 
 export function addDocumentUniversities(view: MallaListView, editions: DocumentEdition[]) {
