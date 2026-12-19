@@ -21,6 +21,8 @@ import { escapeHtml as e, sendPage, type CachePolicy } from './_lib/render.js';
 import { areaPath, svgIcon } from '../src/lib/icons.js';
 import { documentEditions, documentEdition } from './_lib/curriculumDocuments.js';
 import { renderDocumentalPlan } from '../src/lib/documentalCurriculum.js';
+import { mallaFigureHtml } from '../src/lib/mallaImage.js';
+import { sendMallaImage } from './_lib/mallaImageResponse.js';
 
 /**
  * Mallas públicas:
@@ -94,6 +96,7 @@ function planBody(v: MallaPlanView) {
     versions +
     `<dl class="malla-stats">${stats}</dl>` +
     `<div class="malla-grid">${terms}</div>` +
+    (v.image ? mallaFigureHtml(v.image, planImageCaption(v), e) : '') +
     faq +
     related +
     `<p class="malla-source">Fuente: <a href="${e(v.plan.sourceUrl)}" rel="nofollow noopener">plan de estudios oficial</a>. ` +
@@ -104,6 +107,10 @@ function planBody(v: MallaPlanView) {
     `</div></article>`
   );
 }
+
+/** Pie de la imagen de la malla. Lo repite MallaPage.tsx. */
+const planImageCaption = (v: MallaPlanView) =>
+  `La malla de ${v.program.name} en una sola imagen, con los cursos obligatorios de cada semestre.`;
 
 function listBody(v: MallaListView) {
   return (
@@ -141,6 +148,8 @@ function send(response: VercelResponse, page: MallaPageData, status: number, cac
 }
 
 export default async function handler(request: VercelRequest, response: VercelResponse) {
+  // Imagen de la malla (/malla/…/malla-curricular-….svg, ver vercel.json).
+  if (request.query.file !== undefined) return sendMallaImage(request, response);
   const uni = one(request.query.uni);
   const program = one(request.query.program);
   const planParam = one(request.query.plan);

@@ -313,6 +313,19 @@ function PlanView({ v }: { v: MallaPlanView }) {
         ))}
       </div>
 
+      {v.image && (
+        <figure className="malla-figure">
+          <a href={v.image.path}>
+            <img src={v.image.path} alt={v.image.alt} width={v.image.width} height={v.image.height}
+                 loading="lazy" decoding="async" />
+          </a>
+          <figcaption>
+            La malla de {v.program.name} en una sola imagen, con los cursos obligatorios de cada semestre.{' '}
+            <a href={v.image.path}>Abrir la imagen en tamaño completo</a>
+          </figcaption>
+        </figure>
+      )}
+
       <section className="malla-faq">
         <h2>Preguntas frecuentes</h2>
         {v.faq.map((f) => (

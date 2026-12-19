@@ -9,7 +9,8 @@ import { universityLogoPath } from '../data/universityLogos.js';
 import { universitySearchName } from '../data/universityNames.js';
 import calculatorIndex from '../data/programs.json' with { type: 'json' };
 import { areaFor, type AreaId } from '../lib/icons.js';
-import { documentalPlanMeta, documentalPlanFaq, documentalPlanRevised, type DocumentalPlan } from '../lib/documentalCurriculum.js';
+import { documentalPlanMeta, documentalPlanFaq, documentalPlanRevised, documentalPlanImage, type DocumentalPlan } from '../lib/documentalCurriculum.js';
+import { mallaImagePath, mallaImageLd, measureMallaImage, type MallaImageInput, type MallaImageRef } from '../lib/mallaImage.js';
 
 /**
  * Vista de /malla — lógica PURA, sin red ni DOM.
@@ -89,6 +90,9 @@ export interface MallaPlanView {
   calculatorPath: string | null;
   /** Otras carreras de la misma universidad (misma facultad primero): enlazado lateral. */
   related: { path: string; label: string }[];
+  /** Imagen de la malla por semestres (Google Imágenes). Opcional: el CDN puede
+   *  servir HTML cacheado de antes de que existiera. */
+  image?: MallaImageRef;
   jsonLd: unknown;
 }
 
@@ -145,10 +149,12 @@ export function buildDocumentView(slug: string, plan: DocumentalPlan): MallaDocu
     {name:plan.name,path:meta.path}];
   const faq = documentalPlanFaq(university, plan);
   const revised = documentalPlanRevised(plan);
-  const graph: unknown[] = [breadcrumbLd(breadcrumbs)];
+  const image = documentalPlanImage(university, plan).ref;
+  const graph: unknown[] = [breadcrumbLd(breadcrumbs), mallaImageLd(image, SITE_URL, meta.title)];
   if (faq.length) graph.push({'@type':'FAQPage', mainEntity:faq.map(item => ({'@type':'Question', name:item.question,
     acceptedAnswer:{'@type':'Answer', text:item.answer}}))});
-  if (revised) graph.push({'@type':'WebPage', url:SITE_URL+meta.path, name:meta.title, dateModified:revised});
+  if (revised) graph.push({'@type':'WebPage', url:SITE_URL+meta.path, name:meta.title, dateModified:revised,
+    primaryImageOfPage:{'@id':SITE_URL+image.path}});
   return {kind:'document', university, plan, breadcrumbs, head:{title:meta.title, description:meta.description,
     canonical:SITE_URL+meta.path, robots:'index, follow'}, jsonLd:{'@context':'https://schema.org', '@graph':graph}};
 }
@@ -362,7 +368,7 @@ export function buildPlanView(data: PublicCurriculumPlan, siblings: PublicCurric
 
   const canonical = SITE_URL + (plan.indexable ? path : currentPath);
 
-  return {
+  const view: MallaPlanView = {
     kind: 'plan',
     head: { title, description, robots: 'index, follow', canonical },
     breadcrumbs: crumbs,
@@ -420,6 +426,48 @@ export function buildPlanView(data: PublicCurriculumPlan, siblings: PublicCurric
         breadcrumbLd(crumbs),
       ],
     },
+  };
+
+  // Imagen de la malla: misma ruta que sirve api/_lib/mallaImageResponse.ts.
+  const imagePath = mallaImagePath(u.slug, p.slug, plan.year, !plan.is_current);
+  const { width, height } = measureMallaImage(mallaPlanImageInput(view));
+  view.image = {
+    path: imagePath,
+    alt: `Malla curricular de ${programName} de la ${searchName}, plan ${plan.year}, con los cursos obligatorios de cada semestre`,
+    width,
+    height,
+  };
+  const graph = (view.jsonLd as { '@graph': Record<string, unknown>[] })['@graph'];
+  graph[0].image = SITE_URL + imagePath;
+  graph.push(mallaImageLd(view.image, SITE_URL, view.heading));
+  return view;
+}
+
+/**
+ * Lo que dibuja la imagen de un plan: los cursos obligatorios por semestre. Las
+ * electivas ofertadas no caben (hay planes con decenas) y se avisan al pie.
+ */
+export function mallaPlanImageInput(v: MallaPlanView): MallaImageInput {
+  const columns = v.terms
+    .map((t) => ({
+      label: t.label,
+      sublabel: `${t.sublabel} · ${fmt(t.credits)} cr.`,
+      courses: t.courses.filter((c) => !c.isElective).map((c) => ({ name: c.name, credits: c.credits })),
+    }))
+    .filter((c) => c.courses.length > 0);
+  const parts = [
+    `Plan ${v.plan.year}${v.plan.isCurrent ? ' vigente' : ''}`,
+    `${fmt(v.plan.requiredCredits)} créditos obligatorios`,
+    `${v.stats.required} cursos obligatorios`,
+  ];
+  if (v.stats.terms) parts.push(`${v.stats.terms} semestres`);
+  return {
+    title: v.heading,
+    subtitle: parts.join(' · '),
+    columns,
+    note: v.stats.electives
+      ? `No incluye las ${v.stats.electives} electivas ofertadas`
+      : null,
   };
 }
 
