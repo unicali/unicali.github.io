@@ -14,8 +14,8 @@ export async function documentEditions(db: SupabaseClient, university?: string, 
 }
 
 export async function documentEdition(db: SupabaseClient, university: string, program: string, year: number): Promise<DocumentalPlan | null> {
-  const {data,error} = await db.from('curriculum_web_documents').select('document')
+  const {data,error} = await db.from('curriculum_web_documents').select('document,updated_at')
     .eq('university_slug',university).eq('program_slug',program).eq('plan_year',year).maybeSingle();
   if (error) throw new RpcFailure(error.code);
-  return data?.document ?? null;
+  return data?.document ? {...data.document, updatedAt: data.updated_at ?? null} : null;
 }

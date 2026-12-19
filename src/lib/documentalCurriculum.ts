@@ -22,6 +22,8 @@ export interface DocumentalPlan {
   elective: number | null;
   notes: string[];
   courses: DocumentalCourse[];
+  /** Última carga de estos datos (curriculum_web_documents.updated_at). */
+  updatedAt?: string | null;
 }
 
 interface University {
@@ -108,6 +110,95 @@ function renderCourse(course: DocumentalCourse) {
     '</li>';
 }
 
+function joinNames(names: string[]) {
+  if (names.length <= 1) return names.join('');
+  return `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}`;
+}
+
+function isRequired(course: DocumentalCourse) {
+  return categoryLabels.get(course.category.trim().toLowerCase().replace(/[-_]/g, ' ')) === 'Obligatorio';
+}
+
+/**
+ * Las cifras que la gente pregunta en Google (cuántos ciclos, cuántos créditos):
+ * el resumen de IA de Google las da arriba del todo, así que la página las dice
+ * en la primera frase y en las preguntas frecuentes. Todo sale del documento.
+ */
+export function documentalPlanFacts(plan: DocumentalPlan) {
+  const cycles = new Set(plan.courses.map((c) => c.cycle).filter((c): c is number => Number.isFinite(c))).size;
+  const required = Number.isFinite(plan.required) ? plan.required! : null;
+  const elective = Number.isFinite(plan.elective) ? plan.elective! : null;
+  const total = required !== null || elective !== null ? (required ?? 0) + (elective ?? 0) : null;
+  const requiredCourses = plan.courses.filter(isRequired).length;
+  const firstCycle = plan.courses
+    .filter((c) => c.cycle === 1 && categoryLabels.get(c.category.trim().toLowerCase().replace(/[-_]/g, ' ')) !== 'Espacio electivo')
+    .map((c) => c.name.trim()).filter(Boolean);
+  return { cycles, required, elective, total, requiredCourses, firstCycle };
+}
+
+function creditsSentence(f: ReturnType<typeof documentalPlanFacts>) {
+  if (f.total === null) return '';
+  if (f.required !== null && f.elective !== null && f.elective > 0) {
+    return `${numbers.format(f.total)} créditos, ${numbers.format(f.required)} obligatorios y ${numbers.format(f.elective)} electivos`;
+  }
+  return `${numbers.format(f.total)} créditos`;
+}
+
+export function documentalPlanFaq(university: University, plan: DocumentalPlan) {
+  const f = documentalPlanFacts(plan);
+  const short = university.short || university.name;
+  const inShort = /^la /i.test(short) ? short : `la ${short}`;
+  const edition = plan.period || String(plan.year);
+  const faq: { question: string; answer: string }[] = [];
+  const credits = creditsSentence(f);
+  if (credits) {
+    faq.push({
+      question: `¿Cuántos créditos tiene ${plan.name} en ${inShort}?`,
+      answer: `El plan ${edition} de ${plan.name} pide ${credits}.`,
+    });
+  }
+  if (f.cycles > 0) {
+    faq.push({
+      question: `¿Cuántos ciclos dura ${plan.name} en ${inShort}?`,
+      answer: `El plan ${edition} reparte los cursos en ${f.cycles} ciclos.`,
+    });
+  }
+  if (f.requiredCourses > 0) {
+    faq.push({
+      question: `¿Cuántos cursos obligatorios tiene ${plan.name} en ${inShort}?`,
+      answer: `Tiene ${f.requiredCourses} cursos obligatorios.` +
+        (f.elective ? ` Además completas ${numbers.format(f.elective)} créditos con cursos electivos.` : ''),
+    });
+  }
+  if (f.firstCycle.length) {
+    faq.push({
+      question: `¿Qué cursos se llevan en el primer ciclo de ${plan.name} en ${inShort}?`,
+      answer: `En el ciclo 1 se llevan ${joinNames(f.firstCycle)}.`,
+    });
+  }
+  if (sourceLink(plan.source, 'x')) {
+    faq.push({
+      question: `¿Dónde está el plan de estudios oficial?`,
+      answer: `La ${university.name} publica el plan en un documento. El enlace al plan oficial está al inicio de esta página.`,
+    });
+  }
+  return faq;
+}
+
+function revisedOn(raw: string | null | undefined) {
+  if (!raw) return null;
+  const date = new Date(raw);
+  if (Number.isNaN(date.getTime())) return null;
+  return {
+    iso: date.toISOString(),
+    label: new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Lima' }).format(date),
+  };
+}
+
+export function documentalPlanRevised(plan: DocumentalPlan) {
+  return revisedOn(plan.updatedAt)?.iso ?? null;
+}
+
 /** El servidor y el navegador producen el mismo artículo. Los datos entran como texto. */
 export function renderDocumentalPlan(university: University, plan: DocumentalPlan) {
   const groups = new Map<number | null, DocumentalCourse[]>();
@@ -126,20 +217,34 @@ export function renderDocumentalPlan(university: University, plan: DocumentalPla
   const archive = sourceLink(plan.archive, 'Copia del documento', true);
   const edition = e(plan.period || String(plan.year));
   const logo = universityLogoPath(university.slug);
+  const facts = documentalPlanFacts(plan);
+  const short = university.short || university.name;
+  const inShort = /^la /i.test(short) ? short : `la ${short}`;
+  const credits = creditsSentence(facts);
+  const summary = [facts.cycles > 0 ? `${facts.cycles} ciclos` : '', credits].filter(Boolean).join(' y ');
+  const lead = (summary
+    ? `La malla de ${plan.name} en ${inShort}, plan ${plan.period || String(plan.year)}, tiene ${summary}. `
+    : `Consulta los cursos del plan ${plan.period || String(plan.year)}. `) +
+    'Para confirmar qué plan te corresponde, revisa tu matrícula.';
+  const faq = documentalPlanFaq(university, plan);
+  const revised = revisedOn(plan.updatedAt);
   return `<article class="section-hero malla malla-doc"><div class="container">` +
     `<nav class="crumbs" aria-label="Migas de pan"><a href="/malla">Mallas curriculares</a> <span aria-hidden="true">/</span> ` +
     `<a href="/malla/${e(encodeURIComponent(university.slug))}">${e(university.name)}</a> <span aria-hidden="true">/</span> ` +
     `<span aria-current="page">${e(plan.name)} · ${edition}</span></nav>` +
     `<p class="kicker kicker--logo">${logo ? `<img class="uni-logo uni-logo--s" src="${e(logo)}" width="22" height="22" alt="">` : ''}${e(university.name)} · Plan ${edition}</p>` +
     `<h1 class="display malla__title">Malla curricular de ${e(plan.name)} en la ${e(university.name)}</h1>` +
-    `<p class="malla__lead">Consulta los cursos del plan ${edition}. Para confirmar qué plan te corresponde, revisa tu matrícula.</p>` +
+    `<p class="malla__lead">${e(lead)}</p>` +
     (statHtml ? `<dl class="malla-stats">${statHtml}</dl>` : '') +
     (plan.notes.length ? `<section class="malla-doc__notes"><h2>Sobre este plan</h2><ul>${plan.notes.map(note => `<li>${e(note)}</li>`).join('')}</ul></section>` : '') +
-    (source || archive ? `<p class="malla-doc__sources">${[source, archive].filter(Boolean).join(' · ')}</p>` : '') +
+    (source || archive || revised ? `<p class="malla-doc__sources">${[source, archive,
+      revised ? `Datos revisados el <time datetime="${e(revised.iso)}">${e(revised.label)}</time>` : ''].filter(Boolean).join(' · ')}</p>` : '') +
     `<nav class="malla-doc__jump" aria-label="Ir a un ciclo">${ordered.map(([cycle]) =>
       `<a class="chip chip--s" href="#${e(anchor(cycle))}">${e(section(cycle))}</a>`).join('')}</nav>` +
     ordered.map(([cycle, courses]) => `<section class="malla-term" aria-labelledby="${e(anchor(cycle))}">` +
       `<header class="malla-term__head"><h2 id="${e(anchor(cycle))}">${e(section(cycle))}</h2></header>` +
       `<ul class="malla-term__list">${courses.map(renderCourse).join('')}</ul></section>`).join('') +
+    (faq.length ? `<section class="malla-faq"><h2>Preguntas frecuentes</h2>${faq.map((item) =>
+      `<details><summary><h3>${e(item.question)}</h3></summary><p>${e(item.answer)}</p></details>`).join('')}</section>` : '') +
     '</div></article>';
 }

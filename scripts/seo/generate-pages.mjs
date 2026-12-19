@@ -108,7 +108,7 @@ function buildPage(program, courses, breakdown) {
           {
             '@type': 'ListItem',
             position: 2,
-            name: 'Promedio ponderado por carrera',
+            name: 'Promedio ponderado UNSA',
             item: `${SITE_URL}/calculadora`,
           },
           { '@type': 'ListItem', position: 3, name, item: canonical },
