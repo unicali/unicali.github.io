@@ -254,6 +254,12 @@ export default function CalculatorHub() {
               ))}
             </section>
 
+            <p style={{ marginTop: '3rem' }}>
+              ¿Dudas con la nota de un curso? Lee con cuánto se aprueba en la{' '}
+              <Link to="/guias/nota-aprobatoria-unsa">guía de la nota aprobatoria UNSA</Link> y qué nota
+              reemplaza el <Link to="/guias/examen-sustitutorio-unsa">examen sustitutorio</Link>.
+            </p>
+
             <section style={{ marginTop: '5rem', fontSize: '0.85rem', opacity: 0.75 }}>
               <h2 style={{ fontSize: '1.2rem', color: 'var(--primary)', marginBottom: '1rem' }}>
                 Fuente y aviso

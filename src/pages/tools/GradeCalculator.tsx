@@ -423,6 +423,12 @@ const GradeCalculator: React.FC = () => {
             <p style={{ marginTop: '1rem' }}>
               Apruebas con 11. Un promedio de 10.5 o más se redondea a 11.
             </p>
+            <p style={{ marginTop: '1rem' }}>
+              Qué se redondea y cuándo quedas en abandono lo explica la{' '}
+              <Link to="/guias/nota-aprobatoria-unsa">guía de la nota aprobatoria UNSA</Link>. Si no te
+              alcanza, mira qué nota reemplaza el{' '}
+              <Link to="/guias/examen-sustitutorio-unsa">examen sustitutorio</Link>.
+            </p>
           </section>
 
           <section className="reveal" style={{ marginTop: '6rem', maxWidth: '760px' }}>
