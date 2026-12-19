@@ -452,17 +452,17 @@ export function mallaPlanImageInput(v: MallaPlanView): MallaImageInput {
     .map((t) => ({
       label: t.label,
       sublabel: `${t.sublabel} · ${fmt(t.credits)} cr.`,
-      courses: t.courses.filter((c) => !c.isElective).map((c) => ({ name: c.name, credits: c.credits })),
+      courses: t.courses.filter((c) => !c.isElective).map((c) => ({ code: c.code, name: c.name, credits: c.credits })),
     }))
     .filter((c) => c.courses.length > 0);
   const parts = [
-    `Plan ${v.plan.year}${v.plan.isCurrent ? ' vigente' : ''}`,
     `${fmt(v.plan.requiredCredits)} créditos obligatorios`,
     `${v.stats.required} cursos obligatorios`,
   ];
   if (v.stats.terms) parts.push(`${v.stats.terms} semestres`);
   return {
-    title: v.heading,
+    kicker: `${universitySearchName(v.university.slug, v.university.shortName)} · Plan ${v.plan.year}${v.plan.isCurrent ? ' vigente' : ''}`,
+    title: `Malla curricular de ${v.program.name}`,
     subtitle: parts.join(' · '),
     columns,
     note: v.stats.electives

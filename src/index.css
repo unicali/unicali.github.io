@@ -619,6 +619,10 @@ input[type="range"]::-webkit-slider-thumb:hover {
 
 .kicker { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.14em;
   text-transform: uppercase; color: var(--text-dim); }
+/* Etiqueta sobre el título de las páginas de contenido (guías, calculadora, legales). No tenía estilo
+   y salía como texto suelto en negro: lleva el mismo trato que .kicker. */
+.section-label { display: inline-block; font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--text-dim); }
 .display { font-family: var(--font-serif); font-style: italic; font-weight: 400;
   letter-spacing: -0.03em; line-height: 0.95; }
 .mono { font-family: var(--font-mono); }
@@ -651,6 +655,9 @@ input[type="range"]::-webkit-slider-thumb:hover {
 .btn--primary:hover { filter: brightness(1.08); }
 .btn--ghost { background: transparent; color: var(--text); border-color: var(--border); }
 .btn--ghost:hover { background: var(--primary-soft); }
+/* Sobre una tarjeta guinda el texto oscuro del botón fantasma no se leía (#17): botón claro con texto guinda. */
+.card--wine .btn--ghost { background: var(--on-action); color: var(--action); border-color: transparent; }
+.card--wine .btn--ghost:hover { background: color-mix(in oklab, var(--on-action) 88%, var(--action)); }
 :where(.btn, .chip, .nav-link, a):focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -744,7 +751,7 @@ input[type="range"]::-webkit-slider-thumb:hover {
 /* Imagen de la malla (Google Imágenes). width/height en el <img> reservan su sitio. */
 .malla-figure { margin: 2.25rem 0 0.5rem; }
 .malla-figure img { display: block; width: 100%; height: auto; border: 1px solid var(--border);
-  border-radius: var(--radius-m); background: #f7f4ee; }
+  border-radius: var(--radius-m); background: #f2eee7; }
 .malla-figure figcaption { font-size: 0.85rem; color: var(--text-dim); margin-top: 0.6rem; }
 .malla-hint { font-size: 0.85rem; color: var(--text-dim); margin: 0.9rem 0 1.5rem; }
 

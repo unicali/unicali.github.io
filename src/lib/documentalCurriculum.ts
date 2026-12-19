@@ -224,15 +224,16 @@ export function documentalPlanImage(university: University, plan: DocumentalPlan
       return {
         label: cycle === null ? 'Sin ciclo' : `Ciclo ${cycle}`,
         sublabel: `${courses.length} ${courses.length === 1 ? 'curso' : 'cursos'}${credits ? ` · ${numbers.format(credits)} cr.` : ''}`,
-        courses: courses.map((c) => ({ name: c.name.trim(), credits: Number.isFinite(c.credits) ? c.credits : null })),
+        courses: courses.map((c) => ({ code: c.code, name: c.name.trim(), credits: Number.isFinite(c.credits) ? c.credits : null })),
       };
     });
   const facts = documentalPlanFacts(plan);
   const edition = plan.period || String(plan.year);
   const credits = creditsSentence(facts);
-  const subtitle = [`Plan ${edition}`, facts.cycles ? `${facts.cycles} ciclos` : '', credits].filter(Boolean).join(' · ');
+  const subtitle = [facts.cycles ? `${facts.cycles} ciclos` : '', credits].filter(Boolean).join(' · ');
   const input: MallaImageInput = {
-    title: `Malla curricular de ${plan.name} en la ${university.name}`,
+    kicker: `${university.name} · Plan ${edition}`,
+    title: `Malla curricular de ${plan.name}`,
     subtitle,
     columns,
     note: electives ? `No incluye ${electives} ${electives === 1 ? 'curso electivo' : 'cursos electivos'}` : null,

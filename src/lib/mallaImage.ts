@@ -13,6 +13,8 @@
  */
 
 export interface MallaImageCourse {
+  /** Código del curso, si el plan lo publica (va arriba, pequeño, como en la página). */
+  code?: string | null;
   name: string;
   credits: number | null;
 }
@@ -25,6 +27,8 @@ export interface MallaImageColumn {
 }
 
 export interface MallaImageInput {
+  /** Línea de contexto arriba del título, como el kicker de la página («UNSA Arequipa · Plan 2025»). */
+  kicker: string;
   title: string;
   subtitle: string;
   columns: MallaImageColumn[];
@@ -55,16 +59,36 @@ export const mallaImagePath = (universitySlug: string, programSlug: string, year
 
 /* ── Dibujo ──────────────────────────────────────────────────────────────── */
 
-const PAD = 44;
-const COL_W = 204;
-const COL_GAP = 14;
-const HEADER_H = 128;
-const COL_HEAD_H = 50;
-const BOX_GAP = 8;
-const LINE_H = 16;
+/*
+ * Mismo lenguaje que la página de la malla (src/index.css): fondo crema, títulos en
+ * serif cursiva, metadatos en mono y en mayúsculas, tarjetas de papel con borde
+ * fino. Sin franjas ni bloques de color: el guinda solo en el nombre de la marca.
+ * Una imagen no carga fuentes web, así que cada familia trae su equivalente del
+ * sistema (Newsreader → Georgia, Geist → Helvetica/Arial, Geist Mono → Menlo).
+ */
+const C = {
+  bg: '#f2eee7',
+  paper: '#fbf9f4',
+  ink: '#1a1410',
+  dim: '#6b5d52',
+  faint: '#8a7d72',
+  line: '#ddd4c9',
+  wine: '#8b0000',
+};
+const SERIF = "Newsreader, Georgia, 'Times New Roman', serif";
+const SANS = "Geist, 'Helvetica Neue', Helvetica, Arial, sans-serif";
+const MONO = "'Geist Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace";
+
+const PAD = 64;
+const COL_W = 210;
+const COL_GAP = 18;
+const HEADER_H = 196;
+const COL_HEAD_H = 62;
+const BOX_GAP = 10;
+const LINE_H = 17;
 const MAX_LINES = 3;
 const CHARS_PER_LINE = 25;
-const FOOTER_H = 74;
+const FOOTER_H = 96;
 const MIN_W = 1200;
 
 const xml = (value: string) =>
@@ -92,20 +116,22 @@ export function wrapName(name: string, max = CHARS_PER_LINE, maxLines = MAX_LINE
   return kept;
 }
 
-const boxHeight = (lines: number) => 12 + lines * LINE_H + 18;
+const hasCode = (c: MallaImageCourse) => !!c.code?.trim();
+const boxHeight = (c: MallaImageCourse) =>
+  14 + (hasCode(c) ? 16 : 0) + wrapName(c.name).length * LINE_H + (c.credits != null ? 18 : 2) + 10;
 
 const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
 
 function columnHeight(column: MallaImageColumn) {
-  return column.courses.reduce((h, c) => h + boxHeight(wrapName(c.name).length) + BOX_GAP, 0);
+  return column.courses.reduce((h, c) => h + boxHeight(c) + BOX_GAP, 0);
 }
 
 /** Ancho y alto finales: la página los usa en width/height del <img>. */
 export function measureMallaImage(input: MallaImageInput) {
   const n = Math.max(1, input.columns.length);
   const gridW = n * COL_W + (n - 1) * COL_GAP;
-  // El título va en 32 px; ~16 px por carácter en Arial es una cota holgada.
-  const titleW = input.title.length * 16;
+  // Título en 46 px de serif cursiva: ~21 px por carácter es una cota holgada.
+  const titleW = input.title.length * 21;
   const width = Math.round(Math.max(MIN_W, gridW, titleW) + PAD * 2);
   const tallest = Math.max(0, ...input.columns.map(columnHeight));
   const height = Math.round(HEADER_H + COL_HEAD_H + tallest + FOOTER_H);
@@ -117,13 +143,13 @@ export function renderMallaImageSvg(input: MallaImageInput): string {
   const out: string[] = [];
   out.push(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" ` +
-      `font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="t d">`,
-    `<title id="t">${xml(input.title)}</title>`,
+      `font-family="${xml(SANS)}" role="img" aria-labelledby="t d">`,
+    `<title id="t">${xml(`${input.title}, ${input.kicker}`)}</title>`,
     `<desc id="d">${xml(`${input.subtitle}. ${input.columns.map((c) => `${c.label}: ${c.courses.map((x) => x.name).join(', ')}`).join('. ')}.`)}</desc>`,
-    `<rect width="100%" height="100%" fill="#f7f4ee"/>`,
-    `<rect width="100%" height="8" fill="#8b0000"/>`,
-    `<text x="${PAD}" y="70" font-size="32" font-weight="700" fill="#1a1410">${xml(input.title)}</text>`,
-    `<text x="${PAD}" y="104" font-size="18" fill="#6b5d52">${xml(input.subtitle)}</text>`,
+    `<rect width="100%" height="100%" fill="${C.bg}"/>`,
+    `<text x="${PAD}" y="78" font-family="${xml(MONO)}" font-size="13" letter-spacing="2" fill="${C.dim}">${xml(input.kicker.toUpperCase())}</text>`,
+    `<text x="${PAD}" y="134" font-family="${xml(SERIF)}" font-style="italic" font-size="46" letter-spacing="-0.6" fill="${C.ink}">${xml(input.title)}</text>`,
+    `<text x="${PAD}" y="170" font-size="17" fill="${C.dim}">${xml(input.subtitle)}</text>`,
   );
 
   input.columns.forEach((column, i) => {
@@ -131,21 +157,26 @@ export function renderMallaImageSvg(input: MallaImageInput): string {
     let y = HEADER_H;
     out.push(
       `<g>`,
-      `<rect x="${x}" y="${y}" width="${COL_W}" height="3" fill="#8b0000"/>`,
-      `<text x="${x}" y="${y + 24}" font-size="17" font-weight="700" fill="#8b0000">${xml(column.label)}</text>`,
-      `<text x="${x}" y="${y + 42}" font-size="12" fill="#6b5d52">${xml(column.sublabel)}</text>`,
+      `<text x="${x}" y="${y + 26}" font-family="${xml(SERIF)}" font-size="24" letter-spacing="-0.3" fill="${C.ink}">${xml(column.label)}</text>`,
+      `<text x="${x}" y="${y + 47}" font-family="${xml(MONO)}" font-size="10.5" letter-spacing="1.4" fill="${C.dim}">${xml(column.sublabel.toUpperCase())}</text>`,
     );
     y += COL_HEAD_H;
     for (const course of column.courses) {
-      const lines = wrapName(course.name);
-      const h = boxHeight(lines.length);
-      out.push(`<rect x="${x}" y="${y}" width="${COL_W}" height="${h}" rx="8" fill="#ffffff" stroke="#ded5c8"/>`);
-      lines.forEach((line, l) => {
-        out.push(`<text x="${x + 10}" y="${y + 24 + l * LINE_H}" font-size="13" font-weight="700" fill="#1a1410">${xml(line)}</text>`);
-      });
+      const h = boxHeight(course);
+      out.push(`<rect x="${x + 0.5}" y="${y + 0.5}" width="${COL_W - 1}" height="${h - 1}" rx="12" fill="${C.paper}" stroke="${C.line}"/>`);
+      let ty = y + 14;
+      if (hasCode(course)) {
+        ty += 10;
+        out.push(`<text x="${x + 13}" y="${ty}" font-family="${xml(MONO)}" font-size="10" letter-spacing="0.6" fill="${C.faint}">${xml(course.code!.trim())}</text>`);
+        ty += 6;
+      }
+      for (const line of wrapName(course.name)) {
+        ty += LINE_H;
+        out.push(`<text x="${x + 13}" y="${ty - 4}" font-size="13.5" font-weight="600" fill="${C.ink}">${xml(line)}</text>`);
+      }
       if (course.credits != null) {
         out.push(
-          `<text x="${x + 10}" y="${y + 24 + lines.length * LINE_H + 2}" font-size="11" fill="#6b5d52">` +
+          `<text x="${x + 13}" y="${ty + 13}" font-size="11.5" fill="${C.dim}">` +
             `${xml(`${fmt(course.credits)} ${course.credits === 1 ? 'crédito' : 'créditos'}`)}</text>`,
         );
       }
@@ -154,10 +185,12 @@ export function renderMallaImageSvg(input: MallaImageInput): string {
     out.push(`</g>`);
   });
 
-  const footY = height - 30;
+  const ruleY = height - FOOTER_H + 30;
+  const footY = ruleY + 34;
   out.push(
-    `<text x="${PAD}" y="${footY}" font-size="14" fill="#6b5d52">${xml(input.note ? `${input.note} · ` : '')}Según el plan de estudios oficial</text>`,
-    `<text x="${width - PAD}" y="${footY}" font-size="16" font-weight="700" fill="#8b0000" text-anchor="end">unicali.app/malla</text>`,
+    `<line x1="${PAD}" y1="${ruleY}" x2="${width - PAD}" y2="${ruleY}" stroke="${C.line}"/>`,
+    `<text x="${PAD}" y="${footY}" font-size="13.5" fill="${C.dim}">${xml(`Según el plan de estudios oficial.${input.note ? ` ${input.note}.` : ''}`)}</text>`,
+    `<text x="${width - PAD}" y="${footY}" font-size="14" font-weight="600" letter-spacing="2.4" fill="${C.wine}" text-anchor="end">UNICALI</text>`,
     `</svg>`,
   );
   return out.join('\n');
