@@ -5,6 +5,7 @@ import { HelmetProvider } from 'react-helmet-async'
 import { registerSW } from 'virtual:pwa-register'
 import './index.css'
 import App from './App.tsx'
+import { preloadRoute } from './lib/prerenderedPages'
 
 registerSW({ immediate: true })
 
@@ -15,12 +16,18 @@ registerSW({ immediate: true })
 // recrea de inmediato con el mismo contenido.
 document.querySelectorAll('[data-prerendered]').forEach((el) => el.remove())
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <HelmetProvider>
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
-    </HelmetProvider>
-  </StrictMode>,
-)
+// Se monta cuando ya bajó el chunk de la página prerenderizada: así el primer
+// render reemplaza su HTML por la misma página y el contenido no salta.
+// Si la carga falla, se monta igual y React.lazy lo vuelve a intentar.
+const mount = () =>
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <HelmetProvider>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </HelmetProvider>
+    </StrictMode>,
+  )
+
+preloadRoute(window.location.pathname).then(mount, mount)

@@ -99,6 +99,11 @@ async function main() {
       if (titleCount !== 1) {
         throw new Error(`${route}: se esperaba 1 <title>, se encontraron ${titleCount}`);
       }
+      // Si solo queda el título de respaldo, la página no llegó a montarse: se
+      // publicaría un HTML vacío con el título genérico en todas las rutas.
+      if (html.includes(`>${STATIC_FALLBACK_TITLE}</title>`)) {
+        throw new Error(`${route}: la página no se montó (quedó el título de respaldo de index.html)`);
+      }
 
       // Vercel sirve dist/404.html con status 404 para todo lo que no acierte el
       // sistema de ficheros; el resto de rutas van como <ruta>/index.html.
