@@ -73,7 +73,16 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,woff2}'],
         runtimeCaching: [
           {
-            urlPattern: ({ request }) => request.destination === 'image',
+            // SOLO imágenes del propio origen (2026-12-19). Interceptaba TODAS, y
+            // las del Muro viven en https://media.unicali.app: el fetch que hace
+            // el SW se rige por `connect-src` de la CSP (no por `img-src`), que no
+            // incluye ese host, así que salían `net::ERR_FAILED` y la foto se veía
+            // rota para todo el que ya tenía el SW instalado. Además, cachear aquí
+            // una respuesta de otro origen es una respuesta OPACA: no se puede
+            // validar y Chrome la cuenta como ~7 MB de cuota. media.unicali.app ya
+            // tiene CDN + `Cache-Control: immutable` de 7 días; el SW sobra.
+            urlPattern: ({ request, sameOrigin }) =>
+              sameOrigin && request.destination === 'image',
             handler: 'CacheFirst',
             options: {
               cacheName: 'images',
