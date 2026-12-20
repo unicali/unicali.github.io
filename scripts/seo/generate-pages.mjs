@@ -247,21 +247,36 @@ async function main() {
   // Índice para el bundle cliente: sin un enlace desde una página existente, el
   // clúster solo sería alcanzable por el sitemap, y las páginas huérfanas son la
   // causa más común de que el SEO programático nunca llegue a indexarse.
-  const { data: published } = await db
+  const { data: published, error: indexError } = await db
     .from('seo_pages')
     .select('path, programs ( name, required_credits, courses ( is_elective ) )')
     .eq('cluster', 'calculadora')
     .eq('status', 'published')
     .order('path');
+  // 2026-12-19: este error se ignoraba y `published ?? []` escribía un índice
+  // VACÍO. Ese programs.json se commiteó, TypeScript infirió `never[]` y el build
+  // de producción falló, así que Vercel dejó de publicar cualquier cambio (una
+  // corrección del service worker se quedó sin desplegar). Un fallo de lectura
+  // no puede borrar el índice.
+  if (indexError) throw indexError;
+
+  const indexUrl = new URL('../../src/data/programs.json', import.meta.url);
+  const previous = JSON.parse(readFileSync(indexUrl, 'utf-8')).programs ?? [];
+  if (published.length === 0 && previous.length > 0) {
+    throw new Error(
+      `el índice quedaría vacío (antes tenía ${previous.length}); ` +
+        'no se sobrescribe. Si es intencional, vacía programs.json a mano.',
+    );
+  }
 
   writeFileSync(
-    new URL('../../src/data/programs.json', import.meta.url),
+    indexUrl,
     `${JSON.stringify(
       {
         $comment:
           'Generado por scripts/seo/generate-pages.mjs. Es el indice que enlaza la ' +
           'calculadora general con el cluster programatico; no editar a mano.',
-        programs: (published ?? []).map((page) => ({
+        programs: published.map((page) => ({
           path: page.path,
           name: page.programs.name,
           requiredCredits: page.programs.required_credits,
@@ -274,7 +289,7 @@ async function main() {
     'utf-8',
   );
 
-  console.log(`[pages] listo — ${created} páginas generadas, ${(published ?? []).length} en el índice`);
+  console.log(`[pages] listo — ${created} páginas generadas, ${published.length} en el índice`);
 }
 
 main().catch((err) => {
