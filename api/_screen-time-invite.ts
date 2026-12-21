@@ -73,8 +73,8 @@ function page(code: string | null, info: InviteInfo | null) {
   const where = info?.program ? titleCase(info.program) : info?.university ?? 'tu universidad';
   const uni = info?.program && info.university ? ` · ${info.university}` : '';
   const title = info ? `Tiempo de pantalla: ${where}${uni}` : 'Ranking de tiempo de pantalla · UniCali';
-  const description = '¿Quién usa menos el celular? Se comparan minutos, nunca lo que haces en cada app.';
-  const image = `${SITE_URL}/og/tiempo-de-pantalla.png?v=1`;
+  const description = '¿Quién usa menos el celular? Compite con tu carrera y entra con un apodo.';
+  const image = `${SITE_URL}/og/tiempo-de-pantalla.png?v=2`;
   const missing = info ? Math.max(info.quorum - info.entered, 0) : null;
   const slots = info
     ? Array.from({ length: info.quorum }, (_, i) =>
@@ -141,14 +141,14 @@ function page(code: string | null, info: InviteInfo | null) {
       <p class="sub">${escapeHtml(description)}</p>
       ${status}
       <ul>
-        <li>Entras con un <strong>apodo</strong>. Nadie ve tu nombre.</li>
-        <li>Solo se comparten minutos por día, nunca qué haces en cada app.</li>
-        <li>Para ver el ranking compartes tus datos. Es recíproco.</li>
+        <li>Entras con un <strong>apodo</strong> o con tu nombre del Campus.</li>
+        <li>Cada semana gana quien menos usa el celular.</li>
+        <li>Ves cómo vas frente a tu carrera y tu universidad.</li>
       </ul>
       <a class="btn primary" href="${escapeHtml(openUrl(code))}">Abrir en UniCali</a>
-      <p class="note"><strong>¿Ya tienes UniCali?</strong> Si Play Store te muestra «Actualizar»,
-        actualízala y vuelve a tocar el enlace de la invitación. Esta función llega con la versión más reciente.</p>
-      <p class="note">Por ahora solo en Android: el iPhone no deja que una app mida el tiempo de pantalla.</p>
+      <p class="note">Si ya tienes UniCali y Play Store te muestra «Actualizar», actualízala y vuelve
+        a tocar el enlace de la invitación.</p>
+      <p class="note">Por ahora está disponible en Android.</p>
     </div>
   </main>
 </body>
