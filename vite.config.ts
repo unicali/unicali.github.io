@@ -67,6 +67,8 @@ export default defineConfig({
           // /r/<código> salía como el 404 del SPA (2026-11-29). La lista se
           // contrasta con vercel.json en scripts/check-sw-denylist.mjs.
           /^\/r\//,
+          // Invitación al ranking de tiempo de pantalla (api/screen-time-invite, CAMBIO-0097).
+          /^\/t\//,
           /^\/sitemap/,
           /^\/\.well-known\//,
         ],

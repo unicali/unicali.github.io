@@ -53,6 +53,10 @@
       "destination": "/api/ranking-invite"
     },
     {
+      "source": "/t/:code",
+      "destination": "/api/screen-time-invite"
+    },
+    {
       "source": "/muro",
       "destination": "/api/wall"
     },
