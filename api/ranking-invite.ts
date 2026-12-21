@@ -2,6 +2,7 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { createClient } from '@supabase/supabase-js';
 import { escapeHtml } from '../src/lib/libraryText.js';
 import { PLAY_STORE_URL, SITE_URL } from '../src/lib/wallView.js';
+import { screenTimeInviteHandler } from './_screen-time-invite.js';
 
 /**
  * Invitación al Ranking académico: /r/[código] (CAMBIO-0060 de la app).
@@ -199,6 +200,8 @@ function page(code: string | null, info: InviteInfo | null) {
 }
 
 export default async function handler(request: VercelRequest, response: VercelResponse) {
+  // /t/<código> (tiempo de pantalla) comparte función con /r/: tope de 12 funciones del plan Hobby.
+  if (request.query.kind === 'screen_time') return screenTimeInviteHandler(request, response);
   const raw = request.query.code;
   const candidate = Array.isArray(raw) ? raw[0] : raw;
   const code = candidate && CODE.test(candidate) ? candidate : null;

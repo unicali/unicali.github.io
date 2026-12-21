@@ -6,6 +6,10 @@ import { PLAY_STORE_URL, SITE_URL } from '../src/lib/wallView.js';
 /**
  * Invitación al ranking de tiempo de pantalla: /t/[código] (CAMBIO-0097 de la app).
  *
+ * NO es una función propia: la sirve api/ranking-invite.ts (`?kind=screen_time`).
+ * El plan Hobby de Vercel admite 12 funciones y esta era la 13.ª: el despliegue
+ * del 2026-12-21 compiló y falló al publicar. El prefijo `_` la saca del conteo.
+ *
  * Mismo contrato que /r/ (api/ranking-invite.ts): el código es de la COHORTE
  * (universidad o carrera), nunca de quien invita, y no da acceso a nada; en la
  * app cada persona ve el ranking de los suyos. La página solo explica a qué te
@@ -151,7 +155,7 @@ function page(code: string | null, info: InviteInfo | null) {
 </html>`;
 }
 
-export default async function handler(request: VercelRequest, response: VercelResponse) {
+export async function screenTimeInviteHandler(request: VercelRequest, response: VercelResponse) {
   const raw = request.query.code;
   const candidate = Array.isArray(raw) ? raw[0] : raw;
   const code = candidate && CODE.test(candidate) ? candidate : null;

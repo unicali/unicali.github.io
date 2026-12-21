@@ -54,7 +54,7 @@
     },
     {
       "source": "/t/:code",
-      "destination": "/api/screen-time-invite"
+      "destination": "/api/ranking-invite?kind=screen_time"
     },
     {
       "source": "/muro",
