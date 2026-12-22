@@ -8,6 +8,7 @@
  * produce uuid, avatar, carrera, lugar o comentarios.
  */
 import type { WallMedia, WallPostCard } from './wallData.js';
+import { toLinkPreview } from '../domain/LinkPreview.js';
 
 export const SITE_URL = 'https://www.unicali.app';
 export const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.mantra.unsap';
@@ -33,6 +34,7 @@ export interface PublicPostRow {
   author_verification_level: number | null;
   media: unknown;
   indexable: boolean | null;
+  link_preview?: unknown;
 }
 
 /** La insignia marca distinción (nivel ≥ 2), igual que en la app (verification_tier.dart). */
@@ -90,6 +92,7 @@ export function toWallCard(row: PublicPostRow): WallPostCard {
     likes: Number(row.likes_count ?? 0),
     comments: Number(row.comments_count ?? 0),
     media: toWallMedia(row.media).map((m) => (m.alt?.trim() ? m : { ...m, alt: fallbackAlt })),
+    linkPreview: toLinkPreview(row.link_preview),
   };
 }
 

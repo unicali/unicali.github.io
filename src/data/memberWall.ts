@@ -1,3 +1,4 @@
+import { toLinkPreview, type LinkPreview } from '../domain/LinkPreview';
 import { webAuthClient } from './webAuth';
 import { toWallMedia } from '../lib/wallView';
 import type { WallMedia } from '../lib/wallData';
@@ -24,6 +25,7 @@ export interface MemberPost {
   likedByMe: boolean;
   isMine: boolean;
   media: WallMedia[];
+  linkPreview: LinkPreview | null;
 }
 
 function toPost(r: Record<string, unknown>): MemberPost {
@@ -40,6 +42,7 @@ function toPost(r: Record<string, unknown>): MemberPost {
     likedByMe: Boolean(r.liked_by_me),
     isMine: Boolean(r.is_mine),
     media: toWallMedia(r.media).slice(0, 4),
+    linkPreview: toLinkPreview(r.link_preview),
   };
 }
 

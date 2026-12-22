@@ -3,7 +3,8 @@ import { createClient } from '@supabase/supabase-js';
 import shell from './_shell.json' with { type: 'json' };
 import type { WallPostPageData } from '../src/lib/wallData.js';
 import { escapeHtml, escapeJson } from '../src/lib/libraryText.js';
-import { splitLinks, isUnicaliLink, UGC_REL } from '../src/domain/ContentLinks.js';
+import { splitLinks, isUnicaliLink, displayHostOf, UGC_REL } from '../src/domain/ContentLinks.js';
+import { hasWideImage, type LinkPreview } from '../src/domain/LinkPreview.js';
 import {
   PLAY_STORE_URL,
   SITE_URL,
@@ -183,12 +184,32 @@ function buildBody(page: WallPostPageData) {
     `<nav aria-label="Migas de pan">${crumbs}</nav>` +
     `<h1>${escapeHtml(p.authorName)}${p.verified ? ' ✓' : ''}</h1>` +
     `<p style="white-space:pre-wrap">${linkifyHtml(p.text)}</p>` +
+    (p.media.length === 0 && p.linkPreview ? linkCardHtml(p.linkPreview) : '') +
     media +
     `<p>${escapeHtml(formatDateEs(p.publishedAt))} · ${p.likes} me gusta · ${p.comments} comentarios · ` +
     `<a href="${escapeHtml(p.community.path)}">${escapeHtml(p.community.name)}</a></p>` +
     `<p><a href="${escapeHtml(page.openInAppUrl ?? PLAY_STORE_URL)}">Ver comentarios en UniCali</a></p>` +
     `</div></article>`
   );
+}
+
+/** Tarjeta del primer enlace (SPEC-0014 F2), el mismo marcado que LinkPreviewCard. */
+function linkCardHtml(lp: LinkPreview): string {
+  let url: URL;
+  try { url = new URL(lp.url); } catch { return ''; }
+  const internal = isUnicaliLink(url);
+  const href = internal ? url.pathname + url.search : url.href;
+  const attrs = internal ? '' : ` rel="${UGC_REL}" target="_blank"`;
+  const img = lp.imageUrl
+    ? `<img class="link-card-og__img" src="${escapeHtml(lp.imageUrl)}" alt="" loading="lazy"` +
+      (lp.imageWidth && lp.imageHeight ? ` width="${lp.imageWidth}" height="${lp.imageHeight}"` : '') + '>'
+    : '<span class="link-card-og__img link-card-og__img--empty" aria-hidden="true">🔗</span>';
+  return `<a class="link-card-og${hasWideImage(lp) ? ' link-card-og--wide' : ''}" href="${escapeHtml(href)}"${attrs}>` +
+    img +
+    `<span class="link-card-og__body"><span class="link-card-og__host">${escapeHtml(displayHostOf(url))}</span>` +
+    `<span class="link-card-og__title">${escapeHtml(lp.title)}</span>` +
+    (lp.description ? `<span class="link-card-og__desc">${escapeHtml(lp.description)}</span>` : '') +
+    `</span></a>`;
 }
 
 /**

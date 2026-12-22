@@ -1433,3 +1433,18 @@ select.field__input { appearance: auto; }
 .exit-link__url { font-size: 0.8rem; color: var(--text-dim); overflow-wrap: anywhere;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .exit-link__warn { font-size: 0.85rem; color: var(--error); }
+
+/* ── Tarjeta del primer enlace (SPEC-0014 F2) ── */
+.link-card-og { display: flex; align-items: stretch; margin-top: 0.75rem; border: 1px solid var(--border-strong);
+  border-radius: var(--radius-m); overflow: hidden; background: var(--surface); color: var(--text);
+  text-decoration: none; max-width: 560px; }
+.link-card-og:hover { background: var(--surface-hover); }
+.link-card-og__img { flex: none; width: 96px; height: 96px; object-fit: cover; background: var(--bg-subtle); }
+.link-card-og__img--empty { display: grid; place-items: center; font-size: 1.6rem; }
+.link-card-og__body { display: grid; gap: 0.15rem; align-content: center; padding: 0.6rem 0.85rem; min-width: 0; }
+.link-card-og__host { font-size: 0.8rem; color: var(--text-dim); }
+.link-card-og__title { font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical; overflow: hidden; }
+.link-card-og__desc { font-size: 0.85rem; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.link-card-og--wide { flex-direction: column; }
+.link-card-og--wide .link-card-og__img { width: 100%; height: auto; aspect-ratio: 1.91; }

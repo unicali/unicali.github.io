@@ -1,3 +1,4 @@
+import type { LinkPreview } from '../domain/LinkPreview.js';
 /**
  * Contrato entre las funciones del Muro público (api/post.ts, api/wall.ts) y el
  * SPA (WallPost.tsx, WallHub.tsx).
@@ -37,6 +38,8 @@ export interface WallPostCard {
   likes: number;
   comments: number;
   media: WallMedia[];
+  /** SPEC-0014: tarjeta del primer enlace; null = sin tarjeta. */
+  linkPreview: LinkPreview | null;
 }
 
 export interface WallPostPageData {

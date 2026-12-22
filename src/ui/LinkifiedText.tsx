@@ -46,7 +46,7 @@ export default function LinkifiedText({ text, className, style }: {
   );
 }
 
-function ExitLinkPrompt({ url, onClose }: { url: URL; onClose: () => void }) {
+export function ExitLinkPrompt({ url, onClose }: { url: URL; onClose: () => void }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     window.addEventListener('keydown', onKey);

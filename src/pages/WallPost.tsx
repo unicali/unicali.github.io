@@ -2,6 +2,7 @@ import { Helmet } from 'react-helmet-async';
 import { readEmbeddedWallPost } from '../lib/wallData';
 import { useServerRendered } from '../lib/useServerRendered';
 import LinkifiedText from '../ui/LinkifiedText';
+import LinkPreviewCard from '../ui/LinkPreviewCard';
 import PostMedia from '../ui/PostMedia';
 
 const dim = { color: 'var(--text-dim)' };
@@ -88,6 +89,7 @@ export default function WallPost() {
             </header>
 
             <p style={{ whiteSpace: 'pre-wrap', fontSize: '1.15rem', lineHeight: 1.5, marginTop: '1rem' }}><LinkifiedText text={post.text} /></p>
+            {post.linkPreview && post.media.length === 0 ? <LinkPreviewCard preview={post.linkPreview} /> : null}
             <PostMedia items={post.media} />
 
             <p style={{ ...dim, marginTop: '1rem' }}>

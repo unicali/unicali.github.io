@@ -1,3 +1,4 @@
+import LinkPreviewCard from '../../ui/LinkPreviewCard';
 import LinkifiedText from '../../ui/LinkifiedText';
 import { useEffect, useState } from 'react';
 import { deleteOwn, loadMemberFeed, loadWallIdentity, setLike, type MemberPost, type WallIdentity } from '../../data/memberWall';
@@ -108,6 +109,7 @@ export default function MemberTimeline({ universitySlug, fallback }: {
                 {/* Texto plano: React lo escapa. Nunca HTML de usuario. */}
                 <LinkifiedText className="tweet__text tweet__text--full" text={p.content} />
                 <PostMedia items={p.media} />
+                {p.linkPreview && p.media.length === 0 ? <LinkPreviewCard preview={p.linkPreview} /> : null}
                 <span className="tweet__meta">
                   <button type="button" className={`tweet__like${p.likedByMe ? ' is-on' : ''}`}
                           aria-pressed={p.likedByMe} onClick={() => toggle(p)}
