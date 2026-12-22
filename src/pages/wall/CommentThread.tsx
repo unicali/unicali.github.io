@@ -1,3 +1,4 @@
+import LinkifiedText from '../../ui/LinkifiedText';
 import { useEffect, useState } from 'react';
 import {
   createComment, deleteOwn, loadComments, MAX_TEXT, WallWriteError,
@@ -75,7 +76,7 @@ export default function CommentThread({ postId, identity, onCountChange }: {
                   <time className="tweet__date" dateTime={c.createdAt}>{formatDateEs(c.createdAt)}</time>
                   {c.isMine ? <button type="button" className="thread__delete" onClick={() => remove(c)}>Borrar</button> : null}
                 </span>
-                <p className="thread__text">{c.content}</p>
+                <p className="thread__text"><LinkifiedText text={c.content} /></p>
               </div>
             </li>
           ))}

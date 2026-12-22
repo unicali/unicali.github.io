@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import shell from './_shell.json' with { type: 'json' };
 import type { WallPostPageData } from '../src/lib/wallData.js';
 import { escapeHtml, escapeJson } from '../src/lib/libraryText.js';
+import { splitLinks, isUnicaliLink, UGC_REL } from '../src/domain/ContentLinks.js';
 import {
   PLAY_STORE_URL,
   SITE_URL,
@@ -181,13 +182,31 @@ function buildBody(page: WallPostPageData) {
     `<article class="section-hero"><div class="container">` +
     `<nav aria-label="Migas de pan">${crumbs}</nav>` +
     `<h1>${escapeHtml(p.authorName)}${p.verified ? ' ✓' : ''}</h1>` +
-    `<p style="white-space:pre-wrap">${escapeHtml(p.text)}</p>` +
+    `<p style="white-space:pre-wrap">${linkifyHtml(p.text)}</p>` +
     media +
     `<p>${escapeHtml(formatDateEs(p.publishedAt))} · ${p.likes} me gusta · ${p.comments} comentarios · ` +
     `<a href="${escapeHtml(p.community.path)}">${escapeHtml(p.community.name)}</a></p>` +
     `<p><a href="${escapeHtml(page.openInAppUrl ?? PLAY_STORE_URL)}">Ver comentarios en UniCali</a></p>` +
     `</div></article>`
   );
+}
+
+/**
+ * El texto del post con sus enlaces (SPEC-0014): todo se escapa y solo se
+ * reconstruyen como <a> los trozos que `splitLinks` reconoció. Los externos
+ * llevan `rel="ugc nofollow noopener noreferrer"` (contenido de usuario: no
+ * se cede autoridad de nuestro dominio); el aviso de salida lo pone el SPA al
+ * hidratar. Los de UniCali van como ruta relativa, sin `target`.
+ */
+function linkifyHtml(text: string): string {
+  return splitLinks(text).map((piece) => {
+    if (piece.kind === 'text') return escapeHtml(piece.text);
+    if (isUnicaliLink(piece.url)) {
+      const path = piece.url.pathname + piece.url.search + piece.url.hash;
+      return `<a class="ugc-link" href="${escapeHtml(path)}">${escapeHtml(piece.text)}</a>`;
+    }
+    return `<a class="ugc-link" href="${escapeHtml(piece.url.href)}" rel="${UGC_REL}" target="_blank">${escapeHtml(piece.text)}</a>`;
+  }).join('');
 }
 
 export default async function handler(request: VercelRequest, response: VercelResponse) {

@@ -1,3 +1,4 @@
+import LinkifiedText from '../../ui/LinkifiedText';
 import { useEffect, useState } from 'react';
 import { deleteOwn, loadMemberFeed, loadWallIdentity, setLike, type MemberPost, type WallIdentity } from '../../data/memberWall';
 import Composer from './Composer';
@@ -105,7 +106,7 @@ export default function MemberTimeline({ universitySlug, fallback }: {
                   {p.isMine ? <button type="button" className="thread__delete" onClick={() => removePost(p)}>Borrar</button> : null}
                 </span>
                 {/* Texto plano: React lo escapa. Nunca HTML de usuario. */}
-                <span className="tweet__text tweet__text--full">{p.content}</span>
+                <LinkifiedText className="tweet__text tweet__text--full" text={p.content} />
                 <PostMedia items={p.media} />
                 <span className="tweet__meta">
                   <button type="button" className={`tweet__like${p.likedByMe ? ' is-on' : ''}`}

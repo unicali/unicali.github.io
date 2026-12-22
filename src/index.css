@@ -1419,3 +1419,17 @@ select.field__input { appearance: auto; }
 .email-access__links { display: flex; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap; }
 .link-btn { border: 0; background: none; padding: 0; color: var(--primary); font: 500 0.88rem/1.3 var(--font-sans); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .link-btn:disabled { opacity: 0.5; }
+
+/* ── Enlaces escritos por personas en el Muro (SPEC-0014) ──
+   Color de marca + subrayado: el subrayado dice «se toca» sin depender del
+   color, y lo distingue de una mención. */
+.ugc-link { color: var(--primary); text-decoration: underline; text-decoration-color: rgba(var(--primary-rgb), 0.45);
+  text-underline-offset: 2px; overflow-wrap: anywhere; }
+.ugc-link:hover { text-decoration-color: currentColor; }
+.exit-link { text-align: left; }
+.exit-link__host { display: grid; gap: 0.15rem; padding: 0.7rem 0.9rem; border-radius: var(--radius-s);
+  background: var(--bg-subtle); }
+.exit-link__host strong { font-size: 1rem; }
+.exit-link__url { font-size: 0.8rem; color: var(--text-dim); overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.exit-link__warn { font-size: 0.85rem; color: var(--error); }
