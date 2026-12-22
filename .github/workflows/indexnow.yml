@@ -1,0 +1,53 @@
+name: IndexNow (avisar a Bing)
+
+# Cuando una página del sitemap cambia en main, espera a que Vercel la publique
+# y avisa a Bing por IndexNow. ChatGPT y Copilot buscan sobre el índice de Bing.
+# A mano (Actions > IndexNow > Run workflow): "all" o una lista de rutas.
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - "src/**"
+      - "index.html"
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: 'Rutas o URLs separadas por espacios, o "all" para todo el sitemap'
+        required: true
+        default: all
+
+permissions:
+  contents: read
+  deployments: read
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Avisar de las páginas que cambiaron
+        if: github.event_name == 'push'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/indexnow.mjs --base "${{ github.event.before }}" --head "${{ github.sha }}"
+      - name: Avisar a mano
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          URLS: ${{ inputs.urls }}
+        run: |
+          if [ "$URLS" = "all" ]; then
+            node scripts/indexnow.mjs --all
+          else
+            node scripts/indexnow.mjs --urls "$URLS"
+          fi
