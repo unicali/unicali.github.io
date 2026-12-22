@@ -37,12 +37,12 @@ const FAQ = [
   {
     question: '¿Qué nota necesito en los cursos que me faltan?',
     answer:
-      'Entra a la calculadora de tu carrera, pon las notas que ya tienes y deja vacías las que faltan. Te dice qué nota necesitas en esos cursos para llegar a la nota aprobatoria.',
+      'Entra a la página de tu carrera, pon las notas que ya tienes y deja vacías las que faltan. Te dice qué nota necesitas en esos cursos para llegar a la nota aprobatoria.',
   },
   {
     question: '¿En qué se diferencia de la nota final de un curso?',
     answer:
-      'La nota final de un curso sale de la continua y los exámenes de sus tres unidades. El promedio ponderado junta las notas finales de todos tus cursos. Para la nota de un curso usa la calculadora de notas UNSA.',
+      'La nota final de un curso sale de la continua y los exámenes de sus tres unidades. El promedio ponderado junta las notas finales de todos tus cursos. Para la nota final de un solo curso hay otra herramienta de UniCali.',
   },
   {
     question: '¿El resultado es oficial?',
@@ -60,13 +60,18 @@ const FAQ = [
  * las páginas programáticas dependerían solo del sitemap, y las páginas
  * huérfanas son la causa más común de que este tipo de contenido no se indexe.
  *
+ * Ojo con la palabra «calculadora»: con la URL /calculadora, Google ponía esta
+ * página (posición 7-10) en las búsquedas «calculadora (de) notas unsa», que son
+ * de /herramientas/calculadora-unsa, y las dos se quitaban fuerza. Por eso el
+ * título, el H1 y el texto hablan de «promedio ponderado», no de «calculadora».
+ *
  * Además tiene intención de búsqueda propia ("calculadora de notas UNSA por
  * carrera"), así que no es solo plumbing.
  */
 export default function CalculatorHub() {
   const programs = programIndex.programs;
   const canonical = `${SITE_URL}/calculadora`;
-  const title = 'Promedio ponderado UNSA Arequipa | Calculadora por carrera';
+  const title = 'Promedio ponderado UNSA Arequipa por carrera | UniCali';
   const description =
     'Calcula tu promedio ponderado de la UNSA Arequipa con los créditos oficiales de tu carrera. ' +
     'Elige tu escuela y pon tus notas del semestre.';
@@ -91,7 +96,7 @@ export default function CalculatorHub() {
       },
       {
         '@type': 'ItemList',
-        name: 'Calculadoras de promedio ponderado por escuela profesional de la UNSA',
+        name: 'Promedio ponderado por escuela profesional de la UNSA',
         numberOfItems: programs.length,
         itemListElement: programs.map((program, index) => ({
           '@type': 'ListItem',
@@ -139,7 +144,7 @@ export default function CalculatorHub() {
                 marginTop: '1.5rem',
               }}
             >
-              Calculadora de promedio ponderado UNSA
+              Promedio ponderado UNSA por carrera
             </h1>
           </div>
 
@@ -273,7 +278,7 @@ export default function CalculatorHub() {
 
             <div style={{ marginTop: '4rem' }}>
               <Link to="/herramientas/calculadora-unsa" className="btn-minimal">
-                Calculadora de notas UNSA
+                Nota final de un curso
               </Link>
             </div>
           </div>
