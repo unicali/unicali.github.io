@@ -65,6 +65,15 @@
       }
     },
     {
+      "path": "/app-para-estudiantes-unsa",
+      "source": "src/pages/guides/GuideStudentApp.tsx",
+      "prerender": true,
+      "sitemap": {
+        "priority": 0.8,
+        "changefreq": "monthly"
+      }
+    },
+    {
       "path": "/guias/que-es-rsu-unsa",
       "source": "src/pages/guides/GuideRSU.tsx",
       "prerender": true,

@@ -39,3 +39,4 @@ politicas.txt
 node_modules/
 dist/
 .vercel/
+dist-redirect

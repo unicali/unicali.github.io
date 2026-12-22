@@ -1,6 +1,6 @@
 import React, { useEffect, useState, Suspense } from 'react';
 import {
-  Home, GradeCalculator, CalculatorHub, Download, GuideTIF, GuideRSU, GuidePassingGrade, GuideMakeupExam, Versions, Reviews, AboutUs, Developers, AboutGabriel, Privacy, Terms, DeleteAccount, NotFound,
+  Home, GradeCalculator, CalculatorHub, Download, GuideTIF, GuideRSU, GuidePassingGrade, GuideMakeupExam, GuideStudentApp, Versions, Reviews, AboutUs, Developers, AboutGabriel, Privacy, Terms, DeleteAccount, NotFound,
 } from './lib/prerenderedPages';
 import { Routes, Route, Link, Navigate, useLocation } from 'react-router-dom';
 import { Analytics } from "@vercel/analytics/react";
@@ -149,6 +149,7 @@ const App: React.FC = () => {
             <div className="col-span-2 reveal stagger-3">
               <span className="meta-label" style={{ display: 'block', marginBottom: '1.5rem' }}>Desarrollo</span>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                <Link to="/app-para-estudiantes-unsa" className="nav-link" style={{ textTransform: 'none', letterSpacing: 'normal' }}>App para estudiantes UNSA</Link>
                 <Link to="/nosotros" className="nav-link" style={{ textTransform: 'none', letterSpacing: 'normal' }}>¿Por qué surge UniCali?</Link>
                 <Link to="/sobre-mi" className="nav-link" style={{ textTransform: 'none', letterSpacing: 'normal' }}>Sobre mí</Link>
                 <a href="https://www.unicali.app/versiones" className="nav-link" style={{ textTransform: 'none', letterSpacing: 'normal' }}>Versiones</a>
@@ -215,6 +216,7 @@ const App: React.FC = () => {
             <Route path="/guias/que-es-rsu-unsa" element={<GuideRSU />} />
             <Route path="/guias/nota-aprobatoria-unsa" element={<GuidePassingGrade />} />
             <Route path="/guias/examen-sustitutorio-unsa" element={<GuideMakeupExam />} />
+            <Route path="/app-para-estudiantes-unsa" element={<GuideStudentApp />} />
             <Route path="/herramientas/calculadora-unsa" element={<GradeCalculator />} />
             <Route path="/nosotros" element={<AboutUs />} />
             <Route path="/equipo" element={<Developers />} />

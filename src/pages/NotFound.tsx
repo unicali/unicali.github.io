@@ -49,6 +49,7 @@ export default function NotFound() {
                 <li><Link to="/guias/que-es-rsu-unsa">¿Qué es RSU en la UNSA?</Link></li>
                 <li><Link to="/guias/nota-aprobatoria-unsa">Nota aprobatoria en la UNSA</Link></li>
                 <li><Link to="/guias/examen-sustitutorio-unsa">Examen sustitutorio en la UNSA</Link></li>
+                <li><Link to="/app-para-estudiantes-unsa">App para estudiantes de la UNSA (antes UNSAP)</Link></li>
                 <li><Link to="/descargar">Descargar UniCali</Link></li>
               </ul>
             </nav>

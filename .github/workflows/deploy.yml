@@ -25,12 +25,15 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - run: npm run build
-      # El build ya emite dist/404.html desde src/pages/NotFound.tsx
-      # (scripts/prerender.mjs). Antes se copiaba el index aquí, lo que
-      # convertía cada URL inexistente en una copia del home.
+      # unicali.github.io ya no publica una copia del sitio: cada página lleva a
+      # la misma ruta en www.unicali.app (canonical + meta refresh, porque Pages
+      # no hace 301). Así Google y los asistentes de IA citan un solo dominio.
+      # Para volver a publicar la copia completa, sube './dist' en lugar de
+      # './dist-redirect'.
+      - run: node scripts/github-pages-redirect.mjs dist dist-redirect
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: './dist'
+          path: './dist-redirect'
 
   deploy:
     needs: build

@@ -10,6 +10,7 @@ export const GuideTIF = preloadable(() => import('../pages/guides/GuideTIF'));
 export const GuideRSU = preloadable(() => import('../pages/guides/GuideRSU'));
 export const GuidePassingGrade = preloadable(() => import('../pages/guides/GuidePassingGrade'));
 export const GuideMakeupExam = preloadable(() => import('../pages/guides/GuideMakeupExam'));
+export const GuideStudentApp = preloadable(() => import('../pages/guides/GuideStudentApp'));
 export const Versions = preloadable(() => import('../pages/Versions'));
 export const Reviews = preloadable(() => import('../pages/Reviews'));
 export const AboutUs = preloadable(() => import('../pages/AboutUs'));
@@ -29,6 +30,7 @@ const PRERENDERED: Record<string, { preload: () => Promise<void> }> = {
   '/guias/que-es-rsu-unsa': GuideRSU,
   '/guias/nota-aprobatoria-unsa': GuidePassingGrade,
   '/guias/examen-sustitutorio-unsa': GuideMakeupExam,
+  '/app-para-estudiantes-unsa': GuideStudentApp,
   '/versiones': Versions,
   '/reseñas': Reviews,
   '/nosotros': AboutUs,
