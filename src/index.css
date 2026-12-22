@@ -1448,3 +1448,12 @@ select.field__input { appearance: auto; }
 .link-card-og__desc { font-size: 0.85rem; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .link-card-og--wide { flex-direction: column; }
 .link-card-og--wide .link-card-og__img { width: 100%; height: auto; aspect-ratio: 1.91; }
+
+/* ── Tarjeta del enlace en el compositor (SPEC-0014 F3) ── */
+.composer__link { position: relative; }
+.composer__link .link-card-og { margin-top: 0.6rem; max-width: none; }
+.composer__link-remove { position: absolute; top: calc(0.6rem + 6px); right: 6px; width: 28px; height: 28px;
+  border: 0; border-radius: 50%; background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 1.1rem; line-height: 1;
+  cursor: pointer; display: grid; place-items: center; }
+.composer__link-remove:hover { background: rgba(0, 0, 0, 0.75); }
+.composer__link-loading { display: flex; align-items: center; gap: 0.5rem; margin: 0.6rem 0 0; font-size: 0.85rem; color: var(--text-dim); }

@@ -132,7 +132,9 @@ function cleanText(text: string): string {
   return t;
 }
 
-export async function createPost(text: string, nickname: string, anonymous: boolean, mediaIntentIds: string[] = []): Promise<void> {
+export async function createPost(
+  text: string, nickname: string, anonymous: boolean, mediaIntentIds: string[] = [], linkPreviewOff = false,
+): Promise<void> {
   const content = cleanText(text);
   const db = await webAuthClient();
   const { data: { session } } = await db.auth.getSession();
@@ -145,6 +147,8 @@ export async function createPost(text: string, nickname: string, anonymous: bool
     // Instrucción para el trigger attach_post_media: si algún intent no está
     // verificado o no es de quien publica, el INSERT entero se aborta.
     ...(mediaIntentIds.length ? { media_intent_ids: mediaIntentIds } : {}),
+    // Instrucción (SPEC-0014): la X del compositor; el servidor no asigna tarjeta.
+    ...(linkPreviewOff ? { link_preview_off: true } : {}),
   });
   if (error) throw new WallWriteError(toWriteProblem(error));
 }
@@ -195,4 +199,24 @@ export async function deleteOwn(table: 'posts' | 'comments', id: string): Promis
   const db = await webAuthClient();
   const { error } = await db.from(table).delete().eq('id', id);
   if (error) throw new WallWriteError('network');
+}
+
+export type LinkLookupStatus = 'no_link' | 'pending' | 'ready' | 'none';
+export interface LinkLookup { status: LinkLookupStatus; url: string | null; preview: LinkPreview | null }
+
+/**
+ * La tarjeta del primer enlace mientras se escribe (SPEC-0014 F3). La pide el
+ * servidor con la misma regla y la misma fila que usará el post: lo que se ve
+ * es lo que se publica. Estados desconocidos ('off', 'rate_limited') = 'none'.
+ */
+export async function requestLinkPreview(text: string): Promise<LinkLookup> {
+  const db = await webAuthClient();
+  const { data, error } = await db.rpc('request_link_preview', { p_text: text });
+  if (error || !data || typeof data !== 'object') return { status: 'none', url: null, preview: null };
+  const r = data as Record<string, unknown>;
+  const preview = toLinkPreview(r.preview);
+  const raw = String(r.status ?? '');
+  let status: LinkLookupStatus = raw === 'no_link' || raw === 'pending' || raw === 'ready' ? raw : 'none';
+  if (status === 'ready' && !preview) status = 'none';
+  return { status, url: typeof r.url === 'string' ? r.url : null, preview };
 }

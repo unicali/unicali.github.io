@@ -7,6 +7,8 @@ import { avatarTone } from '../../lib/wallView';
 import { UI_PATHS } from '../../lib/icons';
 import Icon from '../../ui/Icon';
 import { mediaProblemText, writeProblemText } from './wallCopy';
+import { useComposerLinkPreview } from './useComposerLinkPreview';
+import LinkPreviewCard from '../../ui/LinkPreviewCard';
 
 /** «¿Qué está pasando en tu campus?» — publicar (texto, hasta 4 fotos o 1 video) en el muro propio. */
 export default function Composer({ identity, onPosted }: { identity: WallIdentity; onPosted: () => void }) {
@@ -19,6 +21,8 @@ export default function Composer({ identity, onPosted }: { identity: WallIdentit
   const [problem, setProblem] = useState<WallWriteProblem | null>(null);
   const [mediaProblem, setMediaProblem] = useState<MediaProblem | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  // SPEC-0014 F3: la tarjeta del primer enlace antes de publicar (sin fotos ni video, como en el muro).
+  const link = useComposerLinkPreview(text);
   const left = MAX_TEXT - text.length;
   const hasVideo = media.some((m) => m.kind === 'video');
   const canAttach = !busy && !preparing && !hasVideo && media.length < MAX_PHOTOS;
@@ -65,7 +69,7 @@ export default function Composer({ identity, onPosted }: { identity: WallIdentit
         ? await uploadMedia(media, (d, t) => setProgress(`Subiendo ${Math.round((d / t) * 100)} %`))
         : [];
       setProgress(media.length ? 'Publicando…' : null);
-      await createPost(text, identity.nickname, anonymous, intents);
+      await createPost(text, identity.nickname, anonymous, intents, media.length === 0 && link.linkPreviewOff);
       setText('');
       setAnonymous(false);
       setMedia([]);
@@ -106,6 +110,18 @@ export default function Composer({ identity, onPosted }: { identity: WallIdentit
             ))}
             {preparing ? <li className="composer__thumb composer__thumb--busy"><span className="search__spinner" aria-hidden="true" /></li> : null}
           </ul>
+        ) : null}
+
+        {media.length === 0 && link.loading ? (
+          <p className="composer__link-loading"><span className="search__spinner" aria-hidden="true" /> Cargando vista previa…</p>
+        ) : null}
+        {media.length === 0 && link.preview ? (
+          <div className="composer__link">
+            {/* Sin gesto: en el compositor se escribe, no se navega. */}
+            <div inert><LinkPreviewCard preview={link.preview} /></div>
+            <button type="button" className="composer__link-remove" onClick={link.dismiss} disabled={busy}
+                    aria-label="Quitar vista previa" title="Quitar vista previa">×</button>
+          </div>
         ) : null}
 
         {problem ? <p className="composer__error" role="alert">{writeProblemText(problem, 'publicar')}</p> : null}
