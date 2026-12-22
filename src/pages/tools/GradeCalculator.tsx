@@ -28,6 +28,8 @@ const SCHEMA_APP = JSON.stringify({
     'Pesos de evaluación continua y examen editables según tu sílabo',
     'Nota exacta y nota redondeada',
     'Nota que necesitas en lo que falta para llegar a 10.5',
+    'Guarda tus notas en el dispositivo para cuando vuelvas',
+    'Funciona sin internet después de la primera visita',
     'Gratis y sin registro',
   ],
   audience: {
@@ -54,6 +56,28 @@ const SCHEMA_BREADCRUMB = JSON.stringify({
 });
 
 /* Preguntas visibles en la página y en el JSON-LD (mismo texto en ambos). */
+const SAVED_UNITS_KEY = 'unicali.calculadora-unsa.notas.v1';
+
+const DEFAULT_UNITS: GradeUnit[] = [
+  { id: 0, name: 'Unidad 1', continua: '', parcial: '', wContinua: 20, wParcial: 13 },
+  { id: 1, name: 'Unidad 2', continua: '', parcial: '', wContinua: 20, wParcial: 13 },
+  { id: 2, name: 'Unidad 3', continua: '', parcial: '', wContinua: 20, wParcial: 14 },
+];
+
+/** Solo campos numéricos válidos (0-100) o vacíos: lo guardado puede venir de otra versión. */
+function pickUnit(raw: unknown): Partial<GradeUnit> {
+  if (!raw || typeof raw !== 'object') return {};
+  const out: Partial<GradeUnit> = {};
+  for (const key of ['continua', 'parcial', 'wContinua', 'wParcial'] as const) {
+    const v = (raw as Record<string, unknown>)[key];
+    const isWeight = key === 'wContinua' || key === 'wParcial';
+    if ((v === '' && !isWeight) || (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 100)) {
+      (out as Record<string, unknown>)[key] = v;
+    }
+  }
+  return out;
+}
+
 const FAQ = [
   {
     question: '¿Cómo se calcula el promedio final de un curso en la UNSA?',
@@ -79,6 +103,16 @@ const FAQ = [
     question: '¿En qué se diferencia del promedio ponderado del semestre?',
     answer:
       'Esta calculadora saca la nota final de un curso. El promedio ponderado junta todos tus cursos del semestre y usa los créditos de cada uno como peso. Para eso está la calculadora de promedio ponderado UNSA.',
+  },
+  {
+    question: '¿Se guardan mis notas?',
+    answer:
+      'Sí. Las notas y los porcentajes se guardan en tu navegador, en este dispositivo, así que al volver los encuentras como los dejaste. No se envían a ningún servidor. El botón Borrar notas los limpia.',
+  },
+  {
+    question: '¿Dónde veo mis notas oficiales de la UNSA?',
+    answer:
+      'En la Consulta de Notas Parciales de la UNSA (extranet.unsa.edu.pe), con tu usuario de estudiante. La calculadora solo hace la cuenta; la nota que vale es la que registra tu docente.',
   },
 ];
 
@@ -124,11 +158,25 @@ const GradeCalculator: React.FC = () => {
     setInstallDismissed(true);
   };
 
-  const [units, setUnits] = useState<GradeUnit[]>([
-    { id: 0, name: 'Unidad 1', continua: '', parcial: '', wContinua: 20, wParcial: 13 },
-    { id: 1, name: 'Unidad 2', continua: '', parcial: '', wContinua: 20, wParcial: 13 },
-    { id: 2, name: 'Unidad 3', continua: '', parcial: '', wContinua: 20, wParcial: 14 },
-  ]);
+  // Las notas se guardan en el navegador: el estudiante vuelve a lo largo del
+  // semestre a completar la unidad siguiente y no tiene que escribirlo todo otra vez.
+  // React monta con createRoot (sin hidratación), así que leer localStorage aquí es seguro.
+  const [units, setUnits] = useState<GradeUnit[]>(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SAVED_UNITS_KEY) ?? 'null');
+      if (Array.isArray(saved) && saved.length === DEFAULT_UNITS.length) {
+        return DEFAULT_UNITS.map((u, i) => ({ ...u, ...pickUnit(saved[i]) }));
+      }
+    } catch {}
+    return DEFAULT_UNITS;
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem(SAVED_UNITS_KEY, JSON.stringify(units));
+    } catch {}
+  }, [units]);
+  const clearGrades = () =>
+    setUnits(prev => prev.map(u => ({ ...u, continua: '', parcial: '' })));
 
   // La web app tiene su propia navegación fija (AppShell): en móvil la barra de pestañas
   // abajo (.tabbar) y en escritorio la barra lateral a la izquierda (.sidebar).
@@ -257,14 +305,14 @@ const GradeCalculator: React.FC = () => {
     <>
       <Helmet>
         {/* ── Primary SEO ─────────────────────────────── */}
-        <title>Calculadora de notas UNSA Arequipa y cuánto te falta</title>
+        <title>Calculadora de notas UNSA: calcula tu promedio y cuánto te falta</title>
         <meta name="description"
-              content="Pon tus notas de continua y examen de cada unidad y mira tu promedio final del curso en la UNSA Arequipa. Te dice qué nota te falta para aprobar." />
+              content="La calculadora de notas UNSA saca tu promedio final con la continua y los parciales de tus tres unidades, y te dice cuánto te falta para aprobar. Tus notas se guardan." />
         <meta name="robots" content="index, follow" />
         <link rel="canonical" href="https://www.unicali.app/herramientas/calculadora-unsa" />
 
         {/* ── Open Graph ──────────────────────────────── */}
-        <meta property="og:title" content="Calculadora de notas UNSA Arequipa y cuánto te falta" />
+        <meta property="og:title" content="Calculadora de notas UNSA: calcula tu promedio y cuánto te falta" />
         <meta property="og:description" content="¿Cuánto necesitas en el examen que te falta? Pon tus notas y mira tu promedio final del curso en la UNSA." />
         <meta property="og:url" content="https://www.unicali.app/herramientas/calculadora-unsa" />
         <meta property="og:type" content="website" />
@@ -274,7 +322,7 @@ const GradeCalculator: React.FC = () => {
 
         {/* ── Twitter / X Card ────────────────────────── */}
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Calculadora de notas UNSA Arequipa y cuánto te falta" />
+        <meta name="twitter:title" content="Calculadora de notas UNSA: calcula tu promedio y cuánto te falta" />
         <meta name="twitter:description" content="Pon tus notas y mira tu promedio final del curso y lo que te falta para aprobar." />
         <meta name="twitter:image" content="https://www.unicali.app/og-image.png" />
 
@@ -298,8 +346,9 @@ const GradeCalculator: React.FC = () => {
             {!isMobile && <span className="meta-label">Promedio final del curso</span>}
             <h1 style={{ marginTop: isMobile ? '0.5rem' : '1.5rem', fontSize: isMobile ? '2.2rem' : 'clamp(2.5rem, 10vw, 5rem)', fontStyle: 'italic' }}>Calculadora de notas UNSA</h1>
             <p style={{ color: 'var(--text-dim)', fontWeight: 300, marginTop: isMobile ? '0.75rem' : '1.5rem', maxWidth: '650px', lineHeight: 1.6, fontSize: isMobile ? '0.95rem' : undefined }}>
-              Escribe tu evaluación continua y tu examen de cada unidad. La calculadora multiplica cada
-              nota por su porcentaje, suma todo y te dice tu promedio final y cuánto te falta para 10.5.
+              La calculadora de notas UNSA saca tu promedio final del curso. Escribe tu evaluación
+              continua y tus exámenes de cada unidad y te dice cuánto te falta para 10.5. Tus notas se
+              quedan guardadas en este dispositivo para cuando vuelvas.
             </p>
 
             {canInstall && !installDismissed && (
@@ -371,6 +420,14 @@ const GradeCalculator: React.FC = () => {
             <span style={{ fontSize: '0.8rem', color: 'var(--text-dim)' }}>
               Pásala al grupo de tu salón.
             </span>
+            <button
+              type="button"
+              onClick={clearGrades}
+              className="btn-minimal"
+              style={{ fontSize: '0.75rem', padding: '0.7rem 1.4rem', width: 'auto' }}
+            >
+              Borrar notas
+            </button>
           </div>
 
           <section id="como-se-calcula" className="reveal" style={{ marginTop: '8rem', maxWidth: '760px', color: 'var(--text-dim)', fontWeight: 300, lineHeight: 1.8 }}>
@@ -428,6 +485,13 @@ const GradeCalculator: React.FC = () => {
               <Link to="/guias/nota-aprobatoria-unsa">guía de la nota aprobatoria UNSA</Link>. Si no te
               alcanza, mira qué nota reemplaza el{' '}
               <Link to="/guias/examen-sustitutorio-unsa">examen sustitutorio</Link>.
+            </p>
+            <p style={{ marginTop: '1rem' }}>
+              Tus notas oficiales las publica la UNSA en la{' '}
+              <a href="http://extranet.unsa.edu.pe/sisacad/parciales18/" target="_blank" rel="noopener">
+                Consulta de Notas Parciales
+              </a>
+              , con tu usuario de estudiante. Cópialas aquí para saber cuánto te falta.
             </p>
           </section>
 
