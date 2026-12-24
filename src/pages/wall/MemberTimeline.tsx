@@ -94,7 +94,7 @@ export default function MemberTimeline({ universitySlug, fallback }: {
           <li key={p.id}>
             <article className="tweet tweet--member">
               {p.isAnonymous ? (
-                <span className="tweet__avatar tweet__avatar--anon" aria-hidden="true"><Icon d={UI_PATHS.mask} size={22} /></span>
+                <span className="tweet__avatar tweet__avatar--anon" aria-hidden="true"><Icon d={UI_PATHS.incognito} size={22} /></span>
               ) : (
                 <span className={`tweet__avatar tweet__avatar--t${avatarTone(p.author)}`} aria-hidden="true">{initial(p.author)}</span>
               )}

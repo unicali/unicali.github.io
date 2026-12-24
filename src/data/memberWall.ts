@@ -32,7 +32,7 @@ function toPost(r: Record<string, unknown>): MemberPost {
   return {
     id: String(r.id),
     content: String(r.content ?? ''),
-    author: String(r.author_nickname ?? (r.is_anonymous ? 'Confesión' : 'Usuario')),
+    author: String(r.author_nickname ?? (r.is_anonymous ? 'Anónimo' : 'Usuario')),
     avatarUrl: typeof r.author_avatar_url === 'string' && r.author_avatar_url.startsWith('https://') ? r.author_avatar_url : null,
     career: typeof r.author_career === 'string' ? r.author_career : null,
     isAnonymous: Boolean(r.is_anonymous),

@@ -1271,7 +1271,10 @@ body::after { opacity: 0.02; }
 .rail-card__list { margin: 0.6rem 0 0; padding-left: 1.1rem; display: grid; gap: 0.45rem; font-size: 0.86rem; color: var(--text-dim); }
 
 .tweet__avatar { font-weight: 700; }
-.tweet__avatar--anon { background: var(--text); color: var(--bg); }
+/* Anónimo = avatar NEUTRO, como el «participante anónimo» de Facebook: superficie
+   de la paleta y glifo en tinta suave. Era un círculo negro invertido, lo más
+   llamativo del muro para quien justamente no quiere destacar. */
+.tweet__avatar--anon { background: var(--bg-subtle); color: var(--text-dim); box-shadow: inset 0 0 0 1px var(--border); }
 .tweet__avatar--t0 { background: #8b0000; color: #fff; }
 .tweet__avatar--t1 { background: #2f5d8a; color: #fff; }
 .tweet__avatar--t2 { background: #4f6e47; color: #fff; }

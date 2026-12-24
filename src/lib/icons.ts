@@ -84,7 +84,9 @@ export const svgIcon = (d: string, size = 20) =>
 export const UI_PATHS = {
   heart: 'M12 20s-7-4.4-9.2-8.6C1.3 8.4 3 5 6.3 5c2 0 3.2 1.1 3.9 2.2h3.6C14.5 6.1 15.7 5 17.7 5 21 5 22.7 8.4 21.2 11.4 19 15.6 12 20 12 20z',
   comment: 'M4 5h16v11H9l-5 4z',
-  mask: 'M4 7c2.5-1.5 5.2-2 8-2s5.5.5 8 2c0 6-3 10-8 12C7 17 4 13 4 7zM8.5 11h2M13.5 11h2M10 15c1.3.7 2.7.7 4 0',
+  // Incógnito (sombrero y gafas), el mismo glifo que la app. Era una máscara de
+  // teatro: leía el anónimo como «confesión», y anónimo también es una duda o un aviso.
+  incognito: 'M3 10h18M6 10l1.6-5h8.8L18 10M5 16a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M14 16a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M10 16h4',
   pen: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',
   search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
   upload: 'M12 16V4M7 9l5-5 5 5M5 20h14',

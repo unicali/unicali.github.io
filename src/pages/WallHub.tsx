@@ -43,7 +43,7 @@ export default function WallHub() {
                 <li key={p.path}>
                   <a className="tweet" href={p.path}>
                     {p.isAnonymous ? (
-                      <span className="tweet__avatar tweet__avatar--anon" aria-hidden="true"><Icon d={UI_PATHS.mask} size={22} /></span>
+                      <span className="tweet__avatar tweet__avatar--anon" aria-hidden="true"><Icon d={UI_PATHS.incognito} size={22} /></span>
                     ) : (
                       <span className={`tweet__avatar tweet__avatar--t${avatarTone(p.authorName)}`} aria-hidden="true">{initial(p.authorName)}</span>
                     )}

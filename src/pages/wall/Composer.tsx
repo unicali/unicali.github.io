@@ -86,7 +86,7 @@ export default function Composer({ identity, onPosted }: { identity: WallIdentit
   return (
     <form className="composer" onSubmit={send}>
       {anonymous ? (
-        <span className="tweet__avatar tweet__avatar--anon" aria-hidden="true"><Icon d={UI_PATHS.mask} size={22} /></span>
+        <span className="tweet__avatar tweet__avatar--anon" aria-hidden="true"><Icon d={UI_PATHS.incognito} size={22} /></span>
       ) : (
         <span className={`tweet__avatar tweet__avatar--t${avatarTone(identity.nickname)}`} aria-hidden="true">
           {identity.nickname.charAt(0).toUpperCase()}
@@ -96,7 +96,7 @@ export default function Composer({ identity, onPosted }: { identity: WallIdentit
         <label className="visually-hidden" htmlFor="composer-text">Escribe tu publicación</label>
         <textarea id="composer-text" className="composer__input" value={text} rows={text ? 3 : 2}
                   onChange={(e) => setText(e.target.value)} maxLength={MAX_TEXT + 200}
-                  placeholder={anonymous ? 'Escribe tu confesión…' : '¿Qué está pasando en tu campus?'} />
+                  placeholder={anonymous ? 'Escribe sin tu nombre…' : '¿Qué está pasando en tu campus?'} />
 
         {media.length || preparing ? (
           <ul className="composer__media" aria-label="Archivos adjuntos">

@@ -83,7 +83,7 @@ function buildPage(row: PostRow): WallPostPageData {
   // Como X: «Autor en UniCali: "texto"». Funciona para Google y para la tarjeta de WhatsApp.
   const title = `${card.authorName} en UniCali: “${snippet || 'Publicación'}”`;
   const description = excerpt(
-    card.text || `${card.isAnonymous ? 'Confesión' : 'Publicación'} en el Muro de UniCali`,
+    card.text || `${card.isAnonymous ? 'Publicación anónima' : 'Publicación'} en el Muro de UniCali`,
     158,
   );
 
@@ -94,7 +94,7 @@ function buildPage(row: PostRow): WallPostPageData {
     ...(row.community_kind === 'program' && row.community_name
       ? [{ name: row.community_name, path: communityPath }]
       : []),
-    { name: card.isAnonymous ? 'Confesión' : `Publicación de ${card.authorName}`, path: null },
+    { name: card.isAnonymous ? 'Publicación anónima' : `Publicación de ${card.authorName}`, path: null },
   ];
 
   return {

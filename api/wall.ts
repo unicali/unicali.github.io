@@ -294,7 +294,7 @@ function buildBody(page: WallHubPageData) {
     .join(' / ');
   const initial = (name: string) => (name.trim().charAt(0) || '·').toUpperCase();
   const avatar = (name: string, anon: boolean) => anon
-    ? `<span class="tweet__avatar tweet__avatar--anon" aria-hidden="true">${svgIcon(UI_PATHS.mask, 22)}</span>`
+    ? `<span class="tweet__avatar tweet__avatar--anon" aria-hidden="true">${svgIcon(UI_PATHS.incognito, 22)}</span>`
     : `<span class="tweet__avatar tweet__avatar--t${avatarTone(name)}" aria-hidden="true">${escapeHtml(initial(name))}</span>`;
   const tabs = page.children.length
     ? `<nav class="wall-x__tabs" aria-label="${escapeHtml(page.childrenHeading ?? 'Escuelas')}">${page.children

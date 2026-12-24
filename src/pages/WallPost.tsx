@@ -4,6 +4,8 @@ import { useServerRendered } from '../lib/useServerRendered';
 import LinkifiedText from '../ui/LinkifiedText';
 import LinkPreviewCard from '../ui/LinkPreviewCard';
 import PostMedia from '../ui/PostMedia';
+import Icon from '../ui/Icon';
+import { UI_PATHS } from '../lib/icons';
 
 const dim = { color: 'var(--text-dim)' };
 
@@ -72,10 +74,11 @@ export default function WallPost() {
                   placeItems: 'center',
                   background: 'var(--bg-subtle)',
                   border: '1px solid var(--border)',
+                  color: post.isAnonymous ? 'var(--text-dim)' : undefined,
                   fontWeight: 600,
                 }}
               >
-                {post.isAnonymous ? '?' : post.authorName.charAt(0).toUpperCase()}
+                {post.isAnonymous ? <Icon d={UI_PATHS.incognito} size={22} /> : post.authorName.charAt(0).toUpperCase()}
               </div>
               <div>
                 <h1 style={{ fontSize: '1.05rem', margin: 0 }}>

@@ -65,7 +65,7 @@ export default function CommentThread({ postId, identity, onCountChange }: {
           {items.map((c) => (
             <li key={c.id} className={`thread__item${c.isReply ? ' thread__item--reply' : ''}`}>
               {c.isAnonymous ? (
-                <span className="tweet__avatar tweet__avatar--s tweet__avatar--anon" aria-hidden="true"><Icon d={UI_PATHS.mask} size={16} /></span>
+                <span className="tweet__avatar tweet__avatar--s tweet__avatar--anon" aria-hidden="true"><Icon d={UI_PATHS.incognito} size={16} /></span>
               ) : (
                 <span className={`tweet__avatar tweet__avatar--s tweet__avatar--t${avatarTone(c.author)}`} aria-hidden="true">{c.author.charAt(0).toUpperCase()}</span>
               )}
