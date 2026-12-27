@@ -1,6 +1,6 @@
 import React, { useEffect, useState, Suspense } from 'react';
 import {
-  Home, GradeCalculator, CalculatorHub, Download, GuideTIF, GuideRSU, GuidePassingGrade, GuideMakeupExam, GuideStudentApp, Versions, Reviews, AboutUs, Developers, AboutGabriel, Privacy, Terms, DeleteAccount, NotFound,
+  Home, GradeCalculator, CalculatorHub, Download, GuideTIF, GuideRSU, GuidePassingGrade, GuideMakeupExam, GuideStudentApp, Versions, Reviews, AboutUs, AboutGabriel, Privacy, Terms, DeleteAccount, NotFound,
 } from './lib/prerenderedPages';
 import { Routes, Route, Link, Navigate, useLocation } from 'react-router-dom';
 import { Analytics } from "@vercel/analytics/react";
@@ -116,7 +116,7 @@ const App: React.FC = () => {
                 UniCali
               </h3>
               <p style={{ color: 'var(--text-dim)', maxWidth: '300px', fontSize: '0.9rem', lineHeight: '1.8' }}>
-                Hecha por estudiantes de la UNSA que también se cansaron de calcular promedios a mano.
+                Hecha por un estudiante de la UNSA que también se cansó de calcular promedios a mano.
               </p>
             </div>
             
@@ -161,11 +161,11 @@ const App: React.FC = () => {
           <div className="luxury-grid" style={{ marginTop: '3rem', paddingTop: '1.5rem', borderTop: '1px solid var(--border)', alignItems: 'center' }}>
             <div className="col-span-6">
               <p style={{ fontSize: '0.6rem', color: 'var(--text-dim)', letterSpacing: '0.3em', textTransform: 'uppercase', margin: 0 }}>
-                © 2026 UniCali • Hecho por estudiantes • <a href="https://logo.dev" rel="noopener" style={{ color: 'inherit' }}>Logos de universidades: Logo.dev</a>
+                © 2026 UniCali • Hecho por un estudiante • <a href="https://logo.dev" rel="noopener" style={{ color: 'inherit' }}>Logos de universidades: Logo.dev</a>
               </p>
             </div>
             <div className="col-span-4 footer-social-block">
-              <span style={{ fontSize: '0.8rem', color: 'var(--text-dim)', fontWeight: 300, marginRight: '0.2rem' }}>Síguenos en:</span>
+              <span style={{ fontSize: '0.8rem', color: 'var(--text-dim)', fontWeight: 300, marginRight: '0.2rem' }}>Sigue a UniCali en:</span>
               <a href="https://www.facebook.com/profile.php?id=61592454906217" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text-dim)', transition: 'all 0.3s ease', display: 'flex' }} onMouseEnter={e => { e.currentTarget.style.color = '#1877F2'; e.currentTarget.style.transform = 'translateY(-2px)'; }} onMouseLeave={e => { e.currentTarget.style.color = 'var(--text-dim)'; e.currentTarget.style.transform = 'translateY(0)'; }} aria-label="Facebook">
                 <FacebookIcon />
               </a>
@@ -219,7 +219,6 @@ const App: React.FC = () => {
             <Route path="/app-para-estudiantes-unsa" element={<GuideStudentApp />} />
             <Route path="/herramientas/calculadora-unsa" element={<GradeCalculator />} />
             <Route path="/nosotros" element={<AboutUs />} />
-            <Route path="/equipo" element={<Developers />} />
             <Route path="/sobre-mi" element={<AboutGabriel />} />
             <Route path="/reseñas" element={<Reviews />} />
             <Route path="/resenas" element={<Reviews />} />

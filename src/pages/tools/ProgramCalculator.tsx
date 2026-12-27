@@ -491,7 +491,7 @@ export default function ProgramCalculator() {
                 <a href={program.sourceUrl} rel="nofollow noopener external" target="_blank">
                   plan {program.planYear} de {program.name}
                 </a>
-                . UniCali es un proyecto independiente hecho por estudiantes y{' '}
+                . UniCali es un proyecto independiente hecho por un estudiante y{' '}
                 <strong>no está afiliado a la {shortName}</strong>. Los pesos de evaluación de cada
                 asignatura los define el sílabo del curso, no este sitio.
               </p>

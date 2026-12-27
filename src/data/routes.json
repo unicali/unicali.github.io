@@ -116,15 +116,6 @@
       }
     },
     {
-      "path": "/equipo",
-      "source": "src/pages/Developers.tsx",
-      "prerender": true,
-      "sitemap": {
-        "priority": 0.4,
-        "changefreq": "monthly"
-      }
-    },
-    {
       "path": "/sobre-mi",
       "source": "src/pages/AboutGabriel.tsx",
       "prerender": true,

@@ -290,7 +290,7 @@ const Status: React.FC = () => {
           </div>
 
           <div style={{ textAlign: 'center', opacity: 0.4, paddingBottom: '3rem' }}>
-            <span className="meta-label">Avisos publicados por el equipo de UniCali</span>
+            <span className="meta-label">Avisos de UniCali</span>
           </div>
         </div>
       </article>
