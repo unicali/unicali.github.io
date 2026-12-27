@@ -5,7 +5,25 @@ import styles from './AboutGabriel.module.css';
 const title = 'Sobre mí | José Gabriel Huanaco Muñoz';
 const description = 'José Gabriel Huanaco Muñoz es estudiante de Economía en la UNSA y becario de Pronabec.';
 const canonical = 'https://www.unicali.app/sobre-mi';
-const image = 'https://www.unicali.app/og-image.png';
+const image = 'https://www.unicali.app/images/jose-gabriel-huanaco-munoz-og.jpg';
+const photoAlt = 'José Gabriel Huanaco Muñoz de pie junto a unas construcciones de piedra en un paisaje de sierra';
+
+const personJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'José Gabriel Huanaco Muñoz',
+  description,
+  url: canonical,
+  image: 'https://www.unicali.app/images/jose-gabriel-huanaco-munoz.jpg',
+  affiliation: {
+    '@type': 'CollegeOrUniversity',
+    name: 'Universidad Nacional de San Agustín',
+  },
+  sameAs: [
+    'https://linkedin.com/in/jose-gabriel-hm',
+    'https://github.com/JOSETRA44',
+  ],
+};
 
 const personalSite = 'https://chaupimayo.com';
 
@@ -45,17 +63,35 @@ const AboutGabriel: React.FC = () => {
         <meta property="og:type" content="profile" />
         <meta property="og:site_name" content="UniCali" />
         <meta property="og:image" content={image} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={photoAlt} />
 
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={title} />
         <meta name="twitter:description" content={description} />
         <meta name="twitter:image" content={image} />
+        <meta name="twitter:image:alt" content={photoAlt} />
+
+        <script type="application/ld+json">{JSON.stringify(personJsonLd)}</script>
       </Helmet>
 
       <article className={styles.page}>
         <div className={styles.layout}>
+          <figure className={styles.photo}>
+            <img
+              src="/images/jose-gabriel-huanaco-munoz-1024.jpg"
+              srcSet="/images/jose-gabriel-huanaco-munoz-640.jpg 640w, /images/jose-gabriel-huanaco-munoz-1024.jpg 1024w, /images/jose-gabriel-huanaco-munoz.jpg 1600w"
+              sizes="(min-width: 48rem) calc(100vw - 4rem), calc(100vw - 2rem)"
+              width="1600"
+              height="1200"
+              alt={photoAlt}
+              fetchPriority="high"
+              decoding="async"
+            />
+          </figure>
+
           <header className={styles.card}>
-            <div className={styles.monogram} aria-hidden="true">JG</div>
             <div className={styles.identity}>
               <h1>José Gabriel Huanaco Muñoz</h1>
               <p>Estudiante de Economía en la UNSA · Becario de Pronabec</p>
