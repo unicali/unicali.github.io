@@ -122,7 +122,7 @@ const Home: React.FC = () => {
           <header className="section-head reveal">
             <p className="kicker">Módulos</p>
             <h2>Todo lo que necesitas para tus cursos</h2>
-            <p className="section-head__lead">No son funciones de vitrina: cada una existe porque a nosotros también nos pasó.</p>
+            <p className="section-head__lead">No son funciones de vitrina: cada una existe porque a mí también me pasó.</p>
           </header>
 
           <div className="bento">
@@ -192,9 +192,9 @@ const Home: React.FC = () => {
         <div className="container">
           <div className="reveal" style={{ textAlign: 'center', marginBottom: '5rem' }}>
             <p className="kicker">Programa beta</p>
-            <h2>Forma parte del equipo</h2>
+            <h2>Prueba lo nuevo antes que nadie</h2>
             <p style={{ color: 'var(--text-dim)', maxWidth: '600px', margin: '1.5rem auto', fontWeight: 300 }}>
-              Entra a lo que todavía no sale para todos y dinos qué se queda, qué se arregla y qué sobra.
+              Entra a lo que todavía no sale para todos y dime qué se queda, qué se arregla y qué sobra.
             </p>
           </div>
 
@@ -379,7 +379,7 @@ const WhatsAppLink: React.FC = () => {
           }}
         >
           <span style={{ transition: 'opacity 0.2s', opacity: copied ? 0 : 1 }}>
-            O únete a nuestro <span style={{ textDecoration: 'underline' }}>Canal de WhatsApp</span>
+            O únete a mi <span style={{ textDecoration: 'underline' }}>Canal de WhatsApp</span>
           </span>
         </a>
         

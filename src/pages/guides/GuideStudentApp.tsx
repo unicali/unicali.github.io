@@ -21,7 +21,7 @@ const FAQ = [
   {
     question: '¿Hay una app para estudiantes de la UNSA?',
     answer:
-      'Sí. UniCali es una app gratis para Android hecha por estudiantes de la UNSA en Arequipa. Sirve para calcular tu promedio, ver la nota que te falta para aprobar, revisar tu malla curricular y bajar exámenes pasados.',
+      'Sí. UniCali es una app gratis para Android hecha por un estudiante de la UNSA en Arequipa. Sirve para calcular tu promedio, ver la nota que te falta para aprobar, revisar tu malla curricular y bajar exámenes pasados.',
   },
   {
     question: '¿UniCali es la app oficial de la UNSA?',
@@ -111,7 +111,7 @@ const GuideStudentApp: React.FC = () => (
 
         <div className="reveal stagger-1" style={{ marginTop: '4rem', color: 'var(--text-dim)', fontWeight: 300, lineHeight: '1.9' }}>
           <p style={{ fontSize: '1.3rem', color: 'var(--text)', marginBottom: '3rem', fontFamily: 'var(--font-serif)', fontStyle: 'italic' }}>
-            Sí. UniCali es una app gratis para Android hecha por estudiantes de la UNSA en Arequipa.
+            Sí. UniCali es una app gratis para Android hecha por un estudiante de la UNSA en Arequipa.
             Con ella calculas tu promedio, ves la nota que te falta para aprobar y bajas exámenes
             pasados de tus cursos.
           </p>

@@ -14,7 +14,6 @@ export const GuideStudentApp = preloadable(() => import('../pages/guides/GuideSt
 export const Versions = preloadable(() => import('../pages/Versions'));
 export const Reviews = preloadable(() => import('../pages/Reviews'));
 export const AboutUs = preloadable(() => import('../pages/AboutUs'));
-export const Developers = preloadable(() => import('../pages/Developers'));
 export const AboutGabriel = preloadable(() => import('../pages/AboutGabriel'));
 export const Privacy = preloadable(() => import('../pages/Privacy'));
 export const Terms = preloadable(() => import('../pages/Terms'));
@@ -34,7 +33,6 @@ const PRERENDERED: Record<string, { preload: () => Promise<void> }> = {
   '/versiones': Versions,
   '/reseñas': Reviews,
   '/nosotros': AboutUs,
-  '/equipo': Developers,
   '/sobre-mi': AboutGabriel,
   '/privacidad': Privacy,
   '/terminos': Terms,

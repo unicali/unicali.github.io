@@ -17,6 +17,11 @@
       "source": "/resenas",
       "destination": "/reseñas",
       "permanent": true
+    },
+    {
+      "source": "/equipo",
+      "destination": "/sobre-mi",
+      "permanent": true
     }
   ],
   "rewrites": [

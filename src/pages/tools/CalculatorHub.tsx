@@ -272,7 +272,7 @@ export default function CalculatorHub() {
               <p>
                 Los datos provienen de los planes de estudio oficiales publicados por la
                 Universidad Nacional de San Agustín de Arequipa. UniCali es un proyecto
-                independiente hecho por estudiantes y <strong>no está afiliado a la UNSA</strong>.
+                independiente hecho por un estudiante y <strong>no está afiliado a la UNSA</strong>.
               </p>
             </section>
 
