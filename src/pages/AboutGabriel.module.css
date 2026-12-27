@@ -20,15 +20,20 @@
   box-shadow: var(--shadow-card);
 }
 
-.monogram {
-  display: grid;
-  place-items: center;
-  width: 3.5rem;
-  aspect-ratio: 1;
-  border-radius: var(--radius-m);
-  background: var(--primary-soft);
-  color: var(--primary);
-  font: italic 1.75rem / 1 var(--font-serif);
+.photo {
+  margin: 0;
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: 50% 42%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-card);
 }
 
 .identity h1 {
@@ -155,23 +160,11 @@
   }
 
   .card {
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    gap: 1.25rem;
     padding: 2rem;
-  }
-
-  .monogram {
-    width: 5rem;
-    font-size: 2.25rem;
   }
 
   .identity h1 {
     text-wrap: initial;
-  }
-
-  .socials {
-    grid-column: 2;
   }
 
   .facts {
