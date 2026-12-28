@@ -26,7 +26,7 @@ const FAQ = [
   {
     question: '¿UniCali es la app oficial de la UNSA?',
     answer:
-      'No. UniCali la hacen estudiantes y no está afiliada a la Universidad Nacional de San Agustín. Tus notas oficiales siguen en los sistemas de la universidad.',
+      'No. UniCali la hace un estudiante y no está afiliada a la Universidad Nacional de San Agustín. Tus notas oficiales siguen en los sistemas de la universidad.',
   },
   {
     question: '¿UniCali es gratis?',
